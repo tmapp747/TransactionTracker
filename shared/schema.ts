@@ -11,7 +11,7 @@ export const users = pgTable("users", {
   email: text("email").notNull(),
   contactNumber: text("contact_number").notNull(),
   teamName: text("team_name"),
-  role: text("role").notNull(),  // "admin", "agent", "player"
+  role: text("role").notNull(),  // "super_admin", "admin", "agent", "player"
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

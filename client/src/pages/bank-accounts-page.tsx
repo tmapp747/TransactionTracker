@@ -115,9 +115,9 @@ export default function BankAccountsPage() {
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="my-accounts">My Accounts</TabsTrigger>
-          {isAdmin && <TabsTrigger value="admin-accounts">Admin Accounts</TabsTrigger>}
+        <TabsList className="grid w-full" style={{ gridTemplateColumns: isAdmin ? "repeat(2, minmax(0, 1fr))" : "1fr" }}>
+          <TabsTrigger value="my-accounts">My Bank Accounts</TabsTrigger>
+          {isAdmin && <TabsTrigger value="admin-accounts">Company Bank Accounts</TabsTrigger>}
         </TabsList>
         
         <TabsContent value="my-accounts" className="mt-6">
@@ -198,17 +198,17 @@ export default function BankAccountsPage() {
                 {/* Admin Bank Accounts Section */}
                 <div className="mb-8">
                   <div className="flex items-center justify-between mb-4">
-                    <h2 className="text-lg font-semibold text-secondary-900">Bank Accounts (Admin)</h2>
+                    <h2 className="text-lg font-semibold text-secondary-900">Company Bank Accounts</h2>
                     <Button variant="outline" size="sm" onClick={() => setShowAddAccountForm(true)}>
-                      <PlusCircle className="mr-2 h-4 w-4" /> Add Bank Account
+                      <PlusCircle className="mr-2 h-4 w-4" /> Add Company Account
                     </Button>
                   </div>
                   
                   {adminBankAccounts.length === 0 ? (
                     <div className="bg-secondary-50 rounded-lg p-6 text-center">
-                      <p className="text-secondary-600 mb-4">No admin bank accounts yet.</p>
+                      <p className="text-secondary-600 mb-4">No company bank accounts available yet.</p>
                       <Button onClick={() => setShowAddAccountForm(true)}>
-                        <PlusCircle className="mr-2 h-4 w-4" /> Add An Admin Bank Account
+                        <PlusCircle className="mr-2 h-4 w-4" /> Add Company Bank Account
                       </Button>
                     </div>
                   ) : (
@@ -228,17 +228,17 @@ export default function BankAccountsPage() {
                 {/* Admin E-Wallet Accounts Section */}
                 <div>
                   <div className="flex items-center justify-between mb-4">
-                    <h2 className="text-lg font-semibold text-secondary-900">E-Wallet Accounts (Admin)</h2>
+                    <h2 className="text-lg font-semibold text-secondary-900">Company E-Wallet Accounts</h2>
                     <Button variant="outline" size="sm" onClick={() => setShowAddAccountForm(true)}>
-                      <PlusCircle className="mr-2 h-4 w-4" /> Add E-Wallet
+                      <PlusCircle className="mr-2 h-4 w-4" /> Add Company E-Wallet
                     </Button>
                   </div>
                   
                   {adminEWalletAccounts.length === 0 ? (
                     <div className="bg-secondary-50 rounded-lg p-6 text-center">
-                      <p className="text-secondary-600 mb-4">No admin e-wallet accounts yet.</p>
+                      <p className="text-secondary-600 mb-4">No company e-wallet accounts available yet.</p>
                       <Button onClick={() => setShowAddAccountForm(true)}>
-                        <PlusCircle className="mr-2 h-4 w-4" /> Add An Admin E-Wallet
+                        <PlusCircle className="mr-2 h-4 w-4" /> Add Company E-Wallet
                       </Button>
                     </div>
                   ) : (
