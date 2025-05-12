@@ -56,6 +56,18 @@ export const rebates = pgTable("rebates", {
   updatedAt: timestamp("updated_at"),
 });
 
+// User balance for tracking real-time chips
+export const userBalances = pgTable("user_balances", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().unique(),
+  currentBalance: numeric("current_balance").default("0").notNull(),
+  pendingDeposits: numeric("pending_deposits").default("0").notNull(),
+  pendingWithdrawals: numeric("pending_withdrawals").default("0").notNull(),
+  totalDeposited: numeric("total_deposited").default("0").notNull(),
+  totalWithdrawn: numeric("total_withdrawn").default("0").notNull(),
+  lastUpdated: timestamp("last_updated").defaultNow().notNull(),
+});
+
 // Rebates summary model
 export const rebatesSummary = pgTable("rebates_summary", {
   id: serial("id").primaryKey(),
@@ -163,6 +175,11 @@ export const insertCommissionSchema = createInsertSchema(commissions).omit({
   date: true,
 });
 
+export const insertUserBalanceSchema = createInsertSchema(userBalances).omit({
+  id: true,
+  lastUpdated: true,
+});
+
 // Export types
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -189,6 +206,9 @@ export type InsertExpense = z.infer<typeof insertExpenseSchema>;
 
 export type Commission = typeof commissions.$inferSelect;
 export type InsertCommission = z.infer<typeof insertCommissionSchema>;
+
+export type UserBalance = typeof userBalances.$inferSelect;
+export type InsertUserBalance = z.infer<typeof insertUserBalanceSchema>;
 
 // Hierarchy information model
 export const hierarchyInfo = pgTable("hierarchy_info", {
