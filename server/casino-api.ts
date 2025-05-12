@@ -263,13 +263,24 @@ export function verifyHierarchy() {
           }
         }
 
+        // Find the direct parent in the hierarchy
+        const parentNode = getDirectParent(hierarchy.hierarchy, hierarchy.user.clientId);
+        
+        // Set parent username for verification
+        const parentUsername = parentNode?.username || null;
+        
         // Attach the hierarchy and manager info to the request
         req.body.hierarchyData = {
           hierarchy,
           manager,
           isDuplicate,
-          inferredRoles: inferRolesFromHierarchy(hierarchy.hierarchy)
+          inferredRoles: inferRolesFromHierarchy(hierarchy.hierarchy),
+          parentUsername: parentUsername,
+          parentClientId: parentNode?.clientId || null
         };
+        
+        // This object will be passed to the register endpoint
+        // and used to check if the direct upline exists in our system
         
         next();
       } catch (error) {
