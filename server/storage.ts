@@ -28,8 +28,12 @@ import {
 } from "@shared/schema";
 import session from "express-session";
 import createMemoryStore from "memorystore";
+import connectPg from "connect-pg-simple";
+import { db, pool } from "./db";
+import { eq, and, isNull } from "drizzle-orm";
 
 const MemoryStore = createMemoryStore(session);
+const PostgresSessionStore = connectPg(session);
 
 // Storage interface with all CRUD operations
 export interface IStorage {
@@ -101,7 +105,7 @@ export interface IStorage {
   getAllCommissions(): Promise<Commission[]>;
   
   // Session store
-  sessionStore: session.SessionStore;
+  sessionStore: session.Store;
 }
 
 export class MemStorage implements IStorage {
@@ -525,4 +529,451 @@ export class MemStorage implements IStorage {
   }
 }
 
-export const storage = new MemStorage();
+export class DatabaseStorage implements IStorage {
+  sessionStore: session.Store;
+
+  constructor() {
+    this.sessionStore = new PostgresSessionStore({ 
+      pool, 
+      createTableIfMissing: true 
+    });
+  }
+
+  // User operations
+  async getUser(id: number): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user || undefined;
+  }
+
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.username, username));
+    return user || undefined;
+  }
+
+  async createUser(insertUser: InsertUser): Promise<User> {
+    const [user] = await db.insert(users).values(insertUser).returning();
+    return user;
+  }
+
+  async updateUser(id: number, userData: Partial<User>): Promise<User | undefined> {
+    const [updatedUser] = await db
+      .update(users)
+      .set(userData)
+      .where(eq(users.id, id))
+      .returning();
+    return updatedUser || undefined;
+  }
+
+  async getAllUsers(): Promise<User[]> {
+    return await db.select().from(users);
+  }
+
+  // Transaction operations
+  async createTransaction(transaction: InsertTransaction): Promise<Transaction> {
+    const [newTransaction] = await db
+      .insert(transactions)
+      .values({
+        ...transaction,
+        requestedAt: new Date(),
+        processedAt: null
+      })
+      .returning();
+    return newTransaction;
+  }
+
+  async getTransaction(id: number): Promise<Transaction | undefined> {
+    const [transaction] = await db
+      .select()
+      .from(transactions)
+      .where(eq(transactions.id, id));
+    return transaction || undefined;
+  }
+
+  async updateTransaction(id: number, transactionData: Partial<Transaction>): Promise<Transaction | undefined> {
+    const [updatedTransaction] = await db
+      .update(transactions)
+      .set(transactionData)
+      .where(eq(transactions.id, id))
+      .returning();
+    return updatedTransaction || undefined;
+  }
+
+  async getUserTransactions(userId: number): Promise<Transaction[]> {
+    return await db
+      .select()
+      .from(transactions)
+      .where(eq(transactions.userId, userId));
+  }
+
+  async getAllTransactions(): Promise<Transaction[]> {
+    return await db.select().from(transactions);
+  }
+
+  async getTransactionsByStatus(status: string): Promise<Transaction[]> {
+    return await db
+      .select()
+      .from(transactions)
+      .where(eq(transactions.status, status));
+  }
+
+  // Bank account operations
+  async createBankAccount(bankAccount: InsertBankAccount): Promise<BankAccount> {
+    // If this is set as default, update any existing default accounts for this user
+    if (bankAccount.isDefault) {
+      await db
+        .update(bankAccounts)
+        .set({ isDefault: false })
+        .where(
+          and(
+            eq(bankAccounts.userId, bankAccount.userId),
+            eq(bankAccounts.isDefault, true)
+          )
+        );
+    }
+
+    const [newBankAccount] = await db
+      .insert(bankAccounts)
+      .values({
+        ...bankAccount,
+        createdAt: new Date()
+      })
+      .returning();
+    
+    return newBankAccount;
+  }
+
+  async getBankAccount(id: number): Promise<BankAccount | undefined> {
+    const [bankAccount] = await db
+      .select()
+      .from(bankAccounts)
+      .where(eq(bankAccounts.id, id));
+    return bankAccount || undefined;
+  }
+
+  async updateBankAccount(id: number, bankAccountData: Partial<BankAccount>): Promise<BankAccount | undefined> {
+    // If this is being set as default, update any existing default accounts for this user
+    const [currentAccount] = await db
+      .select()
+      .from(bankAccounts)
+      .where(eq(bankAccounts.id, id));
+    
+    if (currentAccount && bankAccountData.isDefault === true && !currentAccount.isDefault) {
+      await db
+        .update(bankAccounts)
+        .set({ isDefault: false })
+        .where(
+          and(
+            eq(bankAccounts.userId, currentAccount.userId),
+            eq(bankAccounts.isDefault, true),
+            eq(bankAccounts.id, id).not()
+          )
+        );
+    }
+
+    const [updatedBankAccount] = await db
+      .update(bankAccounts)
+      .set(bankAccountData)
+      .where(eq(bankAccounts.id, id))
+      .returning();
+    
+    return updatedBankAccount || undefined;
+  }
+
+  async deleteBankAccount(id: number): Promise<boolean> {
+    const result = await db
+      .delete(bankAccounts)
+      .where(eq(bankAccounts.id, id))
+      .returning();
+    return result.length > 0;
+  }
+
+  async getUserBankAccounts(userId: number): Promise<BankAccount[]> {
+    return await db
+      .select()
+      .from(bankAccounts)
+      .where(
+        and(
+          eq(bankAccounts.userId, userId),
+          eq(bankAccounts.isAdmin, false)
+        )
+      );
+  }
+
+  async getAdminBankAccounts(): Promise<BankAccount[]> {
+    return await db
+      .select()
+      .from(bankAccounts)
+      .where(eq(bankAccounts.isAdmin, true));
+  }
+
+  // Rebate operations
+  async createRebate(rebate: InsertRebate): Promise<Rebate> {
+    const [newRebate] = await db
+      .insert(rebates)
+      .values({
+        ...rebate,
+        createdAt: new Date(),
+        updatedAt: null
+      })
+      .returning();
+    return newRebate;
+  }
+
+  async getRebate(id: number): Promise<Rebate | undefined> {
+    const [rebate] = await db
+      .select()
+      .from(rebates)
+      .where(eq(rebates.id, id));
+    return rebate || undefined;
+  }
+
+  async updateRebate(id: number, rebateData: Partial<Rebate>): Promise<Rebate | undefined> {
+    const [updatedRebate] = await db
+      .update(rebates)
+      .set({
+        ...rebateData,
+        updatedAt: new Date()
+      })
+      .where(eq(rebates.id, id))
+      .returning();
+    return updatedRebate || undefined;
+  }
+
+  async deleteRebate(id: number): Promise<boolean> {
+    const result = await db
+      .delete(rebates)
+      .where(eq(rebates.id, id))
+      .returning();
+    return result.length > 0;
+  }
+
+  async getUserRebate(userId: number): Promise<Rebate | undefined> {
+    const [rebate] = await db
+      .select()
+      .from(rebates)
+      .where(eq(rebates.userId, userId));
+    return rebate || undefined;
+  }
+
+  async getAllRebates(): Promise<Rebate[]> {
+    return await db.select().from(rebates);
+  }
+
+  // Rebate summary operations
+  async getRebatesSummary(userId: number): Promise<RebatesSummary | undefined> {
+    const [summary] = await db
+      .select()
+      .from(rebatesSummary)
+      .where(eq(rebatesSummary.userId, userId));
+    
+    if (!summary) {
+      // Create a new summary if one doesn't exist
+      const [newSummary] = await db
+        .insert(rebatesSummary)
+        .values({
+          userId,
+          rebatesGiven: "0",
+          rebatesTaken: "0",
+          rebatesReceivedFromCasino: "0",
+          rebatesGivenToCasino: "0",
+          updatedAt: new Date()
+        })
+        .returning();
+      return newSummary;
+    }
+    
+    return summary;
+  }
+
+  async updateRebatesSummary(userId: number, summaryData: Partial<RebatesSummary>): Promise<RebatesSummary | undefined> {
+    // Check if summary exists
+    const [summary] = await db
+      .select()
+      .from(rebatesSummary)
+      .where(eq(rebatesSummary.userId, userId));
+    
+    if (!summary) {
+      // Create a new summary with the provided data
+      const [newSummary] = await db
+        .insert(rebatesSummary)
+        .values({
+          userId,
+          rebatesGiven: "0",
+          rebatesTaken: "0",
+          rebatesReceivedFromCasino: "0",
+          rebatesGivenToCasino: "0",
+          ...summaryData,
+          updatedAt: new Date()
+        })
+        .returning();
+      return newSummary;
+    }
+    
+    // Update existing summary
+    const [updatedSummary] = await db
+      .update(rebatesSummary)
+      .set({
+        ...summaryData,
+        updatedAt: new Date()
+      })
+      .where(eq(rebatesSummary.userId, userId))
+      .returning();
+    
+    return updatedSummary || undefined;
+  }
+
+  async getAllRebatesSummaries(): Promise<RebatesSummary[]> {
+    return await db.select().from(rebatesSummary);
+  }
+
+  // Notification operations
+  async createNotification(notification: InsertNotification): Promise<Notification> {
+    const [newNotification] = await db
+      .insert(notifications)
+      .values({
+        ...notification,
+        read: false,
+        createdAt: new Date()
+      })
+      .returning();
+    return newNotification;
+  }
+
+  async getNotification(id: number): Promise<Notification | undefined> {
+    const [notification] = await db
+      .select()
+      .from(notifications)
+      .where(eq(notifications.id, id));
+    return notification || undefined;
+  }
+
+  async updateNotification(id: number, notificationData: Partial<Notification>): Promise<Notification | undefined> {
+    const [updatedNotification] = await db
+      .update(notifications)
+      .set(notificationData)
+      .where(eq(notifications.id, id))
+      .returning();
+    return updatedNotification || undefined;
+  }
+
+  async getUserNotifications(userId: number): Promise<Notification[]> {
+    return await db
+      .select()
+      .from(notifications)
+      .where(eq(notifications.userId, userId));
+  }
+
+  async markNotificationAsRead(id: number): Promise<boolean> {
+    const result = await db
+      .update(notifications)
+      .set({ read: true })
+      .where(eq(notifications.id, id))
+      .returning();
+    return result.length > 0;
+  }
+
+  // Admin shift operations
+  async startAdminShift(adminShift: InsertAdminShift): Promise<AdminShift> {
+    const [newAdminShift] = await db
+      .insert(adminShifts)
+      .values({
+        ...adminShift,
+        startTime: new Date(),
+        endTime: null
+      })
+      .returning();
+    return newAdminShift;
+  }
+
+  async endAdminShift(id: number, endData: { 
+    endTime: Date; 
+    closingBalance: number;
+    cashInHand?: number;
+    bankBalance?: number;
+    eWalletBalance?: number;
+    handoverNotes?: string; 
+    backupFundAmount?: number 
+  }): Promise<AdminShift | undefined> {
+    const [updatedAdminShift] = await db
+      .update(adminShifts)
+      .set({ 
+        endTime: endData.endTime,
+        closingBalance: endData.closingBalance.toString(),
+        cashInHand: endData.cashInHand?.toString() || null,
+        bankBalance: endData.bankBalance?.toString() || null,
+        eWalletBalance: endData.eWalletBalance?.toString() || null,
+        handoverNotes: endData.handoverNotes || null,
+        backupFundAmount: endData.backupFundAmount?.toString() || null
+      })
+      .where(eq(adminShifts.id, id))
+      .returning();
+    
+    return updatedAdminShift || undefined;
+  }
+
+  async getAdminShift(id: number): Promise<AdminShift | undefined> {
+    const [adminShift] = await db
+      .select()
+      .from(adminShifts)
+      .where(eq(adminShifts.id, id));
+    return adminShift || undefined;
+  }
+
+  async getAdminShifts(adminId: number): Promise<AdminShift[]> {
+    return await db
+      .select()
+      .from(adminShifts)
+      .where(eq(adminShifts.adminId, adminId));
+  }
+
+  // Expense operations
+  async createExpense(expense: InsertExpense): Promise<Expense> {
+    const [newExpense] = await db
+      .insert(expenses)
+      .values({
+        ...expense,
+        date: new Date()
+      })
+      .returning();
+    return newExpense;
+  }
+
+  async getExpense(id: number): Promise<Expense | undefined> {
+    const [expense] = await db
+      .select()
+      .from(expenses)
+      .where(eq(expenses.id, id));
+    return expense || undefined;
+  }
+
+  async getAllExpenses(): Promise<Expense[]> {
+    return await db.select().from(expenses);
+  }
+
+  // Commission operations
+  async createCommission(commission: InsertCommission): Promise<Commission> {
+    const [newCommission] = await db
+      .insert(commissions)
+      .values({
+        ...commission,
+        date: new Date()
+      })
+      .returning();
+    return newCommission;
+  }
+
+  async getCommission(id: number): Promise<Commission | undefined> {
+    const [commission] = await db
+      .select()
+      .from(commissions)
+      .where(eq(commissions.id, id));
+    return commission || undefined;
+  }
+
+  async getAllCommissions(): Promise<Commission[]> {
+    return await db.select().from(commissions);
+  }
+}
+
+// Export the database storage instance
+export const storage = new DatabaseStorage();
