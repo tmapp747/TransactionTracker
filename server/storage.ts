@@ -1038,6 +1038,37 @@ export class DatabaseStorage implements IStorage {
   async getAllCommissions(): Promise<Commission[]> {
     return await db.select().from(commissions);
   }
+  
+  // Hierarchy info operations
+  async createHierarchyInfo(hierarchyInfoData: InsertHierarchyInfo): Promise<HierarchyInfo> {
+    const [newInfo] = await db.insert(hierarchyInfo).values(hierarchyInfoData).returning();
+    return newInfo;
+  }
+  
+  async getHierarchyInfo(id: number): Promise<HierarchyInfo | undefined> {
+    const [info] = await db.select().from(hierarchyInfo).where(eq(hierarchyInfo.id, id));
+    return info || undefined;
+  }
+  
+  async getUserHierarchyInfo(userId: number): Promise<HierarchyInfo | undefined> {
+    const [info] = await db.select().from(hierarchyInfo).where(eq(hierarchyInfo.userId, userId));
+    return info || undefined;
+  }
+  
+  async updateHierarchyInfo(id: number, hierarchyInfoData: Partial<HierarchyInfo>): Promise<HierarchyInfo | undefined> {
+    const updateData = {
+      ...hierarchyInfoData,
+      updatedAt: new Date()
+    };
+    
+    const [updated] = await db
+      .update(hierarchyInfo)
+      .set(updateData)
+      .where(eq(hierarchyInfo.id, id))
+      .returning();
+      
+    return updated || undefined;
+  }
 }
 
 // Export the database storage instance
