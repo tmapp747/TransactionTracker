@@ -1,300 +1,147 @@
-import { Request, Response, NextFunction } from "express";
+import { User } from "@shared/schema";
+import axios from "axios";
+import crypto from "crypto";
 
-// Define the hierarchy manager accounts
-export interface ManagerAccount {
-  role: string;
-  username: string;
-  displayName: string;
-  authToken: string;
+// Base URL for 747 Casino API
+const CASINO_API_BASE_URL = "https://bridge.747lc.com";
+
+// Different tokens for different management levels
+// These will be retrieved from environment variables
+const getTokenByRole = (role: string): string => {
+  switch (role) {
+    case "country_manager":
+      return process.env.COUNTRY_MANAGER_TOKEN || "";
+    case "regional_manager":
+      return process.env.REGIONAL_MANAGER_TOKEN || "";
+    case "city_manager":
+      return process.env.CITY_MANAGER_TOKEN || "";
+    default:
+      // Default token for other roles (likely owner or super admin)
+      return process.env.CASINO_API_TOKEN || "";
+  }
+};
+
+// Generate a unique nonce for API requests
+const generateNonce = (): string => {
+  return crypto.randomBytes(16).toString("hex");
+};
+
+interface TransferParams {
+  // User who initiates the transfer
+  user: User;
+  // The amount to transfer in PHP
+  amount: number;
+  // If true, transfer to agent, if false, transfer to player
+  toAgent: boolean;
+  // The username of the account in the casino system
+  casinoUsername: string;
+  // Optional client ID in the casino system
+  clientId?: number;
+  // Additional information about the transfer
+  comment: string;
+  // The TMPay transaction ID for reference
+  transactionId: number;
 }
 
-// Define the manager accounts
-export const managerAccounts: ManagerAccount[] = [
-  {
-    role: "country_manager",
-    username: "Bossmarc747",
-    displayName: "Country Manager",
-    authToken: process.env.COUNTRY_MANAGER_TOKEN || ""
-  },
-  {
-    role: "regional_manager",
-    username: "Teammarc",
-    displayName: "Regional Manager",
-    authToken: process.env.REGIONAL_MANAGER_TOKEN || ""
-  },
-  {
-    role: "city_manager",
-    username: "Marcthepogi",
-    displayName: "City Manager",
-    authToken: process.env.CITY_MANAGER_TOKEN || ""
-  }
-];
+interface TransferResult {
+  success: boolean;
+  errorMessage?: string;
+  responseCode?: number;
+  transactionRef?: string;
+}
 
-type HierarchyNode = {
-  id: number;
-  clientId: string;
-  username: string;
-  parentClientId: string | null;
-};
-
-type HierarchyResponse = {
-  hierarchy: HierarchyNode[];
-  user: HierarchyNode;
-  status: number;
-  message: string;
-};
-
-const API_BASE_URL = "https://bridge.747lc.com/Default";
-
-// Function to get the full hierarchy for a username
-export async function getHierarchy(
-  username: string, 
-  isAgent: boolean, 
-  authToken: string
-): Promise<HierarchyResponse> {
+/**
+ * Executes a transfer to/from the casino platform
+ * Returns 0 if successful
+ */
+export const executeTransfer = async (params: TransferParams): Promise<TransferResult> => {
   try {
-    const response = await fetch(
-      `${API_BASE_URL}/GetHierarchy?username=${encodeURIComponent(username)}&isAgent=${isAgent}`,
+    const { user, amount, toAgent, casinoUsername, clientId, comment, transactionId } = params;
+    
+    // Get the appropriate token based on user role
+    const authToken = getTokenByRole(user.role);
+    
+    if (!authToken) {
+      return { 
+        success: false, 
+        errorMessage: "No API token available for this user role" 
+      };
+    }
+    
+    // Generate a unique nonce for this transaction
+    const nonce = generateNonce();
+    
+    // Prepare the request payload
+    const payload = {
+      authToken,
+      platform: 1, // Fixed value for 747 Casino
+      amount,
+      toAgent,
+      currency: "php", // Fixed value for Philippine Peso
+      nonce,
+      clientId: clientId || 0,
+      username: casinoUsername,
+      comment: `${comment} (TMPay Transaction #${transactionId})`
+    };
+    
+    // Make the API request
+    const response = await axios.post(
+      `${CASINO_API_BASE_URL}/Default/Transfer`, 
+      payload, 
       {
-        method: "GET",
         headers: {
-          accept: "text/plain",
-          authToken: authToken,
-        },
-      }
-    );
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(`Casino API error: ${response.status} ${errorText}`);
-    }
-
-    return await response.json() as HierarchyResponse;
-  } catch (error) {
-    console.error("Error fetching hierarchy:", error);
-    throw error;
-  }
-}
-
-// Function to check if a user is in a manager's downline
-function checkIfInDownline(hierarchy: HierarchyResponse, managerUsername: string): boolean {
-  // Check if the manager is in the hierarchy path
-  return hierarchy.hierarchy.some(node => node.username === managerUsername);
-}
-
-// Function to get hierarchy using one of the manager accounts
-export async function getHierarchyWithManager(
-  username: string, 
-  isAgent: boolean,
-  managerRole?: string
-): Promise<{ 
-  hierarchy: HierarchyResponse, 
-  manager: ManagerAccount 
-}> {
-  // If manager role is specified, use that specific manager
-  let managersToTry: ManagerAccount[] = [];
-  
-  if (managerRole) {
-    const manager = managerAccounts.find(m => m.role === managerRole);
-    if (manager) {
-      managersToTry = [manager];
-    } else {
-      // Default to all managers if specified role not found
-      managersToTry = [...managerAccounts];
-    }
-  } else {
-    // Try all managers if no specific role provided
-    managersToTry = [...managerAccounts];
-  }
-  
-  // Check if we have any valid managers with auth tokens
-  managersToTry = managersToTry.filter(m => m.authToken);
-  
-  if (managersToTry.length === 0) {
-    throw new Error("No manager accounts with valid auth tokens available");
-  }
-  
-  // Try each manager account until we find one that works
-  let lastError: Error | null = null;
-  
-  for (const manager of managersToTry) {
-    try {
-      const hierarchy = await getHierarchy(username, isAgent, manager.authToken);
-      
-      // If we successfully get a hierarchy, check if the user is in the manager's downline
-      const isInDownline = checkIfInDownline(hierarchy, manager.username);
-      
-      if (isInDownline) {
-        return { hierarchy, manager };
-      }
-    } catch (error) {
-      lastError = error instanceof Error ? error : new Error(String(error));
-      console.log(`Failed to get hierarchy with manager ${manager.displayName}:`, error);
-      // Continue to try the next manager
-    }
-  }
-  
-  // If we get here, no manager was successful
-  throw lastError || new Error("Failed to get hierarchy with any manager account");
-}
-
-// Function to infer possible roles from hierarchy position
-export function inferRolesFromHierarchy(hierarchy: HierarchyNode[]): string[] {
-  // Default role - player
-  const possibleRoles = ["player"];
-  
-  if (!hierarchy || hierarchy.length === 0) {
-    return possibleRoles;
-  }
-  
-  // Determine possible roles based on hierarchy position
-  // The deeper in hierarchy, the more limited the role
-  
-  // Check if the user is in manager account hierarchies
-  const isUnderCountryManager = hierarchy.some(node => node.username === "Bossmarc747");
-  const isUnderRegionalManager = hierarchy.some(node => node.username === "Teammarc");
-  const isUnderCityManager = hierarchy.some(node => node.username === "Marcthepogi");
-  
-  // Determine potential roles based on position in hierarchy
-  if (isUnderCountryManager) {
-    // Users directly under country manager could be regional managers
-    const directChildOfCountry = hierarchy.some(node => 
-      node.username === "Bossmarc747" && 
-      hierarchy.some(child => child.parentClientId === node.clientId)
-    );
-    
-    if (directChildOfCountry) {
-      possibleRoles.push("regional_manager");
-    }
-  }
-  
-  if (isUnderRegionalManager) {
-    // Users directly under regional manager could be city managers
-    const directChildOfRegional = hierarchy.some(node => 
-      node.username === "Teammarc" && 
-      hierarchy.some(child => child.parentClientId === node.clientId)
-    );
-    
-    if (directChildOfRegional) {
-      possibleRoles.push("city_manager");
-    }
-  }
-  
-  if (isUnderCityManager) {
-    // Users directly under city manager could be area managers or agents
-    const directChildOfCity = hierarchy.some(node => 
-      node.username === "Marcthepogi" && 
-      hierarchy.some(child => child.parentClientId === node.clientId)
-    );
-    
-    if (directChildOfCity) {
-      possibleRoles.push("area_manager");
-    } else {
-      possibleRoles.push("agent");
-    }
-  }
-  
-  return possibleRoles;
-}
-
-// Function to format the hierarchy path for display
-export function formatHierarchyPath(hierarchy: HierarchyNode[]): string {
-  if (!hierarchy || hierarchy.length === 0) {
-    return "";
-  }
-  
-  // Format as a path like: Country Manager > Regional Manager > City Manager > Area Manager > Agent
-  return hierarchy
-    .map(node => node.username)
-    .join(" > ");
-}
-
-// Function to get the direct parent node
-export function getDirectParent(hierarchy: HierarchyNode[], userClientId: string): HierarchyNode | null {
-  if (!hierarchy || hierarchy.length === 0 || !userClientId) {
-    return null;
-  }
-  
-  // Find the user node
-  const userNode = hierarchy.find(node => node.clientId === userClientId);
-  if (!userNode || !userNode.parentClientId) {
-    return null;
-  }
-  
-  // Find the parent node
-  return hierarchy.find(node => node.clientId === userNode.parentClientId) || null;
-}
-
-// Create a middleware that can be used to verify hierarchy during registration
-export function verifyHierarchy() {
-  return async (req: Request, res: Response, next: NextFunction) => {
-    try {
-      const { username, isAgent = true, managerRole } = req.body;
-      
-      if (!username) {
-        return res.status(400).json({ message: "Username is required" });
-      }
-
-      // Check if we have tokens for our manager accounts
-      const hasTokens = managerAccounts.some(manager => manager.authToken);
-      if (!hasTokens) {
-        return res.status(500).json({ 
-          message: "Missing manager auth tokens. Please set COUNTRY_MANAGER_TOKEN, REGIONAL_MANAGER_TOKEN, or CITY_MANAGER_TOKEN environment variables." 
-        });
-      }
-
-      try {
-        // Try to get hierarchy using specified manager or try all managers
-        const { hierarchy, manager } = await getHierarchyWithManager(
-          username, 
-          isAgent === true || isAgent === "true",
-          managerRole
-        );
-
-        // If we're successful, check for potential duplicate names
-        // If the user is a player but also exists as an agent
-        let isDuplicate = false;
-        if (!isAgent) {
-          try {
-            const agentCheck = await getHierarchy(username, true, manager.authToken);
-            isDuplicate = agentCheck && agentCheck.user && agentCheck.user.username === username;
-          } catch (err) {
-            // Ignore error - just means no duplicate
-          }
+          "Content-Type": "application/json",
+          "Accept": "text/plain"
         }
-
-        // Find the direct parent in the hierarchy
-        const parentNode = getDirectParent(hierarchy.hierarchy, hierarchy.user.clientId);
-        
-        // Set parent username for verification
-        const parentUsername = parentNode?.username || null;
-        
-        // Attach the hierarchy and manager info to the request
-        req.body.hierarchyData = {
-          hierarchy,
-          manager,
-          isDuplicate,
-          inferredRoles: inferRolesFromHierarchy(hierarchy.hierarchy),
-          parentUsername: parentUsername,
-          parentClientId: parentNode?.clientId || null
-        };
-        
-        // This object will be passed to the register endpoint
-        // and used to check if the direct upline exists in our system
-        
-        next();
-      } catch (error) {
-        console.error("Failed to verify user in any manager's hierarchy:", error);
-        return res.status(400).json({ 
-          message: "User not found in any of our manager hierarchies. Only users in our network can register." 
-        });
       }
-    } catch (error) {
-      console.error("Hierarchy verification error:", error);
-      return res.status(500).json({ 
-        message: "Failed to verify hierarchy with casino API",
-        error: error instanceof Error ? error.message : String(error) 
-      });
+    );
+    
+    // Check response - a response code of 0 indicates success
+    if (response.data === 0) {
+      return {
+        success: true,
+        responseCode: response.data,
+        transactionRef: nonce
+      };
+    } else {
+      return {
+        success: false,
+        responseCode: response.data,
+        errorMessage: `Transfer failed with code: ${response.data}`,
+        transactionRef: nonce
+      };
     }
-  };
-}
+  } catch (error) {
+    console.error("Casino API transfer error:", error);
+    
+    // Format the error message
+    const errorMessage = error instanceof Error 
+      ? error.message 
+      : "Unknown error occurred during casino transfer";
+    
+    return {
+      success: false,
+      errorMessage
+    };
+  }
+};
+
+/**
+ * Check if the casino API is accessible and tokens are valid
+ */
+export const checkCasinoApiConnection = async (): Promise<boolean> => {
+  try {
+    // Use a minimal request to check if API is accessible
+    // This is just a placeholder, replace with actual API health check if available
+    const response = await axios.get(`${CASINO_API_BASE_URL}/health`, {
+      headers: {
+        "Accept": "text/plain"
+      }
+    });
+    
+    return response.status === 200;
+  } catch (error) {
+    console.error("Casino API connection check failed:", error);
+    return false;
+  }
+};

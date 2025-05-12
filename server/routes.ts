@@ -13,7 +13,6 @@ import {
   insertCommissionSchema,
   insertHierarchyInfoSchema
 } from "@shared/schema";
-import { verifyHierarchy, formatHierarchyPath } from "./casino-api";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Set up authentication routes
@@ -173,6 +172,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
             message: "Your account is pending approval. You can update your profile and banking information, but transactions are not allowed until your account is approved by an administrator."
           });
         }
+        
+        // For withdrawals, check if uplines have enough balance for rebate deductions
+        if (transactionData.type === "withdrawal") {
+          const amount = typeof transactionData.amount === 'string' 
+            ? parseFloat(transactionData.amount) 
+            : transactionData.amount;
+          
+          // Get rebate impact on uplines
+          const rebateImpacts = await storage.getUplineRebateImpact(
+            transactionData.userId, 
+            amount, 
+            "withdrawal"
+          );
+          
+          // Check if any upline doesn't have enough balance
+          const insufficientBalanceUplines = rebateImpacts.filter(impact => !impact.hasEnoughBalance);
+          
+          if (insufficientBalanceUplines.length > 0) {
+            // Get usernames of uplines with insufficient balance
+            const uplineUsernames = await Promise.all(
+              insufficientBalanceUplines.map(async (impact) => {
+                const upline = await storage.getUser(impact.uplineUserId);
+                return upline?.username || `Unknown (ID: ${impact.uplineUserId})`;
+              })
+            );
+            
+            return res.status(400).json({
+              message: "Transaction cannot be processed. One or more of your uplines doesn't have enough chips to cover the rebate. Please try a smaller amount or try again later.",
+              error: "insufficient_upline_balance",
+              affectedUplines: uplineUsernames
+            });
+          }
+        }
       }
       
       const transaction = await storage.createTransaction(transactionData);
@@ -191,7 +223,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       res.status(201).json(transaction);
     } catch (error) {
-      res.status(400).json({ message: "Invalid transaction data", error });
+      console.error("Error creating transaction:", error);
+      res.status(400).json({ 
+        message: "Invalid transaction data", 
+        error: error instanceof Error ? error.message : String(error)
+      });
     }
   });
 
@@ -284,32 +320,275 @@ export async function registerRoutes(app: Express): Promise<Server> {
           message: `Your ${transaction.type} request has been ${updateData.status}`
         });
         
-        // Update rebates if applicable for deposits and approved status
-        if (transaction.type === "deposit" && updateData.status === "approved") {
+        // Process rebates when transactions are approved
+        if (updateData.status === "approved") {
           const user = await storage.getUser(transaction.userId);
+          if (!user) {
+            console.warn(`User not found for transaction ${transaction.id}`);
+          } else {
           
-          // Only update rebates for agents
-          if (user && user.role === "agent") {
-            const rebate = await storage.getUserRebate(user.id);
+          const amount = typeof transaction.amount === "string" 
+            ? parseFloat(transaction.amount) 
+            : transaction.amount;
+          
+          // Get hierarchyInfo to retrieve casino username
+          const userHierarchyInfo = await storage.getUserHierarchyInfo(user.id);
+          const casinoUsername = userHierarchyInfo?.casinoUsername;
+          
+          if (transaction.type === "deposit") {
+            // ===== DEPOSIT PROCESSING =====
             
-            if (rebate) {
-              const amount = typeof transaction.amount === "string" 
-                ? parseFloat(transaction.amount) 
-                : transaction.amount;
+            // 1. Update the user's balance
+            await storage.incrementUserBalance(user.id, amount);
+            
+            // 2. Process rebates to uplines
+            const rebateImpacts = await storage.getUplineRebateImpact(
+              user.id,
+              amount,
+              "deposit"
+            );
+            
+            // 3. Create rebate transaction records and update upline balances
+            for (const impact of rebateImpacts) {
+              if (impact.rebateAmount <= 0) continue;
               
-              const rebateAmount = amount * (rebate.percentage / 100);
+              // Get upline user for rebate transaction details
+              const uplineUser = await storage.getUser(impact.uplineUserId);
+              if (!uplineUser) continue;
               
-              // Update the rebates summary
-              const summary = await storage.getRebatesSummary(user.id);
-              if (summary) {
-                const rebatesGiven = parseFloat(summary.rebatesGiven) + rebateAmount;
-                await storage.updateRebatesSummary(user.id, {
-                  rebatesGiven: rebatesGiven.toString()
+              // Create rebate transaction record
+              await storage.createRebateTransaction({
+                fromUserId: user.id,
+                toUserId: impact.uplineUserId,
+                amount: impact.rebateAmount.toString(),
+                percentage: (impact.rebateAmount / amount) * 100,
+                calculatedFrom: amount.toString(),
+                status: "completed",
+                notes: `Deposit rebate from ${user.username} transaction #${transaction.id}`
+              });
+              
+              // Update upline user's balance with the rebate amount
+              await storage.incrementUserBalance(impact.uplineUserId, impact.rebateAmount);
+              
+              // Notify the upline about rebate
+              await storage.createNotification({
+                userId: impact.uplineUserId,
+                message: `You received a ₱${impact.rebateAmount.toFixed(2)} rebate from ${user.username}'s deposit of ₱${amount.toFixed(2)}`
+              });
+            }
+            
+            // 4. If casino username is available, execute casino API transfer
+            if (casinoUsername) {
+              try {
+                // Import the casino API dynamically to avoid circular dependencies
+                const { executeTransfer } = await import("./casino-api");
+                
+                // Prepare the transfer parameters
+                const transferParams = {
+                  user,
+                  amount,
+                  toAgent: user.role !== "player", // true for agents, false for players
+                  casinoUsername,
+                  clientId: userHierarchyInfo?.casinoClientId,
+                  comment: `TMPay deposit of ₱${amount}`,
+                  transactionId: transaction.id
+                };
+                
+                // Execute the transfer to casino
+                const transferResult = await executeTransfer(transferParams);
+                
+                // Update transaction with casino API response
+                if (transferResult.success) {
+                  await storage.updateTransaction(transaction.id, {
+                    adminNotes: `${fullUpdateData.adminNotes || ''}\nCasino API Transfer successful. Ref: ${transferResult.transactionRef}`
+                  });
+                  
+                  // Notify user
+                  await storage.createNotification({
+                    userId: user.id,
+                    message: `Your deposit of ₱${amount} has been transferred to your casino account.`
+                  });
+                } else {
+                  await storage.updateTransaction(transaction.id, {
+                    adminNotes: `${fullUpdateData.adminNotes || ''}\nCasino API Transfer failed: ${transferResult.errorMessage}`
+                  });
+                  
+                  // Notify admin about failed casino transfer
+                  const admins = (await storage.getAllUsers()).filter(u => u.role === "admin");
+                  for (const admin of admins) {
+                    await storage.createNotification({
+                      userId: admin.id,
+                      message: `Casino API transfer failed for transaction #${transaction.id}: ${transferResult.errorMessage}`
+                    });
+                  }
+                }
+              } catch (error) {
+                console.error(`Error processing casino transfer for transaction #${transaction.id}:`, error);
+                
+                // Update transaction with error info
+                await storage.updateTransaction(transaction.id, {
+                  adminNotes: `${fullUpdateData.adminNotes || ''}\nError processing casino transfer: ${error instanceof Error ? error.message : String(error)}`
                 });
+              }
+            }
+          } 
+          else if (transaction.type === "withdrawal") {
+            // ===== WITHDRAWAL PROCESSING =====
+            
+            // 1. Check upline balances (redundant check, but for safety)
+            const rebateImpacts = await storage.getUplineRebateImpact(
+              user.id,
+              amount,
+              "withdrawal"
+            );
+            
+            // 2. Verify all uplines have enough balance for the withdrawal
+            const hasInsufficientBalance = rebateImpacts.some(impact => !impact.hasEnoughBalance);
+            
+            if (hasInsufficientBalance) {
+              // Reject the transaction if any upline lacks sufficient balance
+              updateData.status = "rejected";
+              fullUpdateData.status = "rejected";
+              fullUpdateData.adminNotes = "Rejected due to insufficient upline balance for rebate deductions";
+              
+              // Notify user
+              await storage.createNotification({
+                userId: user.id,
+                message: "Your withdrawal was rejected because one or more of your uplines doesn't have enough chips to cover the rebate."
+              });
+            } else {
+              // 3. If casino username is available, execute casino API transfer for withdrawal
+              if (casinoUsername) {
+                try {
+                  // Import the casino API dynamically to avoid circular dependencies
+                  const { executeTransfer } = await import("./casino-api");
+                  
+                  // For withdrawals, we use a negative amount in the casino API
+                  // and set toAgent to false (withdrawing from account)
+                  const transferParams = {
+                    user,
+                    amount: -amount, // Negative amount for withdrawals
+                    toAgent: false, // Withdrawing from the account
+                    casinoUsername,
+                    clientId: userHierarchyInfo?.casinoClientId,
+                    comment: `TMPay withdrawal of ₱${amount}`,
+                    transactionId: transaction.id
+                  };
+                  
+                  // Execute the transfer from casino
+                  const transferResult = await executeTransfer(transferParams);
+                  
+                  // Update transaction with casino API response
+                  if (transferResult.success) {
+                    // 4. Deduct from user balance
+                    await storage.decrementUserBalance(user.id, amount);
+                    
+                    // 5. Process rebate deductions from uplines
+                    for (const impact of rebateImpacts) {
+                      if (impact.rebateAmount <= 0) continue;
+                      
+                      // Create negative rebate transaction record
+                      await storage.createRebateTransaction({
+                        fromUserId: user.id,
+                        toUserId: impact.uplineUserId,
+                        amount: (-impact.rebateAmount).toString(), // Negative amount for withdrawals
+                        percentage: (impact.rebateAmount / amount) * 100,
+                        calculatedFrom: amount.toString(),
+                        status: "completed",
+                        notes: `Withdrawal rebate deduction from ${user.username} transaction #${transaction.id}`
+                      });
+                      
+                      // Deduct from upline balance
+                      await storage.decrementUserBalance(impact.uplineUserId, impact.rebateAmount);
+                      
+                      // Notify the upline
+                      await storage.createNotification({
+                        userId: impact.uplineUserId,
+                        message: `₱${impact.rebateAmount.toFixed(2)} was deducted as rebate for ${user.username}'s withdrawal of ₱${amount.toFixed(2)}`
+                      });
+                    }
+                    
+                    await storage.updateTransaction(transaction.id, {
+                      adminNotes: `${fullUpdateData.adminNotes || ''}\nCasino API Withdrawal successful. Ref: ${transferResult.transactionRef}`
+                    });
+                    
+                    // Notify user
+                    await storage.createNotification({
+                      userId: user.id,
+                      message: `Your withdrawal of ₱${amount} has been processed from your casino account.`
+                    });
+                  } else {
+                    // If casino API fails, reject the transaction
+                    updateData.status = "rejected";
+                    fullUpdateData.status = "rejected";
+                    fullUpdateData.adminNotes = `Casino API Withdrawal failed: ${transferResult.errorMessage}`;
+                    
+                    // Notify user about rejection
+                    await storage.createNotification({
+                      userId: user.id,
+                      message: `Your withdrawal request was rejected due to a casino processing error: ${transferResult.errorMessage}`
+                    });
+                    
+                    // Notify admin about failed casino transfer
+                    const admins = (await storage.getAllUsers()).filter(u => u.role === "admin");
+                    for (const admin of admins) {
+                      await storage.createNotification({
+                        userId: admin.id,
+                        message: `Casino API withdrawal failed for transaction #${transaction.id}: ${transferResult.errorMessage}`
+                      });
+                    }
+                  }
+                } catch (error) {
+                  console.error(`Error processing casino withdrawal for transaction #${transaction.id}:`, error);
+                  
+                  // Reject the transaction if there's an error
+                  updateData.status = "rejected";
+                  fullUpdateData.status = "rejected";
+                  fullUpdateData.adminNotes = `Error processing casino withdrawal: ${error instanceof Error ? error.message : String(error)}`;
+                  
+                  // Notify user about rejection
+                  await storage.createNotification({
+                    userId: user.id,
+                    message: "Your withdrawal request was rejected due to a technical error. Please contact support."
+                  });
+                }
+              } else {
+                // If no casino username, just process the rebates without casino API
+                // 4. Deduct from user balance
+                await storage.decrementUserBalance(user.id, amount);
+                
+                // 5. Process rebate deductions from uplines
+                for (const impact of rebateImpacts) {
+                  if (impact.rebateAmount <= 0) continue;
+                  
+                  // Create negative rebate transaction record
+                  await storage.createRebateTransaction({
+                    fromUserId: user.id,
+                    toUserId: impact.uplineUserId,
+                    amount: (-impact.rebateAmount).toString(), // Negative amount for withdrawals
+                    percentage: (impact.rebateAmount / amount) * 100,
+                    calculatedFrom: amount.toString(),
+                    status: "completed",
+                    notes: `Withdrawal rebate deduction from ${user.username} transaction #${transaction.id}`
+                  });
+                  
+                  // Deduct from upline balance
+                  await storage.decrementUserBalance(impact.uplineUserId, impact.rebateAmount);
+                  
+                  // Notify the upline
+                  await storage.createNotification({
+                    userId: impact.uplineUserId,
+                    message: `₱${impact.rebateAmount.toFixed(2)} was deducted as rebate for ${user.username}'s withdrawal of ₱${amount.toFixed(2)}`
+                  });
+                }
+                
+                // Add admin note about missing casino username
+                fullUpdateData.adminNotes = `${fullUpdateData.adminNotes || ''}\nNo casino username found for user. Rebate processed without casino API.`;
               }
             }
           }
         }
+      }
       }
       
       // Use our fullUpdateData variable that already has adminId
