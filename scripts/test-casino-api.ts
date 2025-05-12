@@ -10,8 +10,9 @@ const testConfig = {
   // Target casino username - this should be a real username in the 747 casino system
   casinoUsername: "platalyn@gmail.com", // Replace with actual username
   
-  // Transaction amount to test with
-  testAmount: 10,
+  // Transaction amount to test with (positive values)
+  depositAmount: 10,
+  withdrawalAmount: 10, // Will be converted to negative in the test
   
   // Use real tokens with correct roles
   authRoles: {
@@ -27,14 +28,14 @@ async function testDeposit(role = 'city_manager') {
   
   try {
     // Get the real casino username from config
-    const casinoUsername = testConfig.casinoUsername;
+    const { casinoUsername } = testConfig;
     
     // Create a minimal user object with just the role - that's all we need for the token
     const user = { role };
     
     const result = await executeTransfer({
       user,
-      amount: testConfig.testAmount,
+      amount: testConfig.depositAmount,
       toAgent: true, // For deposit, we're sending to the account
       casinoUsername, 
       clientId: undefined, // Let the API use the user's client ID
@@ -64,14 +65,14 @@ async function testWithdrawal(role = 'city_manager') {
   
   try {
     // Get the real casino username from config
-    const casinoUsername = testConfig.casinoUsername;
+    const { casinoUsername } = testConfig;
     
     // Create a minimal user object with just the role - that's all we need for the token
     const user = { role };
     
     const result = await executeTransfer({
       user,
-      amount: -testConfig.testAmount, // Negative for withdrawals
+      amount: -testConfig.withdrawalAmount, // Negative for withdrawals
       toAgent: false, // Withdrawal is always from account
       casinoUsername,
       clientId: undefined, // Let the API use the user's client ID

@@ -48,6 +48,8 @@ interface TransferParams {
   comment: string;
   // The TMPay transaction ID for reference
   transactionId: number;
+  // Rebate percentage for the agent (0-100)
+  rebatePercentage?: number;
 }
 
 interface TransferResult {
@@ -56,6 +58,11 @@ interface TransferResult {
   responseCode?: number | string;
   responseMessage?: string;
   transactionRef?: string;
+  // For reporting rebate calculations
+  originalAmount?: number;
+  adjustedAmount?: number;
+  rebatePercentage?: number;
+  rebateAmount?: number;
 }
 
 /**
@@ -64,7 +71,16 @@ interface TransferResult {
  */
 export const executeTransfer = async (params: TransferParams): Promise<TransferResult> => {
   try {
-    const { user, amount, toAgent, casinoUsername, clientId, comment, transactionId } = params;
+    const { 
+      user, 
+      amount, 
+      toAgent, 
+      casinoUsername, 
+      clientId, 
+      comment, 
+      transactionId,
+      rebatePercentage = 0 // Default to 0 if not provided
+    } = params;
     
     // Get the appropriate token based on user role
     const authToken = getTokenByRole(user.role);
@@ -79,17 +95,39 @@ export const executeTransfer = async (params: TransferParams): Promise<TransferR
     // Generate a unique nonce for this transaction
     const nonce = generateNonce();
     
+    // Calculate the adjusted amount with rebate
+    let adjustedAmount = amount;
+    
+    // Apply rebate if provided
+    if (rebatePercentage > 0) {
+      // For deposits (positive amount): add the rebate
+      // For withdrawals (negative amount): subtract the rebate
+      const rebateFactor = rebatePercentage / 100;
+      
+      if (amount > 0) {
+        // Deposit: Add rebate to amount
+        // e.g., 100 deposit with 5% rebate becomes 105
+        adjustedAmount = amount * (1 + rebateFactor);
+      } else if (amount < 0) {
+        // Withdrawal: Deduct rebate from amount
+        // e.g., -100 withdrawal with 5% rebate becomes -95
+        adjustedAmount = amount * (1 - rebateFactor);
+      }
+      
+      console.log(`Applied ${rebatePercentage}% rebate: Original amount: ${amount}, Adjusted: ${adjustedAmount}`);
+    }
+    
     // Prepare the request payload
     const payload = {
       authToken,
       platform: 1, // Fixed value for 747 Casino
-      amount,
+      amount: adjustedAmount, // Use the rebate-adjusted amount
       toAgent,
       currency: "php", // Fixed value for Philippine Peso
       nonce,
       clientId: clientId !== undefined ? Number(clientId) : 0,
       username: casinoUsername,
-      comment: `${comment} (TMPay Transaction #${transactionId})`
+      comment: `${comment} (TMPay Transaction #${transactionId}${rebatePercentage > 0 ? `, Rebate: ${rebatePercentage}%` : ''})`
     };
     
     // Make the API request
@@ -123,11 +161,19 @@ export const executeTransfer = async (params: TransferParams): Promise<TransferR
       const errorMessage = response.data && response.data.message 
         ? response.data.message 
         : 'Unknown error';
-        
+      
+      // Special handling for common error cases
+      let friendlyMessage = `Transfer failed: ${errorMessage}`;
+      
+      // Handle platform mismatch errors for withdrawals
+      if (errorMessage.includes("platform = 2") && amount < 0) {
+        friendlyMessage = `Withdrawal failed: The username ${casinoUsername} may be on a different platform (platform = 2). Please verify this account is properly linked to an agent.`;
+      }
+      
       return {
         success: false,
         responseCode: errorCode,
-        errorMessage: `Transfer failed: ${errorMessage}`,
+        errorMessage: friendlyMessage,
         transactionRef: nonce
       };
     }
