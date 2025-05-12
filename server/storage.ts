@@ -8,6 +8,7 @@ import {
   adminShifts,
   expenses,
   commissions,
+  hierarchyInfo,
   type User,
   type InsertUser,
   type Transaction,
@@ -24,7 +25,9 @@ import {
   type Expense,
   type InsertExpense,
   type Commission,
-  type InsertCommission
+  type InsertCommission,
+  type HierarchyInfo,
+  type InsertHierarchyInfo
 } from "@shared/schema";
 import session from "express-session";
 import createMemoryStore from "memorystore";
@@ -103,6 +106,12 @@ export interface IStorage {
   createCommission(commission: InsertCommission): Promise<Commission>;
   getCommission(id: number): Promise<Commission | undefined>;
   getAllCommissions(): Promise<Commission[]>;
+  
+  // Hierarchy info operations
+  createHierarchyInfo(hierarchyInfo: InsertHierarchyInfo): Promise<HierarchyInfo>;
+  getHierarchyInfo(id: number): Promise<HierarchyInfo | undefined>;
+  getUserHierarchyInfo(userId: number): Promise<HierarchyInfo | undefined>;
+  updateHierarchyInfo(id: number, hierarchyInfoData: Partial<HierarchyInfo>): Promise<HierarchyInfo | undefined>;
   
   // Session store
   sessionStore: session.Store;
@@ -542,6 +551,46 @@ export class MemStorage implements IStorage {
 
   async getAllCommissions(): Promise<Commission[]> {
     return Array.from(this.commissionsMap.values());
+  }
+  
+  // Hierarchy info operations
+  private hierarchyInfoMap: Map<number, HierarchyInfo> = new Map();
+  private nextHierarchyInfoId = 1;
+  
+  async createHierarchyInfo(hierarchyInfo: InsertHierarchyInfo): Promise<HierarchyInfo> {
+    const id = this.nextHierarchyInfoId++;
+    const newHierarchyInfo: HierarchyInfo = {
+      id,
+      ...hierarchyInfo,
+      createdAt: new Date(),
+      updatedAt: null
+    };
+    this.hierarchyInfoMap.set(id, newHierarchyInfo);
+    return newHierarchyInfo;
+  }
+  
+  async getHierarchyInfo(id: number): Promise<HierarchyInfo | undefined> {
+    return this.hierarchyInfoMap.get(id);
+  }
+  
+  async getUserHierarchyInfo(userId: number): Promise<HierarchyInfo | undefined> {
+    return Array.from(this.hierarchyInfoMap.values()).find(info => info.userId === userId);
+  }
+  
+  async updateHierarchyInfo(id: number, hierarchyInfoData: Partial<HierarchyInfo>): Promise<HierarchyInfo | undefined> {
+    const hierarchyInfo = this.hierarchyInfoMap.get(id);
+    if (!hierarchyInfo) {
+      return undefined;
+    }
+    
+    const updatedHierarchyInfo: HierarchyInfo = {
+      ...hierarchyInfo,
+      ...hierarchyInfoData,
+      updatedAt: new Date()
+    };
+    
+    this.hierarchyInfoMap.set(id, updatedHierarchyInfo);
+    return updatedHierarchyInfo;
   }
 }
 
