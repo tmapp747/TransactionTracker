@@ -30,7 +30,7 @@ import session from "express-session";
 import createMemoryStore from "memorystore";
 import connectPg from "connect-pg-simple";
 import { db, pool } from "./db";
-import { eq, and, isNull } from "drizzle-orm";
+import { eq, and, isNull, not } from "drizzle-orm";
 
 const MemoryStore = createMemoryStore(session);
 const PostgresSessionStore = connectPg(session);
@@ -119,7 +119,7 @@ export class MemStorage implements IStorage {
   private expensesMap: Map<number, Expense>;
   private commissionsMap: Map<number, Commission>;
   
-  sessionStore: session.SessionStore;
+  sessionStore: session.Store;
   private nextIds: {
     users: number;
     transactions: number;
@@ -187,7 +187,8 @@ export class MemStorage implements IStorage {
     const newUser: User = { 
       ...user, 
       id, 
-      createdAt: new Date() 
+      createdAt: new Date(),
+      teamName: user.teamName || null 
     };
     this.usersMap.set(id, newUser);
     return newUser;
@@ -213,7 +214,12 @@ export class MemStorage implements IStorage {
       ...transaction,
       id,
       requestedAt: new Date(),
-      processedAt: null
+      processedAt: null,
+      adminId: null,
+      paymentMethod: transaction.paymentMethod || null,
+      bankAccountId: transaction.bankAccountId || null,
+      receiptImageUrl: transaction.receiptImageUrl || null,
+      adminNotes: transaction.adminNotes || null
     };
     this.transactionsMap.set(id, newTransaction);
     return newTransaction;
@@ -254,7 +260,9 @@ export class MemStorage implements IStorage {
     const newBankAccount: BankAccount = {
       ...bankAccount,
       id,
-      createdAt: new Date()
+      createdAt: new Date(),
+      isDefault: bankAccount.isDefault ?? false,
+      isAdmin: bankAccount.isAdmin ?? false
     };
     
     // If this is set as default, update any existing default accounts for this user
@@ -445,7 +453,15 @@ export class MemStorage implements IStorage {
       ...adminShift,
       id,
       startTime: new Date(),
-      endTime: null
+      endTime: null,
+      closingBalance: null,
+      cashInHand: null,
+      bankBalance: null,
+      eWalletBalance: null,
+      handoverNotes: null,
+      backupFundAmount: null,
+      ipAddress: null,
+      location: null
     };
     this.adminShiftsMap.set(id, newAdminShift);
     return newAdminShift;
@@ -665,7 +681,7 @@ export class DatabaseStorage implements IStorage {
           and(
             eq(bankAccounts.userId, currentAccount.userId),
             eq(bankAccounts.isDefault, true),
-            eq(bankAccounts.id, id).not()
+            not(eq(bankAccounts.id, id))
           )
         );
     }
