@@ -341,7 +341,7 @@ export default function PlayerDashboard() {
                 <p className="text-sm text-muted-foreground font-medium">Available Balance</p>
                 <div className="flex items-center gap-2">
                   <h2 className="text-2xl font-bold">
-                    {balanceVisible ? formatCurrency(2500) : "••••••"}
+                    {balanceVisible ? formatCurrency(125000) : "••••••"}
                   </h2>
                   <Button 
                     variant="ghost" 
@@ -931,7 +931,7 @@ export default function PlayerDashboard() {
                   <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center">
                     <User className="h-10 w-10 text-primary" />
                   </div>
-                  <h3 className="font-semibold text-lg">John Smith</h3>
+                  <h3 className="font-semibold text-lg">Juan Cruz</h3>
                   <Badge>Player</Badge>
                 </div>
                 
@@ -939,8 +939,15 @@ export default function PlayerDashboard() {
                   <div className="space-y-1">
                     <label className="text-sm font-medium">Username</label>
                     <div className="flex items-center">
-                      <div className="p-2 bg-muted rounded w-full">Player5501</div>
-                      <Button variant="ghost" size="icon" className="ml-2">
+                      <div className="p-2 bg-muted rounded w-full">player</div>
+                      <Button variant="ghost" size="icon" className="ml-2" onClick={() => {
+                        navigator.clipboard.writeText("player");
+                        toast({
+                          title: "Username copied",
+                          description: "Username copied to clipboard",
+                          duration: 3000,
+                        });
+                      }}>
                         <Copy className="h-4 w-4" />
                       </Button>
                     </div>
@@ -948,18 +955,18 @@ export default function PlayerDashboard() {
                   
                   <div className="space-y-1">
                     <label className="text-sm font-medium">Email</label>
-                    <div className="p-2 bg-muted rounded">john.smith@example.com</div>
+                    <div className="p-2 bg-muted rounded">juan.cruz@example.com</div>
                   </div>
                   
                   <div className="space-y-1">
                     <label className="text-sm font-medium">Phone Number</label>
-                    <div className="p-2 bg-muted rounded">+1 (555) 123-4567</div>
+                    <div className="p-2 bg-muted rounded">+63 917 123 4567</div>
                   </div>
                   
                   <div className="space-y-1">
                     <label className="text-sm font-medium">Agent</label>
                     <div className="p-2 bg-muted rounded flex justify-between items-center">
-                      <span>Kevin Zhang</span>
+                      <span>Carlo Santos</span>
                       <Button variant="ghost" size="sm" className="h-7 text-xs">
                         <PhoneCall className="h-3 w-3 mr-1" /> Contact
                       </Button>
@@ -1048,7 +1055,7 @@ export default function PlayerDashboard() {
                 <div className="space-y-2">
                   <label className="text-sm font-medium">Amount to Deposit</label>
                   <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">$</span>
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">₱</span>
                     <Input className="pl-7" placeholder="Enter amount" />
                   </div>
                 </div>
@@ -1056,9 +1063,9 @@ export default function PlayerDashboard() {
                 <div className="space-y-2">
                   <label className="text-sm font-medium">Quick Amounts</label>
                   <div className="grid grid-cols-3 gap-2">
-                    <Button variant="outline">$100</Button>
-                    <Button variant="outline">$500</Button>
-                    <Button variant="outline">$1,000</Button>
+                    <Button variant="outline">₱5,000</Button>
+                    <Button variant="outline">₱10,000</Button>
+                    <Button variant="outline">₱25,000</Button>
                   </div>
                 </div>
                 
@@ -1068,8 +1075,10 @@ export default function PlayerDashboard() {
                     className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <option value="">Select payment method</option>
-                    <option value="bank_transfer">Bank Transfer</option>
-                    <option value="e_wallet">E-Wallet</option>
+                    <option value="bdo">BDO Bank Transfer</option>
+                    <option value="bpi">BPI Bank Transfer</option>
+                    <option value="gcash">GCash</option>
+                    <option value="maya">Maya (PayMaya)</option>
                     <option value="cash">Cash (via Agent)</option>
                   </select>
                 </div>
@@ -1115,10 +1124,10 @@ export default function PlayerDashboard() {
                 <div className="space-y-2">
                   <label className="text-sm font-medium">Amount to Withdraw</label>
                   <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">$</span>
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">₱</span>
                     <Input className="pl-7" placeholder="Enter amount" />
                   </div>
-                  <p className="text-xs text-muted-foreground">Available Balance: $2,500</p>
+                  <p className="text-xs text-muted-foreground">Available Balance: ₱125,000</p>
                 </div>
                 
                 <div className="space-y-2">
@@ -1172,19 +1181,19 @@ export default function PlayerDashboard() {
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Minimum Withdrawal:</span>
-                    <span>$50</span>
+                    <span>₱1,000</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Maximum Withdrawal:</span>
-                    <span>$5,000</span>
+                    <span>₱100,000</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Daily Limit:</span>
-                    <span>$10,000</span>
+                    <span>₱200,000</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Processing Time:</span>
-                    <span>1-2 business days</span>
+                    <span>1-24 hours</span>
                   </div>
                 </div>
               </CardContent>
