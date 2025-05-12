@@ -16,7 +16,8 @@ import {
   LogOut,
   Menu,
   X,
-  Clock
+  Clock,
+  Link as LinkIcon
 } from "lucide-react";
 
 export function Sidebar() {
@@ -49,7 +50,8 @@ export function Sidebar() {
   };
 
   const { user } = useAuth();
-  const isAdmin = user?.role === "admin";
+  const isAdmin = user?.role === "admin" || user?.role === "super_admin";
+  const isSuperAdmin = user?.role === "super_admin";
 
   const navItems = [
     { path: "/", label: "Dashboard", icon: <LayoutDashboard className="mr-3 h-5 w-5" /> },
@@ -59,6 +61,7 @@ export function Sidebar() {
     { path: "/rebates", label: "Rebates", icon: <Percent className="mr-3 h-5 w-5" /> },
     { path: "/reports", label: "Reports", icon: <BarChartBig className="mr-3 h-5 w-5" /> },
     ...(isAdmin ? [{ path: "/admin-shifts", label: "Admin Shifts", icon: <Clock className="mr-3 h-5 w-5" /> }] : []),
+    ...(isSuperAdmin ? [{ path: "/integrations", label: "Integrations", icon: <LinkIcon className="mr-3 h-5 w-5" /> }] : []),
   ];
 
   const settingsItems = [
