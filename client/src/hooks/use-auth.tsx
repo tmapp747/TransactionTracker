@@ -133,6 +133,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         };
         
         const res = await apiRequest("POST", "/api/register", dataWithHierarchy);
+        
+        if (!res.ok) {
+          const errorData = await res.json();
+          
+          // Special handling for upline registration errors
+          if (errorData.error === "upline_not_registered" || errorData.error === "upline_not_approved") {
+            throw new Error(errorData.message);
+          }
+          
+          throw new Error(errorData.message || "Registration failed");
+        }
+        
         return await res.json();
       } else {
         throw new Error("Hierarchy verification required before registration");

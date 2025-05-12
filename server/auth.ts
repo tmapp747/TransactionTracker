@@ -88,6 +88,33 @@ export function setupAuth(app: Express) {
         return res.status(400).json({ message: "Username already exists" });
       }
 
+      // Check if we need to enforce upline registration
+      // This data comes from the req.body.hierarchyData object set in the verifyHierarchy middleware
+      if (req.body.hierarchyData && req.body.hierarchyData.parentUsername) {
+        // Skip this check for direct children of our main manager accounts
+        const isUnderMainManager = ["Bossmarc747", "Teammarc", "Marcthepogi"].includes(req.body.hierarchyData.parentUsername);
+        
+        if (!isUnderMainManager && userData.role !== "player") {
+          // For all other users, check if their direct upline is registered in our system
+          const parentUser = await storage.getUserByUsername(req.body.hierarchyData.parentUsername);
+          
+          if (!parentUser) {
+            return res.status(400).json({
+              message: `Your upline "${req.body.hierarchyData.parentUsername}" must register first before you can register. Please contact them to complete registration.`,
+              error: "upline_not_registered"
+            });
+          }
+          
+          // Optionally check if the upline is approved
+          if (!parentUser.isApproved) {
+            return res.status(400).json({
+              message: `Your upline "${req.body.hierarchyData.parentUsername}" has registered but is pending approval. Please wait until their account is approved before registering.`,
+              error: "upline_not_approved"
+            });
+          }
+        }
+      }
+
       // Create the user
       const user = await storage.createUser({
         ...userData,
