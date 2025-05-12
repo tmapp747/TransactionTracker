@@ -16,7 +16,7 @@ async function main() {
   const demoUsers = [
     {
       username: "owner",
-      password: "ownerpassword",
+      password: "TMpay@2025",
       fullname: "Casino Owner",
       email: "owner@tmpay.com",
       contactNumber: "123-456-7890",
@@ -24,21 +24,12 @@ async function main() {
       role: "super_admin"
     },
     {
-      username: "admin",
-      password: "password",
-      fullname: "Admin User",
-      email: "admin@tmpay.com",
-      contactNumber: "123-456-7891",
-      teamName: "Management",
-      role: "admin"
-    },
-    {
       username: "loader",
       password: "password",
       fullname: "Term Loader",
       email: "loader@tmpay.com",
-      contactNumber: "123-456-7892",
-      teamName: "Operations",
+      contactNumber: "123-456-7891",
+      teamName: "Management",
       role: "loader"
     },
     {
