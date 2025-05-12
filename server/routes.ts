@@ -18,6 +18,256 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Set up authentication routes
   setupAuth(app);
   
+  // Dashboard metrics API endpoint
+  app.get("/api/dashboard-metrics", async (req, res) => {
+    try {
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ message: "Not authenticated" });
+      }
+
+      const userId = req.user.id;
+      const role = req.user.role;
+      
+      // Base metrics for all dashboards
+      const allTransactions = await storage.getAllTransactions();
+      
+      // Filter transactions for the current user based on role
+      let userTransactions = allTransactions;
+      
+      if (role !== "admin" && role !== "super_admin" && role !== "loader") {
+        if (role === "player") {
+          // Players only see their own transactions
+          userTransactions = await storage.getUserTransactions(userId);
+        } else {
+          // Agents and managers see transactions from their downlines
+          const downlines = await storage.getUserDownlines(userId);
+          const downlineIds = downlines.map(d => d.userId);
+          userTransactions = allTransactions.filter(t => 
+            t.userId === userId || downlineIds.includes(t.userId)
+          );
+        }
+      }
+      
+      // Calculate basic metrics
+      const deposits = userTransactions.filter(t => t.type === "deposit");
+      const withdrawals = userTransactions.filter(t => t.type === "withdrawal");
+      
+      const totalDeposits = deposits.reduce(
+        (sum, t) => sum + (typeof t.amount === 'string' ? parseFloat(t.amount) : t.amount), 
+        0
+      );
+      
+      const totalWithdrawals = withdrawals.reduce(
+        (sum, t) => sum + (typeof t.amount === 'string' ? parseFloat(t.amount) : t.amount), 
+        0
+      );
+      
+      const pendingTransactions = userTransactions.filter(t => t.status === "pending").length;
+      
+      // Get all users for admin dashboards
+      const allUsers = await storage.getAllUsers();
+      const totalUsers = allUsers.length;
+      
+      // Get hierarchy data
+      const downlines = await storage.getUserDownlines(userId);
+      const uplines = await storage.getUserUplines(userId);
+      
+      // Get rebate data
+      const rebateTransactions = await storage.getUserRebateTransactionsReceived(userId);
+      const totalRebatesReceived = rebateTransactions.reduce(
+        (sum, t) => sum + (typeof t.amount === 'string' ? parseFloat(t.amount) : t.amount), 
+        0
+      );
+      
+      // Basic metrics for all dashboards
+      const metrics = {
+        totalDeposits,
+        totalWithdrawals,
+        pendingTransactions,
+        totalTransactions: userTransactions.length,
+        totalUsers,
+        totalAgents: allUsers.filter(u => u.role === "agent").length,
+        totalPlayers: allUsers.filter(u => u.role === "player").length,
+        totalRebatesReceived,
+        downlinesCount: downlines.length,
+        uplinesCount: uplines.length
+      };
+      
+      // Role-specific metrics
+      let roleMetrics = {};
+      
+      switch(role) {
+        case "city_manager":
+          // Get area managers under this city manager
+          const areaManagers = allUsers.filter(u => 
+            u.role === "area_manager" && 
+            downlines.some(d => d.userId === u.id)
+          );
+          
+          roleMetrics = {
+            areaManagersCount: areaManagers.length,
+            areasPerformance: await getAreasPerformance(userId, areaManagers, userTransactions),
+          };
+          break;
+          
+        case "area_manager":
+          // Get agents under this area manager
+          const agents = allUsers.filter(u => 
+            u.role === "agent" && 
+            downlines.some(d => d.userId === u.id)
+          );
+          
+          roleMetrics = {
+            agentsCount: agents.length,
+            agentsPerformance: await getAgentsPerformance(userId, agents, userTransactions),
+          };
+          break;
+          
+        case "agent":
+          // Get players under this agent
+          const players = allUsers.filter(u => 
+            u.role === "player" && 
+            downlines.some(d => d.userId === u.id)
+          );
+          
+          roleMetrics = {
+            playersCount: players.length,
+            playersPerformance: await getPlayersPerformance(userId, players, userTransactions),
+          };
+          break;
+          
+        // Add other roles as needed
+      }
+      
+      res.json({
+        ...metrics,
+        ...roleMetrics
+      });
+    } catch (error) {
+      console.error("Error fetching dashboard metrics:", error);
+      res.status(500).json({ 
+        message: "Failed to fetch dashboard metrics", 
+        error: error instanceof Error ? error.message : String(error)
+      });
+    }
+  });
+  
+  // Helper function to get area performance metrics
+  async function getAreasPerformance(managerId: number, areaManagers: any[], transactions: any[]) {
+    const areas: Record<string, any> = {};
+    
+    // Group area managers by their team/area name
+    for (const manager of areaManagers) {
+      const areaName = manager.teamName || "Unnamed Area";
+      
+      if (!areas[areaName]) {
+        areas[areaName] = {
+          name: areaName,
+          transactions: 0,
+          revenue: 0,
+          agents: 0,
+          growth: 0 // This would need historical data to calculate accurately
+        };
+      }
+      
+      // Get all agents under this area manager
+      const downlines = await storage.getUserDownlines(manager.id);
+      const agentIds = downlines
+        .filter(d => d.relationshipLevel === 1) // Direct downlines only
+        .map(d => d.userId);
+      
+      // Count agents
+      const agents = await Promise.all(agentIds.map(id => storage.getUser(id)));
+      const agentCount = agents.filter(a => a && a.role === "agent").length;
+      
+      // Get transactions for this area
+      const areaTransactions = transactions.filter(t => 
+        t.userId === manager.id || agentIds.includes(t.userId)
+      );
+      
+      // Update area metrics
+      areas[areaName].transactions += areaTransactions.length;
+      areas[areaName].revenue += areaTransactions.reduce(
+        (sum, t) => sum + (typeof t.amount === 'string' ? parseFloat(t.amount) : t.amount), 
+        0
+      );
+      areas[areaName].agents += agentCount;
+    }
+    
+    return Object.values(areas);
+  }
+  
+  // Helper function to get agent performance metrics
+  async function getAgentsPerformance(managerId: number, agents: any[], transactions: any[]) {
+    return Promise.all(agents.map(async (agent) => {
+      // Get agent's transactions
+      const agentTransactions = transactions.filter(t => t.userId === agent.id);
+      
+      // Get agent's players
+      const downlines = await storage.getUserDownlines(agent.id);
+      const playerIds = downlines
+        .filter(d => d.relationshipLevel === 1) // Direct downlines only
+        .map(d => d.userId);
+      
+      // Count players
+      const players = await Promise.all(playerIds.map(id => storage.getUser(id)));
+      const playerCount = players.filter(p => p && p.role === "player").length;
+      
+      // Calculate agent's performance
+      const totalTransactionAmount = agentTransactions.reduce(
+        (sum, t) => sum + (typeof t.amount === 'string' ? parseFloat(t.amount) : t.amount), 
+        0
+      );
+      
+      return {
+        id: agent.id,
+        name: agent.fullname,
+        username: agent.username,
+        contactNumber: agent.contactNumber,
+        email: agent.email,
+        transactionVolume: totalTransactionAmount,
+        transactionCount: agentTransactions.length,
+        playerCount
+      };
+    }));
+  }
+  
+  // Helper function to get player performance metrics
+  async function getPlayersPerformance(agentId: number, players: any[], transactions: any[]) {
+    return Promise.all(players.map(async (player) => {
+      // Get player's transactions
+      const playerTransactions = transactions.filter(t => t.userId === player.id);
+      
+      // Calculate player's metrics
+      const totalDeposits = playerTransactions
+        .filter(t => t.type === "deposit")
+        .reduce(
+          (sum, t) => sum + (typeof t.amount === 'string' ? parseFloat(t.amount) : t.amount), 
+          0
+        );
+        
+      const totalWithdrawals = playerTransactions
+        .filter(t => t.type === "withdrawal")
+        .reduce(
+          (sum, t) => sum + (typeof t.amount === 'string' ? parseFloat(t.amount) : t.amount), 
+          0
+        );
+      
+      return {
+        id: player.id,
+        name: player.fullname,
+        username: player.username,
+        email: player.email,
+        totalDeposits,
+        totalWithdrawals,
+        transactionCount: playerTransactions.length,
+        lastTransactionDate: playerTransactions.length > 0 
+          ? Math.max(...playerTransactions.map(t => new Date(t.requestedAt).getTime()))
+          : null
+      };
+    }));
+  }
+  
   // Hierarchy verification route - used during registration
   // Temporarily commented out pending integration with casino API
   /*

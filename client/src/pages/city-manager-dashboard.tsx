@@ -18,21 +18,14 @@ import {
   Mail,
   Check,
   X,
-  Clock
+  Clock,
+  Loader2
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
 import { Redirect } from "wouter";
 
-// Placeholder data
-const areasPerformanceData = [
-  { name: "Downtown", transactions: 85, revenue: 850, agents: 5, growth: 12 },
-  { name: "North Side", transactions: 62, revenue: 620, agents: 4, growth: 9 },
-  { name: "East End", transactions: 58, revenue: 580, agents: 3, growth: 7 },
-  { name: "West Hills", transactions: 48, revenue: 480, agents: 3, growth: 5 },
-  { name: "South Park", transactions: 32, revenue: 320, agents: 2, growth: 6 },
-];
-
+// Sample transaction distribution by hour - this would ideally come from the API
 const dailyTransactionData = [
   { hour: "8AM", value: 12 },
   { hour: "9AM", value: 18 },
@@ -47,6 +40,15 @@ const dailyTransactionData = [
   { hour: "6PM", value: 28 },
   { hour: "7PM", value: 24 },
   { hour: "8PM", value: 20 },
+];
+
+// Default area performance data if API doesn't return any
+const defaultAreasPerformanceData = [
+  { name: "Downtown", transactions: 85, revenue: 850, agents: 5, growth: 12 },
+  { name: "North Side", transactions: 62, revenue: 620, agents: 4, growth: 9 },
+  { name: "East End", transactions: 58, revenue: 580, agents: 3, growth: 7 },
+  { name: "West Hills", transactions: 48, revenue: 480, agents: 3, growth: 5 },
+  { name: "South Park", transactions: 32, revenue: 320, agents: 2, growth: 6 },
 ];
 
 interface AreaManagerItem {
@@ -142,17 +144,57 @@ export default function CityManagerDashboard() {
     return <Redirect to="/" />;
   }
   
+  // Fetch dashboard metrics from API
+  const { data: dashboardMetrics, isLoading: isLoadingMetrics } = useQuery({
+    queryKey: ["/api/dashboard-metrics"],
+    enabled: !!user && user.role === "city_manager",
+  });
+  
+  // Fetch transactions for this manager
   const { data: transactions = [] } = useQuery<Transaction[]>({
     queryKey: ["/api/transactions"],
     enabled: !!user,
   });
   
-  // Calculate some metrics
-  const totalRevenue = areasPerformanceData.reduce((sum, item) => sum + item.revenue, 0);
-  const totalTransactions = areasPerformanceData.reduce((sum, item) => sum + item.transactions, 0);
-  const totalAgents = areasPerformanceData.reduce((sum, item) => sum + item.agents, 0);
-  const avgGrowth = areasPerformanceData.reduce((sum, item) => sum + item.growth, 0) / areasPerformanceData.length;
-  const pendingTransactions = recentTransactionsData.filter(t => t.status === 'pending').length;
+  // Calculate metrics from real data or use defaults
+  const areasPerformanceData = dashboardMetrics?.areasPerformance?.length > 0
+    ? dashboardMetrics.areasPerformance
+    : defaultAreasPerformanceData;
+    
+  const totalRevenue = dashboardMetrics?.totalDeposits || 0;
+  const totalTransactions = dashboardMetrics?.totalTransactions || 0;
+  const totalAgents = dashboardMetrics?.totalAgents || 0;
+  const areaManagersCount = dashboardMetrics?.areaManagersCount || 0;
+  const pendingTransactions = dashboardMetrics?.pendingTransactions || 0;
+  
+  // Calculate average growth (would need historical data for real calculation)
+  const avgGrowth = areasPerformanceData.length > 0
+    ? areasPerformanceData.reduce((sum: number, item: any) => sum + (item.growth || 0), 0) / areasPerformanceData.length
+    : 5; // Default value
+    
+  // Filter recent transactions
+  const recentTransactionsData = transactions.slice(0, 8)
+    .map(tx => ({
+      id: tx.id,
+      player: `User${tx.userId}`, // In a real app, you'd fetch the actual username
+      amount: typeof tx.amount === 'string' ? parseFloat(tx.amount) : tx.amount,
+      type: tx.type as 'deposit' | 'withdrawal',
+      status: tx.status as 'pending' | 'completed' | 'failed',
+      time: new Date(tx.requestedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      area: "Various" // In a real app, you'd link this to area info
+    }));
+    
+  // Loading state
+  if (isLoadingMetrics) {
+    return (
+      <Layout title="City Manager Dashboard">
+        <div className="flex items-center justify-center h-64">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          <span className="ml-2">Loading dashboard data...</span>
+        </div>
+      </Layout>
+    );
+  }
   
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('en-US', {
