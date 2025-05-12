@@ -1,5 +1,6 @@
 import { db } from "../server/db";
 import { users } from "../shared/schema";
+import { eq } from "drizzle-orm";
 import { scrypt, randomBytes } from "crypto";
 import { promisify } from "util";
 
@@ -93,7 +94,7 @@ async function main() {
   for (const user of demoUsers) {
     try {
       // Check if user already exists
-      const existing = await db.select().from(users).where(u => u.username.equals(user.username));
+      const existing = await db.select().from(users).where(eq(users.username, user.username));
       
       if (existing.length === 0) {
         // Create the user

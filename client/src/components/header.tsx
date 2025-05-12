@@ -16,6 +16,7 @@ import { Badge } from "@/components/ui/badge";
 import { useQuery } from "@tanstack/react-query";
 import { Notification } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
+import logo from "@/assets/logo.png";
 
 type HeaderProps = {
   title: string;
@@ -58,8 +59,12 @@ export function Header({ title }: HeaderProps) {
   return (
     <header className="bg-white shadow-sm z-10">
       <div className="flex items-center justify-between p-4">
-        <div className="flex items-center">
-          <h1 className="text-lg font-semibold text-secondary-900">{title}</h1>
+        <div className="flex items-center space-x-3">
+          <img src={logo} alt="TMpay Logo" className="h-8" />
+          <div className="flex flex-col">
+            <h1 className="text-xl font-bold text-primary">TMpay</h1>
+            <p className="text-xs text-secondary-600">{title}</p>
+          </div>
         </div>
         
         <div className="flex items-center space-x-4">
@@ -127,7 +132,7 @@ export function Header({ title }: HeaderProps) {
                 <div className="hidden md:flex flex-col">
                   <span className="text-sm font-medium text-secondary-900">{user?.fullname}</span>
                   <Badge variant="outline" className="text-xs">
-                    {user?.role.charAt(0).toUpperCase() + user?.role.slice(1)}
+                    {user?.role ? user.role.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ') : 'Guest'}
                   </Badge>
                 </div>
               </div>
