@@ -37,6 +37,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Loader2, CreditCard } from "lucide-react";
+import { Logo } from "@/components/ui/logo";
 
 const loginSchema = z.object({
   username: z.string().min(1, "Username is required"),
@@ -94,11 +95,9 @@ export default function AuthPage() {
     <div className="min-h-screen flex items-center justify-center bg-secondary-50 p-4">
       <div className="flex flex-col lg:flex-row w-full max-w-6xl bg-white rounded-lg shadow-lg overflow-hidden">
         <div className="lg:w-1/2 p-8 lg:p-12">
-          <div className="flex items-center space-x-2 mb-8">
-            <div className="bg-primary rounded-lg p-1.5">
-              <CreditCard className="text-white h-5 w-5" />
-            </div>
-            <span className="font-semibold text-xl text-secondary-900">TMPay</span>
+          <div className="flex items-center space-x-3 mb-8">
+            <Logo height={60} width={60} />
+            <span className="font-semibold text-2xl text-secondary-900">TMPay</span>
           </div>
 
           <Tabs defaultValue="login" value={activeTab} onValueChange={setActiveTab}>
@@ -373,7 +372,11 @@ export default function AuthPage() {
         
         <div className="hidden lg:block lg:w-1/2 bg-gradient-to-r from-primary-600 to-primary-700 p-12 text-white">
           <div className="h-full flex flex-col justify-center">
-            <h2 className="text-3xl font-bold mb-6">TMPay Transaction Manager</h2>
+            <div className="flex items-center space-x-4 mb-8">
+              <Logo height={80} width={80} className="bg-white p-2 rounded-lg" />
+              <h2 className="text-3xl font-bold">TMPay</h2>
+            </div>
+            <h3 className="text-2xl font-bold mb-4">Transaction Manager</h3>
             <p className="text-lg mb-8">
               Streamline and automate deposit and withdrawal processes for agents and players in your casino network.
             </p>

@@ -265,9 +265,9 @@ export default function PlayerDashboard() {
       <header className="sticky top-0 z-10 bg-gradient-to-r from-primary to-primary-600 text-primary-foreground shadow-md">
         <div className="container py-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Logo height={30} width={30} />
-              <h1 className="font-semibold text-xl">TMpay</h1>
+            <div className="flex items-center gap-3">
+              <Logo height={50} width={50} className="bg-white p-1 rounded-lg" />
+              <h1 className="font-semibold text-2xl">TMpay</h1>
             </div>
             <div className="flex items-center gap-3">
               <DropdownMenu>

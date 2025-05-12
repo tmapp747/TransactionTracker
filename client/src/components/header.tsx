@@ -16,7 +16,7 @@ import { Badge } from "@/components/ui/badge";
 import { useQuery } from "@tanstack/react-query";
 import { Notification } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
-import logo from "@/assets/logo.png";
+import { Logo } from "@/components/ui/logo";
 
 type HeaderProps = {
   title: string;
@@ -60,7 +60,7 @@ export function Header({ title }: HeaderProps) {
     <header className="bg-white shadow-sm z-10">
       <div className="flex items-center justify-between p-4">
         <div className="flex items-center space-x-3">
-          <img src={logo} alt="TMpay Logo" className="h-8" />
+          <Logo height={50} width={50} />
           <div className="flex flex-col">
             <h1 className="text-xl font-bold text-primary">TMpay</h1>
             <p className="text-xs text-secondary-600">{title}</p>
