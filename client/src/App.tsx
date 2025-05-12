@@ -14,6 +14,7 @@ import RebatesPage from "@/pages/rebates-page";
 import ReportsPage from "@/pages/reports-page";
 import ProfilePage from "@/pages/profile-page";
 import SettingsPage from "@/pages/settings-page";
+import AdminShiftsPage from "@/pages/admin-shifts-page";
 import { AuthProvider } from "@/hooks/use-auth";
 import { ProtectedRoute } from "@/lib/protected-route";
 
@@ -27,6 +28,7 @@ function Router() {
       <ProtectedRoute path="/bank-accounts" component={BankAccountsPage} />
       <ProtectedRoute path="/rebates" component={RebatesPage} />
       <ProtectedRoute path="/reports" component={ReportsPage} />
+      <ProtectedRoute path="/admin-shifts" component={AdminShiftsPage} />
       <ProtectedRoute path="/profile" component={ProfilePage} />
       <ProtectedRoute path="/settings" component={SettingsPage} />
       <Route component={NotFound} />

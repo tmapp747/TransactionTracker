@@ -48,6 +48,9 @@ export function Sidebar() {
     }
   };
 
+  const { user } = useAuth();
+  const isAdmin = user?.role === "admin";
+
   const navItems = [
     { path: "/", label: "Dashboard", icon: <LayoutDashboard className="mr-3 h-5 w-5" /> },
     { path: "/transactions", label: "Transactions", icon: <RefreshCcw className="mr-3 h-5 w-5" /> },
@@ -55,6 +58,7 @@ export function Sidebar() {
     { path: "/bank-accounts", label: "Bank Accounts", icon: <CreditCard className="mr-3 h-5 w-5" /> },
     { path: "/rebates", label: "Rebates", icon: <Percent className="mr-3 h-5 w-5" /> },
     { path: "/reports", label: "Reports", icon: <BarChartBig className="mr-3 h-5 w-5" /> },
+    ...(isAdmin ? [{ path: "/admin-shifts", label: "Admin Shifts", icon: <Clock className="mr-3 h-5 w-5" /> }] : []),
   ];
 
   const settingsItems = [
