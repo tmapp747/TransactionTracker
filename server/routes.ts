@@ -1,0 +1,643 @@
+import type { Express, Request, Response } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import { setupAuth } from "./auth";
+import { z } from "zod";
+import { 
+  insertTransactionSchema,
+  insertBankAccountSchema,
+  insertRebateSchema,
+  insertNotificationSchema,
+  insertAdminShiftSchema,
+  insertExpenseSchema,
+  insertCommissionSchema
+} from "@shared/schema";
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  // Set up authentication routes
+  setupAuth(app);
+
+  // User routes
+  app.get("/api/users", async (req, res) => {
+    if (!req.isAuthenticated() || req.user.role !== "admin") {
+      return res.status(403).json({ message: "Unauthorized" });
+    }
+    
+    const users = await storage.getAllUsers();
+    res.json(users);
+  });
+
+  // Transaction routes
+  app.post("/api/transactions", async (req, res) => {
+    if (!req.isAuthenticated()) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+    
+    try {
+      const transactionData = insertTransactionSchema.parse(req.body);
+      // Set user ID from authenticated user if not an admin
+      if (req.user.role !== "admin") {
+        transactionData.userId = req.user.id;
+      }
+      
+      const transaction = await storage.createTransaction(transactionData);
+      
+      // Notify admin about new transaction
+      if (req.user.role !== "admin") {
+        const admins = (await storage.getAllUsers()).filter(user => user.role === "admin");
+        
+        for (const admin of admins) {
+          await storage.createNotification({
+            userId: admin.id,
+            message: `New ${transaction.type} request from ${req.user.fullname}`
+          });
+        }
+      }
+      
+      res.status(201).json(transaction);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid transaction data", error });
+    }
+  });
+
+  app.get("/api/transactions", async (req, res) => {
+    if (!req.isAuthenticated()) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+    
+    const status = req.query.status as string | undefined;
+    const userId = req.query.userId as string | undefined;
+    
+    let transactions = [];
+    
+    if (req.user.role === "admin") {
+      if (status) {
+        transactions = await storage.getTransactionsByStatus(status);
+      } else if (userId) {
+        transactions = await storage.getUserTransactions(parseInt(userId));
+      } else {
+        transactions = await storage.getAllTransactions();
+      }
+    } else {
+      // Non-admin users can only see their own transactions
+      transactions = await storage.getUserTransactions(req.user.id);
+      
+      if (status) {
+        transactions = transactions.filter(t => t.status === status);
+      }
+    }
+    
+    res.json(transactions);
+  });
+
+  app.get("/api/transactions/:id", async (req, res) => {
+    if (!req.isAuthenticated()) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+    
+    const id = parseInt(req.params.id);
+    const transaction = await storage.getTransaction(id);
+    
+    if (!transaction) {
+      return res.status(404).json({ message: "Transaction not found" });
+    }
+    
+    // Non-admin users can only view their own transactions
+    if (req.user.role !== "admin" && transaction.userId !== req.user.id) {
+      return res.status(403).json({ message: "Unauthorized" });
+    }
+    
+    res.json(transaction);
+  });
+
+  app.patch("/api/transactions/:id", async (req, res) => {
+    if (!req.isAuthenticated() || req.user.role !== "admin") {
+      return res.status(403).json({ message: "Unauthorized" });
+    }
+    
+    const id = parseInt(req.params.id);
+    const transaction = await storage.getTransaction(id);
+    
+    if (!transaction) {
+      return res.status(404).json({ message: "Transaction not found" });
+    }
+    
+    try {
+      const updateSchema = z.object({
+        status: z.string().optional(),
+        adminNotes: z.string().optional(),
+        processedAt: z.date().optional()
+      });
+      
+      const updateData = updateSchema.parse(req.body);
+      
+      // If status is changing, set processedAt timestamp and adminId
+      if (updateData.status && updateData.status !== transaction.status) {
+        updateData.processedAt = new Date();
+        updateData.adminId = req.user.id;
+        
+        // Notify user about transaction status change
+        await storage.createNotification({
+          userId: transaction.userId,
+          message: `Your ${transaction.type} request has been ${updateData.status}`
+        });
+        
+        // Update rebates if applicable for deposits and approved status
+        if (transaction.type === "deposit" && updateData.status === "approved") {
+          const user = await storage.getUser(transaction.userId);
+          
+          // Only update rebates for agents
+          if (user && user.role === "agent") {
+            const rebate = await storage.getUserRebate(user.id);
+            
+            if (rebate) {
+              const amount = typeof transaction.amount === "string" 
+                ? parseFloat(transaction.amount) 
+                : transaction.amount;
+              
+              const rebateAmount = amount * (rebate.percentage / 100);
+              
+              // Update the rebates summary
+              const summary = await storage.getRebatesSummary(user.id);
+              if (summary) {
+                const rebatesGiven = parseFloat(summary.rebatesGiven) + rebateAmount;
+                await storage.updateRebatesSummary(user.id, {
+                  rebatesGiven: rebatesGiven.toString()
+                });
+              }
+            }
+          }
+        }
+      }
+      
+      const updatedTransaction = await storage.updateTransaction(id, {
+        ...updateData,
+        adminId: req.user.id
+      });
+      
+      res.json(updatedTransaction);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid update data", error });
+    }
+  });
+
+  // Bank account routes
+  app.post("/api/bank-accounts", async (req, res) => {
+    if (!req.isAuthenticated()) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+    
+    try {
+      const bankAccountData = insertBankAccountSchema.parse(req.body);
+      
+      // Non-admin users can only create accounts for themselves
+      if (req.user.role !== "admin" && bankAccountData.userId !== req.user.id) {
+        return res.status(403).json({ message: "Unauthorized" });
+      }
+      
+      // Only admins can create admin bank accounts
+      if (bankAccountData.isAdmin && req.user.role !== "admin") {
+        return res.status(403).json({ message: "Unauthorized" });
+      }
+      
+      const bankAccount = await storage.createBankAccount(bankAccountData);
+      res.status(201).json(bankAccount);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid bank account data", error });
+    }
+  });
+
+  app.get("/api/bank-accounts", async (req, res) => {
+    if (!req.isAuthenticated()) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+    
+    const isAdmin = req.query.isAdmin === "true";
+    
+    if (isAdmin) {
+      // Anyone can view admin bank accounts for deposit reference
+      const adminAccounts = await storage.getAdminBankAccounts();
+      return res.json(adminAccounts);
+    }
+    
+    // For user accounts, determine if admin is requesting all accounts or user is requesting their own
+    if (req.user.role === "admin" && req.query.userId) {
+      const userId = parseInt(req.query.userId as string);
+      const accounts = await storage.getUserBankAccounts(userId);
+      return res.json(accounts);
+    }
+    
+    // User requesting their own accounts
+    const accounts = await storage.getUserBankAccounts(req.user.id);
+    res.json(accounts);
+  });
+
+  app.get("/api/bank-accounts/:id", async (req, res) => {
+    if (!req.isAuthenticated()) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+    
+    const id = parseInt(req.params.id);
+    const account = await storage.getBankAccount(id);
+    
+    if (!account) {
+      return res.status(404).json({ message: "Bank account not found" });
+    }
+    
+    // Check if the account is an admin account (visible to all) or belongs to the user
+    if (!account.isAdmin && req.user.role !== "admin" && account.userId !== req.user.id) {
+      return res.status(403).json({ message: "Unauthorized" });
+    }
+    
+    res.json(account);
+  });
+
+  app.patch("/api/bank-accounts/:id", async (req, res) => {
+    if (!req.isAuthenticated()) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+    
+    const id = parseInt(req.params.id);
+    const account = await storage.getBankAccount(id);
+    
+    if (!account) {
+      return res.status(404).json({ message: "Bank account not found" });
+    }
+    
+    // Only admins can update admin accounts, and users can only update their own accounts
+    if ((account.isAdmin && req.user.role !== "admin") || 
+        (!account.isAdmin && req.user.role !== "admin" && account.userId !== req.user.id)) {
+      return res.status(403).json({ message: "Unauthorized" });
+    }
+    
+    try {
+      const updateSchema = z.object({
+        bankName: z.string().optional(),
+        accountNumber: z.string().optional(),
+        accountHolder: z.string().optional(),
+        isDefault: z.boolean().optional()
+      });
+      
+      const updateData = updateSchema.parse(req.body);
+      const updatedAccount = await storage.updateBankAccount(id, updateData);
+      
+      res.json(updatedAccount);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid update data", error });
+    }
+  });
+
+  app.delete("/api/bank-accounts/:id", async (req, res) => {
+    if (!req.isAuthenticated()) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+    
+    const id = parseInt(req.params.id);
+    const account = await storage.getBankAccount(id);
+    
+    if (!account) {
+      return res.status(404).json({ message: "Bank account not found" });
+    }
+    
+    // Only admins can delete admin accounts, and users can only delete their own accounts
+    if ((account.isAdmin && req.user.role !== "admin") || 
+        (!account.isAdmin && req.user.role !== "admin" && account.userId !== req.user.id)) {
+      return res.status(403).json({ message: "Unauthorized" });
+    }
+    
+    // Check if there are any transactions using this bank account
+    const transactions = await storage.getAllTransactions();
+    const hasTransactions = transactions.some(t => t.bankAccountId === id);
+    
+    if (hasTransactions) {
+      return res.status(400).json({ message: "Cannot delete bank account with associated transactions" });
+    }
+    
+    const deleted = await storage.deleteBankAccount(id);
+    
+    if (deleted) {
+      res.status(204).send();
+    } else {
+      res.status(500).json({ message: "Failed to delete bank account" });
+    }
+  });
+
+  // Rebate routes
+  app.post("/api/rebates", async (req, res) => {
+    if (!req.isAuthenticated() || req.user.role !== "admin") {
+      return res.status(403).json({ message: "Unauthorized" });
+    }
+    
+    try {
+      const rebateData = insertRebateSchema.parse(req.body);
+      
+      // Check if user exists
+      const user = await storage.getUser(rebateData.userId);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      // Check if a rebate already exists for this user
+      const existingRebate = await storage.getUserRebate(rebateData.userId);
+      if (existingRebate) {
+        return res.status(409).json({ message: "Rebate already exists for this user" });
+      }
+      
+      const rebate = await storage.createRebate(rebateData);
+      res.status(201).json(rebate);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid rebate data", error });
+    }
+  });
+
+  app.get("/api/rebates", async (req, res) => {
+    if (!req.isAuthenticated() || req.user.role !== "admin") {
+      return res.status(403).json({ message: "Unauthorized" });
+    }
+    
+    const rebates = await storage.getAllRebates();
+    res.json(rebates);
+  });
+
+  app.get("/api/rebates/:userId", async (req, res) => {
+    if (!req.isAuthenticated()) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+    
+    const userId = parseInt(req.params.userId);
+    
+    // Users can only view their own rebates, admins can view any
+    if (req.user.role !== "admin" && req.user.id !== userId) {
+      return res.status(403).json({ message: "Unauthorized" });
+    }
+    
+    const rebate = await storage.getUserRebate(userId);
+    
+    if (!rebate) {
+      return res.status(404).json({ message: "Rebate not found for this user" });
+    }
+    
+    res.json(rebate);
+  });
+
+  app.patch("/api/rebates/:id", async (req, res) => {
+    if (!req.isAuthenticated() || req.user.role !== "admin") {
+      return res.status(403).json({ message: "Unauthorized" });
+    }
+    
+    const id = parseInt(req.params.id);
+    const rebate = await storage.getRebate(id);
+    
+    if (!rebate) {
+      return res.status(404).json({ message: "Rebate not found" });
+    }
+    
+    try {
+      const updateSchema = z.object({
+        percentage: z.number().min(0).max(100).optional()
+      });
+      
+      const updateData = updateSchema.parse(req.body);
+      const updatedRebate = await storage.updateRebate(id, updateData);
+      
+      res.json(updatedRebate);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid update data", error });
+    }
+  });
+
+  app.delete("/api/rebates/:id", async (req, res) => {
+    if (!req.isAuthenticated() || req.user.role !== "admin") {
+      return res.status(403).json({ message: "Unauthorized" });
+    }
+    
+    const id = parseInt(req.params.id);
+    const deleted = await storage.deleteRebate(id);
+    
+    if (deleted) {
+      res.status(204).send();
+    } else {
+      res.status(404).json({ message: "Rebate not found" });
+    }
+  });
+
+  app.get("/api/rebates-summary", async (req, res) => {
+    if (!req.isAuthenticated() || req.user.role !== "admin") {
+      return res.status(403).json({ message: "Unauthorized" });
+    }
+    
+    const summaries = await storage.getAllRebatesSummaries();
+    res.json(summaries);
+  });
+
+  app.get("/api/rebates-summary/:userId", async (req, res) => {
+    if (!req.isAuthenticated()) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+    
+    const userId = parseInt(req.params.userId);
+    
+    // Users can only view their own summaries, admins can view any
+    if (req.user.role !== "admin" && req.user.id !== userId) {
+      return res.status(403).json({ message: "Unauthorized" });
+    }
+    
+    const summary = await storage.getRebatesSummary(userId);
+    res.json(summary);
+  });
+
+  // Notification routes
+  app.get("/api/notifications", async (req, res) => {
+    if (!req.isAuthenticated()) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+    
+    const notifications = await storage.getUserNotifications(req.user.id);
+    res.json(notifications);
+  });
+
+  app.post("/api/notifications", async (req, res) => {
+    if (!req.isAuthenticated() || req.user.role !== "admin") {
+      return res.status(403).json({ message: "Unauthorized" });
+    }
+    
+    try {
+      const notificationData = insertNotificationSchema.parse(req.body);
+      const notification = await storage.createNotification(notificationData);
+      res.status(201).json(notification);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid notification data", error });
+    }
+  });
+
+  app.patch("/api/notifications/:id/read", async (req, res) => {
+    if (!req.isAuthenticated()) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+    
+    const id = parseInt(req.params.id);
+    const notification = await storage.getNotification(id);
+    
+    if (!notification) {
+      return res.status(404).json({ message: "Notification not found" });
+    }
+    
+    // Users can only mark their own notifications as read
+    if (notification.userId !== req.user.id) {
+      return res.status(403).json({ message: "Unauthorized" });
+    }
+    
+    const success = await storage.markNotificationAsRead(id);
+    
+    if (success) {
+      res.status(200).json({ success: true });
+    } else {
+      res.status(500).json({ message: "Failed to mark notification as read" });
+    }
+  });
+
+  // Admin shift routes
+  app.post("/api/admin-shifts", async (req, res) => {
+    if (!req.isAuthenticated() || req.user.role !== "admin") {
+      return res.status(403).json({ message: "Unauthorized" });
+    }
+    
+    try {
+      const shiftData = { 
+        ...insertAdminShiftSchema.parse(req.body),
+        adminId: req.user.id, // Use the current admin's ID
+        ipAddress: req.ip || "unknown",
+        location: req.headers["x-forwarded-for"] as string || "unknown"
+      };
+      
+      const shift = await storage.startAdminShift(shiftData);
+      res.status(201).json(shift);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid shift data", error });
+    }
+  });
+
+  app.patch("/api/admin-shifts/:id/end", async (req, res) => {
+    if (!req.isAuthenticated() || req.user.role !== "admin") {
+      return res.status(403).json({ message: "Unauthorized" });
+    }
+    
+    const id = parseInt(req.params.id);
+    const shift = await storage.getAdminShift(id);
+    
+    if (!shift) {
+      return res.status(404).json({ message: "Admin shift not found" });
+    }
+    
+    // Only the admin who started the shift can end it
+    if (shift.adminId !== req.user.id) {
+      return res.status(403).json({ message: "Unauthorized" });
+    }
+    
+    try {
+      const endData = z.object({
+        handoverNotes: z.string().optional(),
+        backupFundAmount: z.number().optional()
+      }).parse(req.body);
+      
+      const updatedShift = await storage.endAdminShift(id, {
+        ...endData,
+        endTime: new Date()
+      });
+      
+      res.json(updatedShift);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid update data", error });
+    }
+  });
+
+  app.get("/api/admin-shifts", async (req, res) => {
+    if (!req.isAuthenticated() || req.user.role !== "admin") {
+      return res.status(403).json({ message: "Unauthorized" });
+    }
+    
+    const adminId = req.query.adminId ? parseInt(req.query.adminId as string) : undefined;
+    
+    if (adminId) {
+      const shifts = await storage.getAdminShifts(adminId);
+      return res.json(shifts);
+    }
+    
+    // Owner can see all shifts
+    if (req.user.username === "admin") {
+      const allUsers = await storage.getAllUsers();
+      const adminUsers = allUsers.filter(user => user.role === "admin");
+      
+      const allShifts = [];
+      for (const admin of adminUsers) {
+        const shifts = await storage.getAdminShifts(admin.id);
+        allShifts.push(...shifts);
+      }
+      
+      return res.json(allShifts);
+    }
+    
+    // Admin sees their own shifts
+    const shifts = await storage.getAdminShifts(req.user.id);
+    res.json(shifts);
+  });
+
+  // Expense routes
+  app.post("/api/expenses", async (req, res) => {
+    if (!req.isAuthenticated() || req.user.role !== "admin") {
+      return res.status(403).json({ message: "Unauthorized" });
+    }
+    
+    try {
+      const expenseData = {
+        ...insertExpenseSchema.parse(req.body),
+        adminId: req.user.id
+      };
+      
+      const expense = await storage.createExpense(expenseData);
+      res.status(201).json(expense);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid expense data", error });
+    }
+  });
+
+  app.get("/api/expenses", async (req, res) => {
+    if (!req.isAuthenticated() || req.user.role !== "admin") {
+      return res.status(403).json({ message: "Unauthorized" });
+    }
+    
+    const expenses = await storage.getAllExpenses();
+    res.json(expenses);
+  });
+
+  // Commission routes
+  app.post("/api/commissions", async (req, res) => {
+    if (!req.isAuthenticated() || req.user.role !== "admin") {
+      return res.status(403).json({ message: "Unauthorized" });
+    }
+    
+    try {
+      const commissionData = {
+        ...insertCommissionSchema.parse(req.body),
+        adminId: req.user.id
+      };
+      
+      const commission = await storage.createCommission(commissionData);
+      res.status(201).json(commission);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid commission data", error });
+    }
+  });
+
+  app.get("/api/commissions", async (req, res) => {
+    if (!req.isAuthenticated() || req.user.role !== "admin") {
+      return res.status(403).json({ message: "Unauthorized" });
+    }
+    
+    const commissions = await storage.getAllCommissions();
+    res.json(commissions);
+  });
+  
+  const httpServer = createServer(app);
+  return httpServer;
+}
