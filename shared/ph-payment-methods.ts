@@ -1,224 +1,162 @@
 /**
- * Philippine Payment Methods
- * 
- * This file provides Filipino payment method utilities and types
- * for use with bank accounts and transactions in the application.
+ * Configuration for Philippine payment methods
+ * This includes:
+ * - Banks (BPI, BDO, Metrobank, etc.)
+ * - E-wallets (GCash, PayMaya, GrabPay, etc.)
+ * - Remittance services (Palawan, Cebuana, M Lhuillier, etc.)
  */
 
-import { PH_PAYMENT_METHODS } from './philippine-config';
-
-// Types of payment methods
 export type PaymentMethodType = 'bank' | 'e-wallet' | 'remittance';
 
 export interface PaymentMethod {
   id: string;
-  name: string; 
+  name: string;
   type: PaymentMethodType;
-  logoUrl?: string;
-  requiresAccountNumber: boolean;
-  requiresAccountName: boolean;
-  requiresPhoneNumber: boolean;
-  requiresBranchInfo: boolean;
+  description?: string;
+  icon?: string;
+  active: boolean;
 }
 
-// Detailed configuration of Philippine payment methods
+// List of all available Philippine payment methods
 export const PH_PAYMENT_METHODS_CONFIG: PaymentMethod[] = [
-  // E-Wallets
-  {
-    id: 'gcash',
-    name: 'GCash',
-    type: 'e-wallet',
-    logoUrl: '/assets/payment-logos/gcash.png',
-    requiresAccountNumber: false,
-    requiresAccountName: true,
-    requiresPhoneNumber: true,
-    requiresBranchInfo: false
-  },
-  {
-    id: 'paymaya',
-    name: 'PayMaya',
-    type: 'e-wallet',
-    logoUrl: '/assets/payment-logos/paymaya.png',
-    requiresAccountNumber: false,
-    requiresAccountName: true,
-    requiresPhoneNumber: true,
-    requiresBranchInfo: false
-  },
-  {
-    id: 'grabpay',
-    name: 'GrabPay',
-    type: 'e-wallet',
-    logoUrl: '/assets/payment-logos/grabpay.png',
-    requiresAccountNumber: false,
-    requiresAccountName: true,
-    requiresPhoneNumber: true,
-    requiresBranchInfo: false
-  },
-  {
-    id: 'coins.ph',
-    name: 'Coins.ph',
-    type: 'e-wallet',
-    logoUrl: '/assets/payment-logos/coinsph.png',
-    requiresAccountNumber: false,
-    requiresAccountName: true,
-    requiresPhoneNumber: true,
-    requiresBranchInfo: false
-  },
-  
   // Banks
   {
     id: 'bpi',
-    name: 'BPI',
+    name: 'Bank of the Philippine Islands (BPI)',
     type: 'bank',
-    logoUrl: '/assets/payment-logos/bpi.png',
-    requiresAccountNumber: true,
-    requiresAccountName: true,
-    requiresPhoneNumber: false,
-    requiresBranchInfo: false
+    active: true
   },
   {
     id: 'bdo',
-    name: 'BDO',
+    name: 'Banco de Oro (BDO)',
     type: 'bank',
-    logoUrl: '/assets/payment-logos/bdo.png',
-    requiresAccountNumber: true,
-    requiresAccountName: true,
-    requiresPhoneNumber: false,
-    requiresBranchInfo: false
+    active: true
   },
   {
     id: 'metrobank',
     name: 'Metrobank',
     type: 'bank',
-    logoUrl: '/assets/payment-logos/metrobank.png',
-    requiresAccountNumber: true,
-    requiresAccountName: true,
-    requiresPhoneNumber: false,
-    requiresBranchInfo: false
+    active: true
   },
   {
     id: 'unionbank',
     name: 'UnionBank',
     type: 'bank',
-    logoUrl: '/assets/payment-logos/unionbank.png',
-    requiresAccountNumber: true,
-    requiresAccountName: true,
-    requiresPhoneNumber: false,
-    requiresBranchInfo: false
+    active: true
   },
   {
     id: 'securitybank',
     name: 'Security Bank',
     type: 'bank',
-    logoUrl: '/assets/payment-logos/securitybank.png',
-    requiresAccountNumber: true,
-    requiresAccountName: true,
-    requiresPhoneNumber: false,
-    requiresBranchInfo: false
+    active: true
   },
   {
     id: 'landbank',
-    name: 'LandBank',
+    name: 'Land Bank of the Philippines',
     type: 'bank',
-    logoUrl: '/assets/payment-logos/landbank.png',
-    requiresAccountNumber: true,
-    requiresAccountName: true,
-    requiresPhoneNumber: false,
-    requiresBranchInfo: false
+    active: true
+  },
+  {
+    id: 'rcbc',
+    name: 'RCBC',
+    type: 'bank',
+    active: true
+  },
+  {
+    id: 'chinabank',
+    name: 'China Bank',
+    type: 'bank',
+    active: true
+  },
+  {
+    id: 'eastwest',
+    name: 'EastWest Bank',
+    type: 'bank',
+    active: true
+  },
+  {
+    id: 'pnb',
+    name: 'Philippine National Bank (PNB)',
+    type: 'bank',
+    active: true
   },
   
-  // Remittance centers
+  // E-wallets
+  {
+    id: 'gcash',
+    name: 'GCash',
+    type: 'e-wallet',
+    active: true
+  },
+  {
+    id: 'paymaya',
+    name: 'PayMaya / Maya',
+    type: 'e-wallet',
+    active: true
+  },
+  {
+    id: 'grabpay',
+    name: 'GrabPay',
+    type: 'e-wallet',
+    active: true
+  },
+  {
+    id: 'coins.ph',
+    name: 'Coins.ph',
+    type: 'e-wallet',
+    active: true
+  },
+  {
+    id: 'shopeepay',
+    name: 'ShopeePay',
+    type: 'e-wallet',
+    active: true
+  },
+  
+  // Remittance services
   {
     id: 'palawan',
     name: 'Palawan Pawnshop',
     type: 'remittance',
-    logoUrl: '/assets/payment-logos/palawan.png',
-    requiresAccountNumber: false,
-    requiresAccountName: true,
-    requiresPhoneNumber: true,
-    requiresBranchInfo: true
-  },
-  {
-    id: 'cebuana',
-    name: 'Cebuana Lhuillier',
-    type: 'remittance',
-    logoUrl: '/assets/payment-logos/cebuana.png',
-    requiresAccountNumber: false,
-    requiresAccountName: true,
-    requiresPhoneNumber: true,
-    requiresBranchInfo: true
+    active: true
   },
   {
     id: 'mlhuillier',
     name: 'M Lhuillier',
     type: 'remittance',
-    logoUrl: '/assets/payment-logos/mlhuillier.png',
-    requiresAccountNumber: false,
-    requiresAccountName: true,
-    requiresPhoneNumber: true,
-    requiresBranchInfo: true
+    active: true
+  },
+  {
+    id: 'cebuana',
+    name: 'Cebuana Lhuillier',
+    type: 'remittance',
+    active: true
+  },
+  {
+    id: 'western_union',
+    name: 'Western Union',
+    type: 'remittance',
+    active: true
+  },
+  {
+    id: 'lbc',
+    name: 'LBC',
+    type: 'remittance',
+    active: true
   }
 ];
 
-/**
- * Get payment method details by ID
- * @param id The payment method ID
- * @returns The payment method or undefined if not found
- */
-export function getPaymentMethodById(id: string): PaymentMethod | undefined {
+// Function to get all payment methods of a specific type
+export const getPaymentMethodsByType = (type: PaymentMethodType): PaymentMethod[] => {
+  return PH_PAYMENT_METHODS_CONFIG.filter(method => method.type === type && method.active);
+};
+
+// Function to get all payment options
+export const getAllPaymentOptions = (): PaymentMethod[] => {
+  return PH_PAYMENT_METHODS_CONFIG.filter(method => method.active);
+};
+
+// Function to get a payment method by ID
+export const getPaymentMethodById = (id: string): PaymentMethod | undefined => {
   return PH_PAYMENT_METHODS_CONFIG.find(method => method.id === id);
-}
-
-/**
- * Get all payment methods of a specific type
- * @param type The payment method type
- * @returns Array of payment methods
- */
-export function getPaymentMethodsByType(type: PaymentMethodType): PaymentMethod[] {
-  return PH_PAYMENT_METHODS_CONFIG.filter(method => method.type === type);
-}
-
-/**
- * Get list of all banks for use in select inputs
- * @returns Array of bank options
- */
-export function getBankOptions(): {value: string, label: string}[] {
-  return getPaymentMethodsByType('bank').map(bank => ({
-    value: bank.id,
-    label: bank.name
-  }));
-}
-
-/**
- * Get list of all e-wallets for use in select inputs
- * @returns Array of e-wallet options
- */
-export function getEWalletOptions(): {value: string, label: string}[] {
-  return getPaymentMethodsByType('e-wallet').map(wallet => ({
-    value: wallet.id,
-    label: wallet.name
-  }));
-}
-
-/**
- * Get list of all remittance services for use in select inputs
- * @returns Array of remittance options
- */
-export function getRemittanceOptions(): {value: string, label: string}[] {
-  return getPaymentMethodsByType('remittance').map(service => ({
-    value: service.id,
-    label: service.name
-  }));
-}
-
-/**
- * Get all payment method options
- * @returns Array of all payment options
- */
-export function getAllPaymentOptions(): {value: string, label: string, type: PaymentMethodType}[] {
-  return PH_PAYMENT_METHODS_CONFIG.map(method => ({
-    value: method.id,
-    label: method.name,
-    type: method.type
-  }));
-}
+};

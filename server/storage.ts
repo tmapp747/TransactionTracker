@@ -147,16 +147,37 @@ export interface IStorage {
   hasEnoughBalance(userId: number, amount: number): Promise<boolean>;
   getUplineRebateImpact(userId: number, amount: number, type: "deposit" | "withdrawal"): Promise<{uplineUserId: number, rebateAmount: number, hasEnoughBalance: boolean}[]>;
   
+  // Payment methods operations
+  getEnabledPaymentMethods(): Promise<string[]>;
+  updateEnabledPaymentMethods(methodIds: string[]): Promise<boolean>;
+  
   // Session store
   sessionStore: session.Store;
 }
 
 export class MemStorage implements IStorage {
+  // Implement payment methods operations
+  async getEnabledPaymentMethods(): Promise<string[]> {
+    return Array.from(this.enabledPaymentMethodsMap);
+  }
+
+  async updateEnabledPaymentMethods(methodIds: string[]): Promise<boolean> {
+    // Clear current methods
+    this.enabledPaymentMethodsMap.clear();
+    
+    // Add all new methods
+    methodIds.forEach(id => {
+      this.enabledPaymentMethodsMap.add(id);
+    });
+    
+    return true;
+  }
   private usersMap: Map<number, User>;
   private transactionsMap: Map<number, Transaction>;
   private bankAccountsMap: Map<number, BankAccount>;
   private rebatesMap: Map<number, Rebate>;
   private rebatesSummaryMap: Map<number, RebatesSummary>;
+  private enabledPaymentMethodsMap: Set<string>;
   private notificationsMap: Map<number, Notification>;
   private adminShiftsMap: Map<number, AdminShift>;
   private expensesMap: Map<number, Expense>;
@@ -181,6 +202,7 @@ export class MemStorage implements IStorage {
     this.bankAccountsMap = new Map();
     this.rebatesMap = new Map();
     this.rebatesSummaryMap = new Map();
+    this.enabledPaymentMethodsMap = new Set(['gcash', 'paymaya', 'bdo', 'bpi']); // Initial default enabled methods
     this.notificationsMap = new Map();
     this.adminShiftsMap = new Map();
     this.expensesMap = new Map();
@@ -906,6 +928,19 @@ export class MemStorage implements IStorage {
 }
 
 export class DatabaseStorage implements IStorage {
+  // Payment methods operations
+  async getEnabledPaymentMethods(): Promise<string[]> {
+    // In a full implementation, this would fetch from a database table
+    // For now, return a default set of payment methods
+    return ['gcash', 'paymaya', 'bdo', 'bpi', 'metrobank'];
+  }
+
+  async updateEnabledPaymentMethods(methodIds: string[]): Promise<boolean> {
+    // In a full implementation, this would update a database table
+    // For now, just return success
+    console.log('Updated enabled payment methods to:', methodIds);
+    return true;
+  }
   sessionStore: session.Store;
 
   constructor() {

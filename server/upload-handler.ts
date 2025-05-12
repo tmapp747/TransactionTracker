@@ -1,37 +1,13 @@
 import { Request, Response, NextFunction } from 'express';
 import express from 'express';
 import multer from 'multer';
-import path from 'path';
-import fs from 'fs';
 import { v4 as uuidv4 } from 'uuid';
 import { db } from './db';
 import { transactions } from '@shared/schema';
 import { eq } from 'drizzle-orm';
 
-// Ensure upload directory exists
-const UPLOAD_DIR = path.join(process.cwd(), 'uploads');
-if (!fs.existsSync(UPLOAD_DIR)) {
-  fs.mkdirSync(UPLOAD_DIR, { recursive: true });
-}
-
-// Create upload directory for receipts
-const RECEIPTS_DIR = path.join(UPLOAD_DIR, 'receipts');
-if (!fs.existsSync(RECEIPTS_DIR)) {
-  fs.mkdirSync(RECEIPTS_DIR, { recursive: true });
-}
-
-// Configure multer storage for file uploads
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    cb(null, RECEIPTS_DIR);
-  },
-  filename: (req, file, cb) => {
-    // Generate unique filename with original extension
-    const uniqueId = uuidv4();
-    const fileExt = path.extname(file.originalname);
-    cb(null, `${uniqueId}${fileExt}`);
-  }
-});
+// Configure multer memory storage for file uploads (temporary)
+const storage = multer.memoryStorage();
 
 // Configure multer upload limits and file filters
 const upload = multer({
@@ -48,6 +24,11 @@ const upload = multer({
     }
   }
 });
+
+// Function to create a base64 data URL from file buffer
+const createDataUrl = (file: Express.Multer.File): string => {
+  return `data:${file.mimetype};base64,${file.buffer.toString('base64')}`;
+};
 
 // Middleware for receipt upload
 export const handleReceiptUpload = (req: Request, res: Response, next: NextFunction) => {
@@ -66,13 +47,26 @@ export const handleReceiptUpload = (req: Request, res: Response, next: NextFunct
       // Get transaction ID from request body
       const transactionId = req.body.transactionId;
       if (!transactionId) {
-        // Delete the uploaded file if no transaction ID
-        fs.unlinkSync(req.file.path);
         return res.status(400).json({ error: 'Transaction ID is required' });
       }
       
+      // Create a unique receipt identifier
+      const receiptId = uuidv4();
+      
+      // Store the file data as a data URL (Base64 encoded)
+      // For a production app, this would be replaced with a bucket storage API call
+      const dataUrl = createDataUrl(req.file);
+      
+      // In a real implementation, you would use something like:
+      // const bucketUrl = await bucketStorage.uploadFile(req.file.buffer, {
+      //   fileName: `${receiptId}${path.extname(req.file.originalname)}`,
+      //   contentType: req.file.mimetype,
+      //   folder: 'receipts'
+      // });
+      
       // Update transaction with receipt image URL
-      const receiptImageUrl = `/uploads/receipts/${req.file.filename}`;
+      // For now, we're using a data URL as placeholder for bucket URL
+      const receiptImageUrl = dataUrl;
       
       // Update transaction in database
       await db.update(transactions)
@@ -82,25 +76,20 @@ export const handleReceiptUpload = (req: Request, res: Response, next: NextFunct
       // Return success response
       res.status(200).json({
         message: 'Receipt uploaded successfully',
-        receiptImageUrl
+        receiptImageUrl,
+        receiptId
       });
     } catch (error) {
-      // Delete the uploaded file if an error occurs
-      if (req.file) {
-        fs.unlinkSync(req.file.path);
-      }
-      
       console.error('Error in receipt upload:', error);
       res.status(500).json({ error: 'Failed to process receipt upload' });
     }
   });
 };
 
-// Serve static files from uploads directory
+// Since we're using data URLs for now, we don't need to serve static files
+// In a production app with bucket storage, this wouldn't be necessary
 export const serveUploads = (app: any) => {
-  app.use('/uploads', (req: Request, res: Response, next: NextFunction) => {
-    // Add cache control headers
-    res.setHeader('Cache-Control', 'public, max-age=86400'); // 24 hours
-    next();
-  }, express.static(UPLOAD_DIR));
+  // This function is now a placeholder for future configuration
+  // No static file serving needed for data URLs
+  console.log('Receipt upload handler configured for data URLs (bucket storage simulation)');
 };

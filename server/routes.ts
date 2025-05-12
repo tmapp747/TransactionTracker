@@ -2,6 +2,7 @@ import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth } from "./auth";
+import { handleReceiptUpload, serveUploads } from "./upload-handler";
 import { z } from "zod";
 import { 
   insertTransactionSchema,
@@ -1920,6 +1921,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Payment methods routes
+  app.get("/api/payment-methods/enabled", async (req, res) => {
+    if (!req.isAuthenticated()) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+    
+    try {
+      // In a full implementation, this would come from database settings
+      // For now, return a predefined list of enabled payment methods
+      const enabledMethods = await storage.getEnabledPaymentMethods();
+      res.json(enabledMethods);
+    } catch (error) {
+      console.error("Error getting enabled payment methods:", error);
+      res.status(500).json({ message: "Failed to get enabled payment methods" });
+    }
+  });
+  
+  app.post("/api/payment-methods/update-enabled", async (req, res) => {
+    // Only admin, loader, or super_admin can update payment methods
+    if (!req.isAuthenticated() || (req.user.role !== "admin" && req.user.role !== "loader" && req.user.role !== "super_admin")) {
+      return res.status(403).json({ message: "Unauthorized" });
+    }
+    
+    try {
+      const { enabledMethodIds } = req.body;
+      
+      if (!Array.isArray(enabledMethodIds)) {
+        return res.status(400).json({ message: "enabledMethodIds must be an array" });
+      }
+      
+      await storage.updateEnabledPaymentMethods(enabledMethodIds);
+      res.json({ message: "Enabled payment methods updated successfully" });
+    } catch (error) {
+      console.error("Error updating enabled payment methods:", error);
+      res.status(500).json({ message: "Failed to update enabled payment methods" });
+    }
+  });
+
+  // Configure receipt upload handler
+  app.post("/api/upload-receipt", handleReceiptUpload);
+  serveUploads(app);
+  
   const httpServer = createServer(app);
   return httpServer;
 }
