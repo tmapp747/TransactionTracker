@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
+import { Logo } from "@/components/ui/logo";
 import { 
   Dialog, 
   DialogContent, 
@@ -265,7 +266,7 @@ export default function PlayerDashboard() {
         <div className="container py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Wallet className="h-5 w-5" />
+              <Logo height={30} width={30} />
               <h1 className="font-semibold text-xl">TMpay</h1>
             </div>
             <div className="flex items-center gap-3">
