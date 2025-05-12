@@ -11,6 +11,7 @@ import {
   hierarchyInfo,
   hierarchyRelationships,
   rebateTransactions,
+  userBalances,
   type User,
   type InsertUser,
   type Transaction,
@@ -33,7 +34,9 @@ import {
   type HierarchyRelationship,
   type InsertHierarchyRelationship,
   type RebateTransaction,
-  type InsertRebateTransaction
+  type InsertRebateTransaction,
+  type UserBalance,
+  type InsertUserBalance
 } from "@shared/schema";
 import session from "express-session";
 import createMemoryStore from "memorystore";
@@ -134,6 +137,15 @@ export interface IStorage {
   getUserRebateTransactionsSent(userId: number): Promise<RebateTransaction[]>;
   updateRebateTransaction(id: number, data: Partial<RebateTransaction>): Promise<RebateTransaction | undefined>;
   settleRebateTransaction(id: number): Promise<RebateTransaction | undefined>;
+  
+  // User balance operations
+  getUserBalance(userId: number): Promise<UserBalance | undefined>;
+  createUserBalance(data: InsertUserBalance): Promise<UserBalance>;
+  updateUserBalance(userId: number, data: Partial<InsertUserBalance>): Promise<UserBalance>;
+  incrementUserBalance(userId: number, amount: number): Promise<UserBalance>;
+  decrementUserBalance(userId: number, amount: number): Promise<UserBalance>;
+  hasEnoughBalance(userId: number, amount: number): Promise<boolean>;
+  getUplineRebateImpact(userId: number, amount: number, type: "deposit" | "withdrawal"): Promise<{uplineUserId: number, rebateAmount: number, hasEnoughBalance: boolean}[]>;
   
   // Session store
   sessionStore: session.Store;
