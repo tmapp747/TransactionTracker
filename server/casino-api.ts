@@ -35,8 +35,8 @@ interface TransferParams {
   toAgent: boolean;
   // The username of the account in the casino system
   casinoUsername: string;
-  // Optional client ID in the casino system
-  clientId?: number;
+  // Optional client ID in the casino system (can be string or number)
+  clientId?: number | string;
   // Additional information about the transfer
   comment: string;
   // The TMPay transaction ID for reference
@@ -79,7 +79,7 @@ export const executeTransfer = async (params: TransferParams): Promise<TransferR
       toAgent,
       currency: "php", // Fixed value for Philippine Peso
       nonce,
-      clientId: clientId || 0,
+      clientId: clientId !== undefined ? Number(clientId) : 0,
       username: casinoUsername,
       comment: `${comment} (TMPay Transaction #${transactionId})`
     };

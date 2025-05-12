@@ -19,12 +19,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   setupAuth(app);
   
   // Hierarchy verification route - used during registration
-  app.post("/api/verify-hierarchy", verifyHierarchy(), async (req, res) => {
+  // Temporarily commented out pending integration with casino API
+  /*
+  app.post("/api/verify-hierarchy", async (req, res) => {
     try {
       const { hierarchyData, username, isAgent } = req.body;
-      
-      // Get additional hierarchy details
-      const hierarchyPath = formatHierarchyPath(hierarchyData.hierarchy.hierarchy);
       
       // Calculate hierarchy level
       const hierarchyLevel = hierarchyData.hierarchy.hierarchy.length;
@@ -51,7 +50,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         hierarchy: hierarchyData.hierarchy,
         manager: hierarchyData.manager,
         possibleRoles: hierarchyData.inferredRoles,
-        hierarchyPath: hierarchyPath,
+        hierarchyPath: "Path representation will be added",
         hierarchyLevel: hierarchyLevel,
         hierarchyPosition: hierarchyPosition,
         isDuplicate: hierarchyData.isDuplicate
@@ -64,6 +63,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     }
   });
+  */
 
   // User routes
   app.get("/api/users", async (req, res) => {
@@ -333,7 +333,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           
           // Get hierarchyInfo to retrieve casino username
           const userHierarchyInfo = await storage.getUserHierarchyInfo(user.id);
-          const casinoUsername = userHierarchyInfo?.casinoUsername;
+          // Get casino username from the managerUsername field
+          const casinoUsername = userHierarchyInfo?.managerUsername;
           
           if (transaction.type === "deposit") {
             // ===== DEPOSIT PROCESSING =====
