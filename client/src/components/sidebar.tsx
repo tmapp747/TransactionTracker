@@ -4,6 +4,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { Logo } from "@/components/ui/logo";
 import { 
   LayoutDashboard, 
   RefreshCcw, 
@@ -88,11 +89,9 @@ export function Sidebar() {
         } md:translate-x-0 fixed md:relative z-30 transition-transform duration-300 ease-in-out h-full overflow-y-auto`}
       >
         <div className="p-4 flex justify-between items-center border-b border-secondary-100">
-          <div className="flex items-center space-x-2">
-            <div className="bg-primary rounded-lg p-1.5">
-              <CreditCard className="text-white h-5 w-5" />
-            </div>
-            <span className="font-semibold text-lg text-secondary-900">TMPay</span>
+          <div className="flex items-center space-x-3">
+            <Logo height={40} width={40} />
+            <span className="font-semibold text-xl text-secondary-900">TMPay</span>
           </div>
           {isMobile && (
             <Button variant="ghost" size="icon" onClick={toggleSidebar}>
@@ -107,22 +106,21 @@ export function Sidebar() {
           </div>
           
           {navItems.map((item) => (
-            <Link 
-              key={item.path} 
-              href={item.path}
-              onClick={closeSidebar}
+            <div
+              key={item.path}
+              onClick={() => {
+                closeSidebar();
+                window.location.href = item.path;
+              }}
+              className={`flex items-center px-4 py-3 cursor-pointer ${
+                location === item.path
+                  ? "text-secondary-900 bg-secondary-50 border-l-4 border-primary"
+                  : "text-secondary-600 hover:bg-secondary-50 hover:text-secondary-900 border-l-4 border-transparent"
+              }`}
             >
-              <a 
-                className={`flex items-center px-4 py-3 ${
-                  location === item.path
-                    ? "text-secondary-900 bg-secondary-50 border-l-4 border-primary"
-                    : "text-secondary-600 hover:bg-secondary-50 hover:text-secondary-900 border-l-4 border-transparent"
-                }`}
-              >
-                {item.icon}
-                <span>{item.label}</span>
-              </a>
-            </Link>
+              {item.icon}
+              <span>{item.label}</span>
+            </div>
           ))}
           
           <div className="px-4 mt-6 text-xs font-semibold text-secondary-400 uppercase tracking-wider mb-2">
@@ -130,22 +128,21 @@ export function Sidebar() {
           </div>
           
           {settingsItems.map((item) => (
-            <Link 
-              key={item.path} 
-              href={item.path}
-              onClick={closeSidebar}
+            <div
+              key={item.path}
+              onClick={() => {
+                closeSidebar();
+                window.location.href = item.path;
+              }}
+              className={`flex items-center px-4 py-3 cursor-pointer ${
+                location === item.path
+                  ? "text-secondary-900 bg-secondary-50 border-l-4 border-primary"
+                  : "text-secondary-600 hover:bg-secondary-50 hover:text-secondary-900 border-l-4 border-transparent"
+              }`}
             >
-              <a 
-                className={`flex items-center px-4 py-3 ${
-                  location === item.path
-                    ? "text-secondary-900 bg-secondary-50 border-l-4 border-primary"
-                    : "text-secondary-600 hover:bg-secondary-50 hover:text-secondary-900 border-l-4 border-transparent"
-                }`}
-              >
-                {item.icon}
-                <span>{item.label}</span>
-              </a>
-            </Link>
+              {item.icon}
+              <span>{item.label}</span>
+            </div>
           ))}
           
           <button
