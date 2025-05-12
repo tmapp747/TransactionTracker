@@ -100,21 +100,24 @@ export const executeTransfer = async (params: TransferParams): Promise<TransferR
     
     // Apply rebate if provided
     if (rebatePercentage > 0) {
-      // For deposits (positive amount): add the rebate
-      // For withdrawals (negative amount): subtract the rebate
       const rebateFactor = rebatePercentage / 100;
       
       if (amount > 0) {
-        // Deposit: Add rebate to amount
+        // Deposit: Add rebate on top of requested amount
         // e.g., 100 deposit with 5% rebate becomes 105
         adjustedAmount = amount * (1 + rebateFactor);
       } else if (amount < 0) {
-        // Withdrawal: Deduct rebate from amount
-        // e.g., -100 withdrawal with 5% rebate becomes -95
-        adjustedAmount = amount * (1 - rebateFactor);
+        // Withdrawal: For withdrawals, the rebate is a deduction to the upline agent
+        // The casino API amount remains the same (negative amount)
+        // The rebate amount will be tracked separately for TMPay's internal accounting
+        adjustedAmount = amount; // Keep the original amount for the API call
       }
       
-      console.log(`Applied ${rebatePercentage}% rebate: Original amount: ${amount}, Adjusted: ${adjustedAmount}`);
+      console.log(`Applied ${rebatePercentage}% rebate: Original amount: ${amount}, Adjusted for API: ${adjustedAmount}`);
+      
+      // Calculate rebate amount for tracking (absolute value)
+      const rebateAmount = Math.abs(amount * rebateFactor);
+      console.log(`Rebate amount: ${rebateAmount} PHP`);
     }
     
     // Prepare the request payload
@@ -148,11 +151,22 @@ export const executeTransfer = async (params: TransferParams): Promise<TransferR
     // Check response - a response with status 0 indicates success
     // The response format appears to be { status: number, message: string }
     if (response.data && response.data.status === 0) {
+      // Calculate rebate amount if applicable
+      let rebateAmount = 0;
+      if (rebatePercentage > 0) {
+        rebateAmount = Math.abs(amount * (rebatePercentage / 100));
+      }
+      
       return {
         success: true,
         responseCode: response.data.status,
         responseMessage: response.data.message,
-        transactionRef: nonce
+        transactionRef: nonce,
+        // Include rebate information
+        originalAmount: amount,
+        adjustedAmount: adjustedAmount,
+        rebatePercentage: rebatePercentage,
+        rebateAmount: rebateAmount
       };
     } else {
       const errorCode = response.data && response.data.status !== undefined 
@@ -174,7 +188,12 @@ export const executeTransfer = async (params: TransferParams): Promise<TransferR
         success: false,
         responseCode: errorCode,
         errorMessage: friendlyMessage,
-        transactionRef: nonce
+        transactionRef: nonce,
+        // Include rebate information even on error for tracking
+        originalAmount: amount,
+        adjustedAmount: adjustedAmount,
+        rebatePercentage: rebatePercentage,
+        rebateAmount: rebatePercentage > 0 ? Math.abs(amount * (rebatePercentage / 100)) : 0
       };
     }
   } catch (error) {

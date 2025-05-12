@@ -14,6 +14,9 @@ const testConfig = {
   depositAmount: 10,
   withdrawalAmount: 10, // Will be converted to negative in the test
   
+  // Rebate percentage to apply in the test (0-100)
+  rebatePercentage: 5.5, // 5.5% rebate for testing
+  
   // Use real tokens with correct roles
   authRoles: {
     city_manager: { role: "city_manager" },
@@ -40,7 +43,8 @@ async function testDeposit(role = 'city_manager') {
       casinoUsername, 
       clientId: undefined, // Let the API use the user's client ID
       comment: "Test deposit from TMPay API",
-      transactionId: Math.floor(Math.random() * 10000) // Random transaction ID for testing
+      transactionId: Math.floor(Math.random() * 10000), // Random transaction ID for testing
+      rebatePercentage: testConfig.rebatePercentage // Apply rebate percentage from config
     });
     
     console.log(`Deposit result for ${role}:`, result);
@@ -77,7 +81,8 @@ async function testWithdrawal(role = 'city_manager') {
       casinoUsername,
       clientId: undefined, // Let the API use the user's client ID
       comment: "Test withdrawal from TMPay API",
-      transactionId: Math.floor(Math.random() * 10000) // Random transaction ID for testing
+      transactionId: Math.floor(Math.random() * 10000), // Random transaction ID for testing
+      rebatePercentage: testConfig.rebatePercentage // Apply rebate percentage from config
     });
     
     console.log(`Withdrawal result for ${role}:`, result);
@@ -161,8 +166,8 @@ async function runTests() {
     withdrawalResult = await testWithdrawal('city_manager');
     console.log("-----------------------");
     
-    // Simple summary for single role test
-    return {
+    // Store the results for the summary, but don't return yet
+    const results = {
       city_manager: {
         deposit: depositResult,
         withdrawal: withdrawalResult
@@ -179,9 +184,25 @@ async function runTests() {
     console.log("City Manager:");
     console.log(`  Deposit: ${depositResult.success ? 'Success' : 'Failed - ' + depositResult.errorMessage}`);
     
+    // Show rebate details for deposit if provided
+    if (depositResult.rebatePercentage && depositResult.rebatePercentage > 0) {
+      console.log(`    Original Amount: ${depositResult.originalAmount}`);
+      console.log(`    Rebate Percentage: ${depositResult.rebatePercentage}%`);
+      console.log(`    Rebate Amount: ${depositResult.rebateAmount}`);
+      console.log(`    Adjusted Amount: ${depositResult.adjustedAmount}`);
+    }
+    
     // Only show withdrawal result if we actually ran the withdrawal test
     if (depositResult.success && typeof withdrawalResult !== 'undefined') {
       console.log(`  Withdrawal: ${withdrawalResult.success ? 'Success' : 'Failed - ' + withdrawalResult.errorMessage}`);
+      
+      // Show rebate details for withdrawal if provided
+      if (withdrawalResult.rebatePercentage && withdrawalResult.rebatePercentage > 0) {
+        console.log(`    Original Amount: ${withdrawalResult.originalAmount}`);
+        console.log(`    Rebate Percentage: ${withdrawalResult.rebatePercentage}%`);
+        console.log(`    Rebate Amount: ${withdrawalResult.rebateAmount}`);
+        console.log(`    Adjusted Amount: ${withdrawalResult.adjustedAmount}`);
+      }
     }
   }
   
