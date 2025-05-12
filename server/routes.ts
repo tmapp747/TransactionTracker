@@ -175,15 +175,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const updateSchema = z.object({
         status: z.string().optional(),
         adminNotes: z.string().optional(),
-        processedAt: z.date().optional()
+        processedAt: z.date().optional(),
+        adminId: z.number().optional()
       });
       
       const updateData = updateSchema.parse(req.body);
       
-      // If status is changing, set processedAt timestamp and adminId
+      // Create variable for data with adminId
+      let fullUpdateData: any = {
+        ...updateData,
+        adminId: req.user.id
+      };
+      
+      // If status is changing, set processedAt timestamp
       if (updateData.status && updateData.status !== transaction.status) {
         updateData.processedAt = new Date();
-        updateData.adminId = req.user.id;
+        fullUpdateData.processedAt = new Date();
         
         // Notify user about transaction status change
         await storage.createNotification({
@@ -219,10 +226,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
       
-      const updatedTransaction = await storage.updateTransaction(id, {
-        ...updateData,
-        adminId: req.user.id
-      });
+      // Use the fullUpdateData if it's defined, otherwise just use updateData with adminId
+      const updatedTransaction = await storage.updateTransaction(id, 
+        updateData.status && updateData.status !== transaction.status
+          ? (fullUpdateData as any) // Use type assertion for TypeScript
+          : {
+              ...updateData,
+              adminId: req.user.id
+            }
+      );
       
       res.json(updatedTransaction);
     } catch (error) {

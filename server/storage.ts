@@ -1294,7 +1294,7 @@ export class DatabaseStorage implements IStorage {
       .select()
       .from(rebateTransactions)
       .where(eq(rebateTransactions.toUserId, userId))
-      .orderBy(desc(rebateTransactions.transactionDate));
+      .orderBy(sql`${rebateTransactions.transactionDate} DESC`);
   }
 
   async getUserRebateTransactionsSent(userId: number): Promise<RebateTransaction[]> {
@@ -1302,7 +1302,7 @@ export class DatabaseStorage implements IStorage {
       .select()
       .from(rebateTransactions)
       .where(eq(rebateTransactions.fromUserId, userId))
-      .orderBy(desc(rebateTransactions.transactionDate));
+      .orderBy(sql`${rebateTransactions.transactionDate} DESC`);
   }
 
   async updateRebateTransaction(id: number, data: Partial<RebateTransaction>): Promise<RebateTransaction | undefined> {
