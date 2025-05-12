@@ -49,7 +49,6 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Progress } from "@/components/ui/progress";
-import logo747 from "@/assets/747logo.svg";
 import { Redirect, useLocation } from "wouter";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import {
@@ -266,7 +265,7 @@ export default function PlayerDashboard() {
         <div className="container py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <img src={logo747} alt="747 TMpay" className="h-7 w-7" />
+              <Wallet className="h-5 w-5" />
               <h1 className="font-semibold text-xl">TMpay</h1>
             </div>
             <div className="flex items-center gap-3">

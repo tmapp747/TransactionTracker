@@ -16,7 +16,7 @@ import { Badge } from "@/components/ui/badge";
 import { useQuery } from "@tanstack/react-query";
 import { Notification } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
-import logo from "@/assets/747logo.svg";
+import logo from "@/assets/logo.png";
 
 type HeaderProps = {
   title: string;

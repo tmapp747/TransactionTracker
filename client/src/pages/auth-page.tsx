@@ -95,7 +95,9 @@ export default function AuthPage() {
       <div className="flex flex-col lg:flex-row w-full max-w-6xl bg-white rounded-lg shadow-lg overflow-hidden">
         <div className="lg:w-1/2 p-8 lg:p-12">
           <div className="flex items-center space-x-2 mb-8">
-            <img src="/src/assets/747logo.svg" alt="747 TMpay" className="h-8 w-8" />
+            <div className="bg-primary rounded-lg p-1.5">
+              <CreditCard className="text-white h-5 w-5" />
+            </div>
             <span className="font-semibold text-xl text-secondary-900">TMPay</span>
           </div>
 
