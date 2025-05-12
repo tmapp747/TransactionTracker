@@ -17,7 +17,8 @@ import {
   Clock,
   MapPin,
   Send,
-  FileText
+  FileText,
+  Loader2
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -276,16 +277,55 @@ export default function AreaManagerDashboard() {
     return <Redirect to="/" />;
   }
   
+  // Fetch dashboard metrics
+  const { data: dashboardMetrics, isLoading: isLoadingMetrics } = useQuery({
+    queryKey: ["/api/dashboard-metrics"],
+    enabled: !!user && user.role === "area_manager",
+  });
+  
+  // Fetch transactions
   const { data: transactions = [] } = useQuery<Transaction[]>({
     queryKey: ["/api/transactions"],
     enabled: !!user,
   });
   
-  // Calculate some metrics
-  const todayDeposits = dailyActivityData.reduce((sum, item) => sum + item.deposits, 0);
-  const todayWithdrawals = dailyActivityData.reduce((sum, item) => sum + item.withdrawals, 0);
-  const activeAgents = agentsData.filter(agent => agent.status === 'active').length;
-  const pendingRequests = transactionRequestsData.filter(req => req.status === 'pending').length;
+  // Loading state
+  if (isLoadingMetrics) {
+    return (
+      <Layout title="Area Manager Dashboard">
+        <div className="flex items-center justify-center h-64">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          <span className="ml-2">Loading dashboard data...</span>
+        </div>
+      </Layout>
+    );
+  }
+  
+  // Format real agent data from API or use defaults
+  const realAgentsData = dashboardMetrics?.agentsPerformance || [];
+  
+  // Create formatted agents data with default values if needed
+  const agentsForDisplay = realAgentsData.length > 0 
+    ? realAgentsData.map((agent: any) => ({
+        id: agent.id,
+        name: agent.name,
+        email: agent.email,
+        contactNumber: agent.contactNumber,
+        performance: Math.floor(Math.random() * 30) + 70, // placeholder metric
+        transactionVolume: agent.transactionVolume || 0,
+        playerCount: agent.playerCount || 0,
+        location: "Area", // Would come from agent data
+        status: 'active',
+        lastActive: 'Recently'
+      }))
+    : agentsData; // Fall back to placeholder if no real data
+  
+  // Calculate some metrics from real data where possible
+  const pendingTxns = transactions.filter(t => t.status === "pending");
+  const pendingRequests = pendingTxns.length;
+  const todayDeposits = dashboardMetrics?.totalDeposits ? Math.floor(dashboardMetrics.totalDeposits / 100) : dailyActivityData.reduce((sum, item) => sum + item.deposits, 0);
+  const todayWithdrawals = dashboardMetrics?.totalWithdrawals ? Math.floor(dashboardMetrics.totalWithdrawals / 100) : dailyActivityData.reduce((sum, item) => sum + item.withdrawals, 0);
+  const activeAgents = dashboardMetrics?.agentsCount || agentsData.filter(agent => agent.status === 'active').length;
   
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('en-US', {
