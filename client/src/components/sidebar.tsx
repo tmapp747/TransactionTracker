@@ -50,7 +50,7 @@ export function Sidebar() {
   };
 
   const { user } = useAuth();
-  const isAdmin = user?.role === "admin" || user?.role === "super_admin";
+  const isAdmin = user?.role === "loader" || user?.role === "super_admin";
   const isSuperAdmin = user?.role === "super_admin";
 
   const navItems = [
