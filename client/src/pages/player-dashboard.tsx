@@ -1136,8 +1136,12 @@ export default function PlayerDashboard() {
                     className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <option value="">Select withdrawal method</option>
-                    <option value="bank_transfer">Bank Transfer</option>
-                    <option value="e_wallet">E-Wallet</option>
+                    <option value="bdo">BDO Bank Transfer</option>
+                    <option value="bpi">BPI Bank Transfer</option>
+                    <option value="gcash">GCash</option>
+                    <option value="maya">Maya (PayMaya)</option>
+                    <option value="instapay">InstaPay</option>
+                    <option value="pesonet">PESONet</option>
                     <option value="cash">Cash (via Agent)</option>
                   </select>
                 </div>
@@ -1203,7 +1207,7 @@ export default function PlayerDashboard() {
               <Clock className="h-4 w-4" />
               <AlertTitle>Processing Time</AlertTitle>
               <AlertDescription>
-                Withdrawal requests are typically processed within 24 hours. Bank transfers may take 1-2 business days to reflect in your account.
+                Withdrawal requests are typically processed within 1-2 hours. GCash and Maya transfers are instant, while bank transfers via InstaPay or PESONet may take up to 24 hours to reflect in your account.
               </AlertDescription>
             </Alert>
           </TabsContent>
