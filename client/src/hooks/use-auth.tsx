@@ -1,4 +1,4 @@
-import { createContext, ReactNode, useContext } from "react";
+import { createContext, ReactNode, useContext, useState } from "react";
 import {
   useQuery,
   useMutation,
@@ -9,6 +9,33 @@ import { getQueryFn, apiRequest, queryClient } from "../lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { z } from "zod";
 
+// Hierarchy response from API
+export type HierarchyVerifyResponse = {
+  verified: boolean;
+  hierarchy: {
+    hierarchy: Array<{
+      id: number;
+      clientId: string;
+      username: string;
+      parentClientId: string | null;
+    }>;
+    user: {
+      id: number;
+      clientId: string;
+      username: string;
+      parentClientId: string | null;
+    };
+  };
+  manager: {
+    role: string;
+    username: string;
+    displayName: string;
+  };
+  possibleRoles: string[];
+  hierarchyPath: string;
+  isDuplicate: boolean;
+};
+
 type AuthContextType = {
   user: SelectUser | null;
   isLoading: boolean;
@@ -16,6 +43,12 @@ type AuthContextType = {
   loginMutation: UseMutationResult<SelectUser, Error, LoginData>;
   logoutMutation: UseMutationResult<void, Error, void>;
   registerMutation: UseMutationResult<SelectUser, Error, RegisterData>;
+  verifyHierarchyMutation: UseMutationResult<HierarchyVerifyResponse, Error, {
+    username: string;
+    isAgent: boolean;
+    managerRole?: string;
+  }>;
+  hierarchyData: HierarchyVerifyResponse | null;
 };
 
 type LoginData = Pick<InsertUser, "username" | "password">;
@@ -34,6 +67,8 @@ export const AuthContext = createContext<AuthContextType | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const { toast } = useToast();
+  const [hierarchyData, setHierarchyData] = useState<HierarchyVerifyResponse | null>(null);
+  
   const {
     data: user,
     error,
@@ -72,11 +107,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const registerMutation = useMutation({
     mutationFn: async (credentials: RegisterData) => {
-      const res = await apiRequest("POST", "/api/register", credentials);
-      return await res.json();
+      // First, store hierarchy info if available
+      if (hierarchyData) {
+        const hierarchyInfo = {
+          casinoClientId: hierarchyData.hierarchy.user.clientId,
+          isAgent: credentials.role !== "player",
+          parentClientId: hierarchyData.hierarchy.user.parentClientId,
+          hierarchyPath: hierarchyData.hierarchyPath,
+          managerUsername: hierarchyData.manager.username,
+          managerRole: hierarchyData.manager.role
+        };
+        
+        // Include hierarchy info with registration
+        const dataWithHierarchy = {
+          ...credentials,
+          hierarchyInfo
+        };
+        
+        const res = await apiRequest("POST", "/api/register", dataWithHierarchy);
+        return await res.json();
+      } else {
+        throw new Error("Hierarchy verification required before registration");
+      }
     },
     onSuccess: (user: SelectUser) => {
       queryClient.setQueryData(["/api/user"], user);
+      setHierarchyData(null); // Clear hierarchy data after successful registration
       toast({
         title: "Registration successful",
         description: `Welcome to TMPay, ${user.fullname}!`,
@@ -111,6 +167,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
   });
 
+  // Hierarchy verification mutation
+  const verifyHierarchyMutation = useMutation({
+    mutationFn: async (data: { username: string; isAgent: boolean; managerRole?: string }) => {
+      const res = await apiRequest("POST", "/api/verify-hierarchy", data);
+      
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.message || "Hierarchy verification failed");
+      }
+      
+      return await res.json() as HierarchyVerifyResponse;
+    },
+    onSuccess: (data: HierarchyVerifyResponse) => {
+      setHierarchyData(data);
+      toast({
+        title: "Verification successful",
+        description: `User verified with ${data.manager.displayName}`,
+      });
+    },
+    onError: (error: Error) => {
+      setHierarchyData(null);
+      toast({
+        title: "Verification failed",
+        description: error.message || "Could not verify user in our network",
+        variant: "destructive",
+      });
+    },
+  });
+  
   return (
     <AuthContext.Provider
       value={{
@@ -120,6 +205,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         loginMutation,
         logoutMutation,
         registerMutation,
+        verifyHierarchyMutation,
+        hierarchyData
       }}
     >
       {children}

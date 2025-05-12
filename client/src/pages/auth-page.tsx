@@ -87,8 +87,39 @@ export default function AuthPage() {
     },
   });
 
+  // Registration steps
+  const [registrationStep, setRegistrationStep] = useState<"info" | "verify" | "complete">("info");
+  
+  // Verify user hierarchy first, then proceed to registration
+  const onVerifyHierarchy = () => {
+    const { username, role } = registerForm.getValues();
+    
+    if (!username) {
+      toast({
+        title: "Username required",
+        description: "Please enter a username to verify",
+        variant: "destructive"
+      });
+      return;
+    }
+    
+    // Call the hierarchy verification endpoint
+    verifyHierarchyMutation.mutate({
+      username,
+      isAgent: role !== "player"
+    }, {
+      onSuccess: () => {
+        setRegistrationStep("complete");
+      }
+    });
+  };
+
   const onRegisterSubmit = (data: RegisterFormValues) => {
-    registerMutation.mutate(data);
+    if (registrationStep === "info") {
+      setRegistrationStep("verify");
+    } else if (registrationStep === "complete") {
+      registerMutation.mutate(data);
+    }
   };
 
   return (
