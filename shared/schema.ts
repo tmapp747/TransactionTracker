@@ -77,8 +77,14 @@ export const notifications = pgTable("notifications", {
 export const adminShifts = pgTable("admin_shifts", {
   id: serial("id").primaryKey(),
   adminId: integer("admin_id").notNull(),
+  shiftType: text("shift_type").notNull(), // "morning", "afternoon", "evening"
   startTime: timestamp("start_time").defaultNow().notNull(),
   endTime: timestamp("end_time"),
+  openingBalance: numeric("opening_balance").notNull(),
+  closingBalance: numeric("closing_balance"),
+  cashInHand: numeric("cash_in_hand"),
+  bankBalance: numeric("bank_balance"),
+  eWalletBalance: numeric("e_wallet_balance"),
   handoverNotes: text("handover_notes"),
   backupFundAmount: numeric("backup_fund_amount"),
   ipAddress: text("ip_address"),
@@ -137,6 +143,8 @@ export const insertNotificationSchema = createInsertSchema(notifications).omit({
 export const insertAdminShiftSchema = createInsertSchema(adminShifts).omit({
   id: true,
   startTime: true,
+  endTime: true,
+  closingBalance: true,
 });
 
 export const insertExpenseSchema = createInsertSchema(expenses).omit({
