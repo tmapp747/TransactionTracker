@@ -16,14 +16,42 @@ import ProfilePage from "@/pages/profile-page";
 import SettingsPage from "@/pages/settings-page";
 import AdminShiftsPage from "@/pages/admin-shifts-page";
 import IntegrationsPage from "@/pages/integrations-page";
-import { AuthProvider } from "@/hooks/use-auth";
+import CountryManagerDashboard from "@/pages/country-manager-dashboard";
+import RegionalManagerDashboard from "@/pages/regional-manager-dashboard";
+import CityManagerDashboard from "@/pages/city-manager-dashboard";
+import AreaManagerDashboard from "@/pages/area-manager-dashboard";
+import AgentDashboard from "@/pages/agent-dashboard";
+import { AuthProvider, useAuth } from "@/hooks/use-auth";
 import { ProtectedRoute } from "@/lib/protected-route";
 
 function Router() {
+  const { user } = useAuth();
+  const role = user?.role;
+
+  // Role-specific dashboard for the home route
+  const HomeDashboard = () => {
+    switch(role) {
+      case "country_manager":
+        return <CountryManagerDashboard />;
+      case "regional_manager":
+        return <RegionalManagerDashboard />;
+      case "city_manager":
+        return <CityManagerDashboard />;
+      case "area_manager":
+        return <AreaManagerDashboard />;
+      case "agent":
+        return <AgentDashboard />;
+      case "super_admin":
+      case "loader":
+      default:
+        return <DashboardPage />;
+    }
+  };
+
   return (
     <Switch>
       <Route path="/auth" component={AuthPage} />
-      <ProtectedRoute path="/" component={DashboardPage} />
+      <ProtectedRoute path="/" component={HomeDashboard} />
       <ProtectedRoute path="/transactions" component={TransactionsPage} />
       <ProtectedRoute path="/users" component={UsersPage} />
       <ProtectedRoute path="/bank-accounts" component={BankAccountsPage} />
