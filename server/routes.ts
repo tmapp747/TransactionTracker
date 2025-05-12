@@ -1457,8 +1457,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(500).json({ message: "Casino API auth token not configured" });
       }
 
-      // Import the casino API functions
-      const { getHierarchy, inferRolesFromHierarchy, formatHierarchyPath } = await import("./casino-api");
+      // Import the hierarchy utility functions
+      const { getHierarchy, inferRolesFromHierarchy, formatHierarchyPath } = await import("./hierarchy-utils");
 
       try {
         // Check as agent
