@@ -183,3 +183,25 @@ export type InsertExpense = z.infer<typeof insertExpenseSchema>;
 
 export type Commission = typeof commissions.$inferSelect;
 export type InsertCommission = z.infer<typeof insertCommissionSchema>;
+
+// Hierarchy information model
+export const hierarchyInfo = pgTable("hierarchy_info", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  casinoClientId: text("casino_client_id").notNull(),
+  parentClientId: text("parent_client_id"),
+  hierarchyPath: text("hierarchy_path"),
+  isAgent: boolean("is_agent").default(true).notNull(),
+  authToken: text("auth_token"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at"),
+});
+
+export const insertHierarchyInfoSchema = createInsertSchema(hierarchyInfo).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type HierarchyInfo = typeof hierarchyInfo.$inferSelect;
+export type InsertHierarchyInfo = z.infer<typeof insertHierarchyInfoSchema>;

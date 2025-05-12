@@ -675,6 +675,75 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json(commissions);
   });
   
+  // Hierarchy verification endpoint
+  app.post("/api/verify-hierarchy", async (req, res) => {
+    try {
+      const { username, isAgent = true } = req.body;
+      
+      if (!username) {
+        return res.status(400).json({ message: "Username is required" });
+      }
+
+      // Get auth token from environment variable
+      const authToken = process.env.CASINO_AUTH_TOKEN;
+      if (!authToken) {
+        return res.status(500).json({ message: "Casino API auth token not configured" });
+      }
+
+      // Import the casino API functions
+      const { getHierarchy, inferRolesFromHierarchy, formatHierarchyPath } = await import("./casino-api");
+
+      try {
+        // Check as agent
+        const agentHierarchy = await getHierarchy(username, true, authToken);
+        
+        // If we're checking for a player, also check as player
+        let playerHierarchy = null;
+        if (isAgent === false) {
+          try {
+            playerHierarchy = await getHierarchy(username, false, authToken);
+          } catch (error) {
+            // If player check fails, it might just mean it's not a player
+            console.log(`Not found as player: ${username}`);
+          }
+        }
+
+        // Detect potential duplicate username (exists as both agent and player)
+        const isDuplicate = isAgent === false && agentHierarchy && agentHierarchy.user;
+        
+        // Infer possible roles based on hierarchy position
+        const possibleRoles = inferRolesFromHierarchy(agentHierarchy.hierarchy);
+        
+        // Format hierarchy for display
+        const formattedHierarchy = agentHierarchy.hierarchy.map((node, index) => {
+          return {
+            ...node,
+            inferred_role: possibleRoles[index] || "unknown"
+          };
+        });
+        
+        return res.status(200).json({
+          success: true,
+          hierarchy: formattedHierarchy,
+          hierarchy_path: formatHierarchyPath(agentHierarchy.hierarchy),
+          is_duplicate: isDuplicate,
+          suggested_role: possibleRoles[possibleRoles.length - 1] || "player",
+          user: agentHierarchy.user
+        });
+      } catch (error) {
+        console.error("Hierarchy verification error:", error);
+        return res.status(400).json({ 
+          success: false,
+          message: "Failed to verify hierarchy with casino API",
+          error: error instanceof Error ? error.message : String(error) 
+        });
+      }
+    } catch (error) {
+      console.error("Unexpected error in verify-hierarchy endpoint:", error);
+      return res.status(500).json({ message: "Server error", error: String(error) });
+    }
+  });
+  
   const httpServer = createServer(app);
   return httpServer;
 }
