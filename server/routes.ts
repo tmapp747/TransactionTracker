@@ -39,7 +39,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           hierarchyPosition = "city_manager";
         } else if (hierarchyData.manager.role === "city_manager") {
           const directChild = hierarchyData.hierarchy.hierarchy.find(
-            node => node.username === hierarchyData.manager.username
+            (node: any) => node.username === hierarchyData.manager.username
           )?.clientId === hierarchyData.hierarchy.user.parentClientId;
           
           hierarchyPosition = directChild ? "area_manager" : "agent";
