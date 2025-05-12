@@ -78,7 +78,15 @@ export interface IStorage {
   
   // Admin shift operations
   startAdminShift(adminShift: InsertAdminShift): Promise<AdminShift>;
-  endAdminShift(id: number, endData: { endTime: Date; handoverNotes?: string; backupFundAmount?: number }): Promise<AdminShift | undefined>;
+  endAdminShift(id: number, endData: { 
+    endTime: Date; 
+    closingBalance: number;
+    cashInHand?: number;
+    bankBalance?: number;
+    eWalletBalance?: number;
+    handoverNotes?: string; 
+    backupFundAmount?: number 
+  }): Promise<AdminShift | undefined>;
   getAdminShift(id: number): Promise<AdminShift | undefined>;
   getAdminShifts(adminId: number): Promise<AdminShift[]>;
   
@@ -439,11 +447,29 @@ export class MemStorage implements IStorage {
     return newAdminShift;
   }
 
-  async endAdminShift(id: number, endData: { endTime: Date; handoverNotes?: string; backupFundAmount?: number }): Promise<AdminShift | undefined> {
+  async endAdminShift(id: number, endData: { 
+    endTime: Date; 
+    closingBalance: number;
+    cashInHand?: number;
+    bankBalance?: number;
+    eWalletBalance?: number;
+    handoverNotes?: string; 
+    backupFundAmount?: number 
+  }): Promise<AdminShift | undefined> {
     const adminShift = this.adminShiftsMap.get(id);
     if (!adminShift) return undefined;
     
-    const updatedAdminShift = { ...adminShift, ...endData };
+    const updatedAdminShift = { 
+      ...adminShift, 
+      ...endData,
+      // Convert numeric values to strings to match the schema
+      closingBalance: endData.closingBalance.toString(),
+      cashInHand: endData.cashInHand?.toString() || null,
+      bankBalance: endData.bankBalance?.toString() || null,
+      eWalletBalance: endData.eWalletBalance?.toString() || null,
+      backupFundAmount: endData.backupFundAmount?.toString() || adminShift.backupFundAmount
+    };
+    
     this.adminShiftsMap.set(id, updatedAdminShift);
     return updatedAdminShift;
   }

@@ -502,6 +502,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       return res.status(403).json({ message: "Unauthorized" });
     }
     
+    // Check if admin already has an active shift
+    const adminShifts = await storage.getAdminShifts(req.user.id);
+    const activeShift = adminShifts.find(shift => !shift.endTime);
+    
+    if (activeShift) {
+      return res.status(400).json({ 
+        message: "You already have an active shift. Please end your current shift before starting a new one." 
+      });
+    }
+    
     try {
       const shiftData = { 
         ...insertAdminShiftSchema.parse(req.body),
@@ -515,6 +525,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       res.status(400).json({ message: "Invalid shift data", error });
     }
+  });
+
+  app.get("/api/admin-shifts/current", async (req, res) => {
+    if (!req.isAuthenticated() || req.user.role !== "admin") {
+      return res.status(403).json({ message: "Unauthorized" });
+    }
+    
+    // Get admin's shifts and find the active one
+    const shifts = await storage.getAdminShifts(req.user.id);
+    const currentShift = shifts.find(shift => !shift.endTime);
+    
+    if (!currentShift) {
+      return res.status(404).json({ message: "No active shift found" });
+    }
+    
+    res.json(currentShift);
   });
 
   app.patch("/api/admin-shifts/:id/end", async (req, res) => {
@@ -534,10 +560,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       return res.status(403).json({ message: "Unauthorized" });
     }
     
+    // Shift is already ended
+    if (shift.endTime) {
+      return res.status(400).json({ message: "This shift has already been ended" });
+    }
+    
     try {
       const endData = z.object({
+        closingBalance: z.number().min(0).required(),
+        cashInHand: z.number().min(0).optional(),
+        bankBalance: z.number().min(0).optional(),
+        eWalletBalance: z.number().min(0).optional(),
         handoverNotes: z.string().optional(),
-        backupFundAmount: z.number().optional()
+        backupFundAmount: z.number().min(0).optional()
       }).parse(req.body);
       
       const updatedShift = await storage.endAdminShift(id, {
