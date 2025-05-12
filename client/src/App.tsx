@@ -21,6 +21,7 @@ import RegionalManagerDashboard from "@/pages/regional-manager-dashboard";
 import CityManagerDashboard from "@/pages/city-manager-dashboard";
 import AreaManagerDashboard from "@/pages/area-manager-dashboard";
 import AgentDashboard from "@/pages/agent-dashboard";
+import PlayerDashboard from "@/pages/player-dashboard";
 import { AuthProvider, useAuth } from "@/hooks/use-auth";
 import { ProtectedRoute } from "@/lib/protected-route";
 
@@ -41,6 +42,8 @@ function Router() {
         return <AreaManagerDashboard />;
       case "agent":
         return <AgentDashboard />;
+      case "player":
+        return <PlayerDashboard />;
       case "super_admin":
       case "loader":
       default:
