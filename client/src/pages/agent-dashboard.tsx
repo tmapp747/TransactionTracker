@@ -255,7 +255,7 @@ export default function AgentDashboard() {
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
-      currency: 'USD',
+      currency: '₱',
       minimumFractionDigits: 0,
       maximumFractionDigits: 0,
     }).format(value);
@@ -727,9 +727,10 @@ export default function AgentDashboard() {
                         className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         <option value="">Select bank account</option>
-                        <option value="1">Bank of America - ****6789</option>
-                        <option value="2">Chase - ****4321</option>
-                        <option value="3">Wells Fargo - ****5678</option>
+                        <option value="1">BDO - ****6789</option>
+                        <option value="2">BPI - ****4321</option>
+                        <option value="3">GCash - ****5678</option>
+                        <option value="4">Maya - ****9012</option>
                       </select>
                     </div>
                     
@@ -1298,7 +1299,7 @@ export default function AgentDashboard() {
                       <div className="flex justify-between items-center mb-2">
                         <div className="flex items-center">
                           <CheckCircle className="h-4 w-4 text-green-500 mr-2" />
-                          <span>Bank of America - ****6789</span>
+                          <span>BDO - ****6789</span>
                         </div>
                         <Badge variant="outline" className="text-green-500">Default</Badge>
                       </div>
