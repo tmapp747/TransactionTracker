@@ -21,7 +21,8 @@ import {
   X,
   Clock,
   Link as LinkIcon,
-  UserCheck
+  UserCheck,
+  PieChart
 } from "lucide-react";
 
 export function Sidebar() {
@@ -64,6 +65,7 @@ export function Sidebar() {
     { path: "/users", label: "Users", icon: <Users className="mr-3 h-5 w-5" /> },
     { path: "/bank-accounts", label: "Bank Accounts", icon: <CreditCard className="mr-3 h-5 w-5" /> },
     { path: "/rebates", label: "Rebates", icon: <Percent className="mr-3 h-5 w-5" /> },
+    { path: "/rebate-analytics", label: "Rebate Analytics", icon: <PieChart className="mr-3 h-5 w-5" /> },
     { path: "/reports", label: "Reports", icon: <BarChartBig className="mr-3 h-5 w-5" /> },
     ...(isAdmin ? [
       { path: "/admin-shifts", label: "Admin Shifts", icon: <Clock className="mr-3 h-5 w-5" /> },

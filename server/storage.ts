@@ -774,6 +774,135 @@ export class MemStorage implements IStorage {
     this.rebateTransactionsMap.set(id, updated);
     return updated;
   }
+  
+  // User balance operations
+  private userBalancesMap: Map<number, UserBalance> = new Map();
+  private nextUserBalanceId = 1;
+  
+  async getUserBalance(userId: number): Promise<UserBalance | undefined> {
+    return this.userBalancesMap.get(userId);
+  }
+  
+  async createUserBalance(data: InsertUserBalance): Promise<UserBalance> {
+    const id = this.nextUserBalanceId++;
+    
+    // Ensure all required fields are present
+    const newBalance: UserBalance = {
+      id,
+      userId: data.userId,
+      currentBalance: data.currentBalance || "0",
+      pendingDeposits: data.pendingDeposits || "0", 
+      pendingWithdrawals: data.pendingWithdrawals || "0",
+      totalDeposited: data.totalDeposited || "0",
+      totalWithdrawn: data.totalWithdrawn || "0",
+      lastUpdated: new Date()
+    };
+    
+    this.userBalancesMap.set(data.userId, newBalance);
+    return newBalance;
+  }
+  
+  async updateUserBalance(userId: number, data: Partial<InsertUserBalance>): Promise<UserBalance> {
+    const balance = this.userBalancesMap.get(userId);
+    
+    if (!balance) {
+      return this.createUserBalance({
+        userId,
+        currentBalance: data.currentBalance || "0",
+        pendingDeposits: data.pendingDeposits || "0", 
+        pendingWithdrawals: data.pendingWithdrawals || "0",
+        totalDeposited: data.totalDeposited || "0",
+        totalWithdrawn: data.totalWithdrawn || "0"
+      });
+    }
+    
+    const updated: UserBalance = {
+      ...balance,
+      ...data,
+      lastUpdated: new Date()
+    };
+    
+    this.userBalancesMap.set(userId, updated);
+    return updated;
+  }
+  
+  async incrementUserBalance(userId: number, amount: number): Promise<UserBalance> {
+    const balance = this.userBalancesMap.get(userId);
+    
+    if (!balance) {
+      return this.createUserBalance({
+        userId,
+        currentBalance: amount.toString(),
+        pendingDeposits: "0",
+        pendingWithdrawals: "0",
+        totalDeposited: amount > 0 ? amount.toString() : "0",
+        totalWithdrawn: amount < 0 ? Math.abs(amount).toString() : "0"
+      });
+    }
+    
+    const currentBalance = parseFloat(balance.currentBalance.toString()) + amount;
+    const totalDeposited = amount > 0 
+      ? parseFloat(balance.totalDeposited.toString()) + amount 
+      : balance.totalDeposited;
+    const totalWithdrawn = amount < 0 
+      ? parseFloat(balance.totalWithdrawn.toString()) + Math.abs(amount) 
+      : balance.totalWithdrawn;
+    
+    return this.updateUserBalance(userId, {
+      currentBalance: currentBalance.toString(),
+      totalDeposited: totalDeposited.toString(),
+      totalWithdrawn: totalWithdrawn.toString()
+    });
+  }
+  
+  async decrementUserBalance(userId: number, amount: number): Promise<UserBalance> {
+    return this.incrementUserBalance(userId, -amount);
+  }
+  
+  async hasEnoughBalance(userId: number, amount: number): Promise<boolean> {
+    const balance = this.userBalancesMap.get(userId);
+    
+    if (!balance) {
+      return false;
+    }
+    
+    const currentBalance = parseFloat(balance.currentBalance.toString());
+    return currentBalance >= amount;
+  }
+  
+  async getUplineRebateImpact(
+    userId: number, 
+    amount: number, 
+    type: "deposit" | "withdrawal"
+  ): Promise<{uplineUserId: number, rebateAmount: number, hasEnoughBalance: boolean}[]> {
+    // Get all uplines for the user
+    const uplineRelationships = await this.getUserUplines(userId);
+    
+    // Calculate rebate impact for each upline
+    const rebateImpacts = await Promise.all(
+      uplineRelationships.map(async (rel) => {
+        // Get rebate percentage for this relationship
+        const rebatePercentage = rel.rebateSharePercentage || 0;
+        
+        // Calculate rebate amount
+        const rebateAmount = amount * (rebatePercentage / 100);
+        
+        // For withdrawals, check if the upline has enough balance
+        let hasEnoughBalance = true;
+        if (type === "withdrawal") {
+          hasEnoughBalance = await this.hasEnoughBalance(rel.uplineUserId, rebateAmount);
+        }
+        
+        return {
+          uplineUserId: rel.uplineUserId,
+          rebateAmount,
+          hasEnoughBalance
+        };
+      })
+    );
+    
+    return rebateImpacts;
+  }
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1339,6 +1468,129 @@ export class DatabaseStorage implements IStorage {
       .from(rebateTransactions)
       .where(eq(rebateTransactions.toUserId, userId))
       .orderBy(sql`${rebateTransactions.transactionDate} DESC`);
+  }
+  
+  // User balance operations
+  async getUserBalance(userId: number): Promise<UserBalance | undefined> {
+    const [balance] = await db
+      .select()
+      .from(userBalances)
+      .where(eq(userBalances.userId, userId));
+    
+    return balance || undefined;
+  }
+  
+  async createUserBalance(data: InsertUserBalance): Promise<UserBalance> {
+    const [balance] = await db
+      .insert(userBalances)
+      .values(data)
+      .returning();
+    
+    return balance;
+  }
+  
+  async updateUserBalance(userId: number, data: Partial<InsertUserBalance>): Promise<UserBalance> {
+    const [updated] = await db
+      .update(userBalances)
+      .set({
+        ...data,
+        lastUpdated: new Date()
+      })
+      .where(eq(userBalances.userId, userId))
+      .returning();
+    
+    // If no balance exists yet, create it
+    if (!updated) {
+      return await this.createUserBalance({
+        userId,
+        currentBalance: data.currentBalance || "0",
+        pendingDeposits: data.pendingDeposits || "0",
+        pendingWithdrawals: data.pendingWithdrawals || "0",
+        totalDeposited: data.totalDeposited || "0",
+        totalWithdrawn: data.totalWithdrawn || "0"
+      });
+    }
+    
+    return updated;
+  }
+  
+  async incrementUserBalance(userId: number, amount: number): Promise<UserBalance> {
+    const balance = await this.getUserBalance(userId);
+    
+    if (!balance) {
+      return await this.createUserBalance({
+        userId,
+        currentBalance: amount.toString(),
+        pendingDeposits: "0",
+        pendingWithdrawals: "0",
+        totalDeposited: amount > 0 ? amount.toString() : "0",
+        totalWithdrawn: amount < 0 ? Math.abs(amount).toString() : "0"
+      });
+    }
+    
+    const currentBalance = parseFloat(balance.currentBalance.toString()) + amount;
+    const totalDeposited = amount > 0 
+      ? parseFloat(balance.totalDeposited.toString()) + amount 
+      : balance.totalDeposited;
+    const totalWithdrawn = amount < 0 
+      ? parseFloat(balance.totalWithdrawn.toString()) + Math.abs(amount) 
+      : balance.totalWithdrawn;
+    
+    return await this.updateUserBalance(userId, {
+      currentBalance: currentBalance.toString(),
+      totalDeposited: totalDeposited.toString(),
+      totalWithdrawn: totalWithdrawn.toString()
+    });
+  }
+  
+  async decrementUserBalance(userId: number, amount: number): Promise<UserBalance> {
+    // Just use incrementUserBalance with a negative amount
+    return await this.incrementUserBalance(userId, -amount);
+  }
+  
+  async hasEnoughBalance(userId: number, amount: number): Promise<boolean> {
+    const balance = await this.getUserBalance(userId);
+    
+    if (!balance) {
+      return false;
+    }
+    
+    const currentBalance = parseFloat(balance.currentBalance.toString());
+    return currentBalance >= amount;
+  }
+  
+  async getUplineRebateImpact(
+    userId: number, 
+    amount: number, 
+    type: "deposit" | "withdrawal"
+  ): Promise<{uplineUserId: number, rebateAmount: number, hasEnoughBalance: boolean}[]> {
+    // Get all uplines for the user
+    const uplineRelationships = await this.getUserUplines(userId);
+    
+    // Calculate rebate impact for each upline
+    const rebateImpacts = await Promise.all(
+      uplineRelationships.map(async (rel) => {
+        // Get rebate percentage for this relationship
+        const rebatePercentage = rel.rebateSharePercentage || 0;
+        
+        // Calculate rebate amount
+        const rebateAmount = amount * (rebatePercentage / 100);
+        
+        // For withdrawals, check if the upline has enough balance
+        let hasEnoughBalance = true;
+        if (type === "withdrawal") {
+          hasEnoughBalance = await this.hasEnoughBalance(rel.uplineUserId, rebateAmount);
+        }
+        
+        return {
+          uplineUserId: rel.uplineUserId,
+          rebateAmount,
+          hasEnoughBalance
+        };
+      })
+    );
+    
+    return rebateImpacts;
   }
 
   async getUserRebateTransactionsSent(userId: number): Promise<RebateTransaction[]> {
