@@ -226,15 +226,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
       
-      // Use the fullUpdateData if it's defined, otherwise just use updateData with adminId
-      const updatedTransaction = await storage.updateTransaction(id, 
-        updateData.status && updateData.status !== transaction.status
-          ? (fullUpdateData as any) // Use type assertion for TypeScript
-          : {
-              ...updateData,
-              adminId: req.user.id
-            }
-      );
+      // Use our fullUpdateData variable that already has adminId
+      const updatedTransaction = await storage.updateTransaction(id, fullUpdateData);
       
       res.json(updatedTransaction);
     } catch (error) {
@@ -802,6 +795,193 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Unexpected error in verify-hierarchy endpoint:", error);
       return res.status(500).json({ message: "Server error", error: String(error) });
+    }
+  });
+
+  // Hierarchy Info routes
+  app.get("/api/hierarchy-info", async (req, res) => {
+    if (!req.isAuthenticated()) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+    
+    try {
+      const userId = req.query.userId ? parseInt(req.query.userId as string) : req.user.id;
+      
+      // Only admins can view other users' hierarchy info
+      if (req.user.role !== "admin" && userId !== req.user.id) {
+        return res.status(403).json({ message: "Unauthorized" });
+      }
+      
+      const hierarchyInfo = await storage.getUserHierarchyInfo(userId);
+      
+      if (!hierarchyInfo) {
+        return res.status(404).json({ message: "Hierarchy information not found" });
+      }
+      
+      res.json(hierarchyInfo);
+    } catch (error) {
+      console.error("Error fetching hierarchy info:", error);
+      res.status(500).json({ message: "Failed to fetch hierarchy information" });
+    }
+  });
+  
+  // Hierarchy Relationships routes
+  app.get("/api/hierarchy-relationships", async (req, res) => {
+    if (!req.isAuthenticated()) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+    
+    try {
+      const userId = req.query.userId ? parseInt(req.query.userId as string) : req.user.id;
+      
+      // Only admins can view other users' hierarchy relationships
+      if (req.user.role !== "admin" && userId !== req.user.id) {
+        return res.status(403).json({ message: "Unauthorized" });
+      }
+      
+      const relationships = await storage.getUserHierarchyRelationships(userId);
+      res.json(relationships);
+    } catch (error) {
+      console.error("Error fetching hierarchy relationships:", error);
+      res.status(500).json({ message: "Failed to fetch hierarchy relationships" });
+    }
+  });
+  
+  // Uplines (parents in hierarchy) routes
+  app.get("/api/uplines", async (req, res) => {
+    if (!req.isAuthenticated()) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+    
+    try {
+      const userId = req.query.userId ? parseInt(req.query.userId as string) : req.user.id;
+      
+      // Only admins can view other users' uplines
+      if (req.user.role !== "admin" && userId !== req.user.id) {
+        return res.status(403).json({ message: "Unauthorized" });
+      }
+      
+      const uplines = await storage.getUserUplines(userId);
+      
+      // Get additional details for each upline
+      const detailedUplines = await Promise.all(
+        uplines.map(async (relationship) => {
+          const uplineUser = await storage.getUser(relationship.uplineUserId || 0);
+          const uplineInfo = await storage.getUserHierarchyInfo(relationship.uplineUserId || 0);
+          
+          return {
+            ...relationship,
+            upline: uplineUser ? {
+              id: uplineUser.id,
+              username: uplineUser.username,
+              fullname: uplineUser.fullname,
+              role: uplineUser.role,
+              hierarchyInfo: uplineInfo || null
+            } : null
+          };
+        })
+      );
+      
+      res.json(detailedUplines);
+    } catch (error) {
+      console.error("Error fetching uplines:", error);
+      res.status(500).json({ message: "Failed to fetch uplines" });
+    }
+  });
+  
+  // Downlines (children in hierarchy) routes
+  app.get("/api/downlines", async (req, res) => {
+    if (!req.isAuthenticated()) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+    
+    try {
+      const userId = req.query.userId ? parseInt(req.query.userId as string) : req.user.id;
+      
+      // Only admins can view other users' downlines
+      if (req.user.role !== "admin" && userId !== req.user.id) {
+        return res.status(403).json({ message: "Unauthorized" });
+      }
+      
+      const downlines = await storage.getUserDownlines(userId);
+      
+      // Get additional details for each downline
+      const detailedDownlines = await Promise.all(
+        downlines.map(async (relationship) => {
+          const downlineUser = await storage.getUser(relationship.userId);
+          const downlineInfo = await storage.getUserHierarchyInfo(relationship.userId);
+          
+          return {
+            ...relationship,
+            downline: downlineUser ? {
+              id: downlineUser.id,
+              username: downlineUser.username,
+              fullname: downlineUser.fullname,
+              role: downlineUser.role,
+              hierarchyInfo: downlineInfo || null
+            } : null
+          };
+        })
+      );
+      
+      res.json(detailedDownlines);
+    } catch (error) {
+      console.error("Error fetching downlines:", error);
+      res.status(500).json({ message: "Failed to fetch downlines" });
+    }
+  });
+  
+  // Rebate Transactions routes
+  app.get("/api/rebate-transactions", async (req, res) => {
+    if (!req.isAuthenticated()) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+    
+    try {
+      const userId = req.query.userId ? parseInt(req.query.userId as string) : req.user.id;
+      const direction = req.query.direction as string || "received";
+      
+      // Only admins can view other users' rebate transactions
+      if (req.user.role !== "admin" && userId !== req.user.id) {
+        return res.status(403).json({ message: "Unauthorized" });
+      }
+      
+      let transactions = [];
+      
+      if (direction === "sent") {
+        transactions = await storage.getUserRebateTransactionsSent(userId);
+      } else {
+        transactions = await storage.getUserRebateTransactionsReceived(userId);
+      }
+      
+      // Get additional details for each transaction
+      const detailedTransactions = await Promise.all(
+        transactions.map(async (transaction) => {
+          const fromUser = await storage.getUser(transaction.fromUserId);
+          const toUser = await storage.getUser(transaction.toUserId);
+          
+          return {
+            ...transaction,
+            fromUser: fromUser ? {
+              id: fromUser.id,
+              username: fromUser.username,
+              fullname: fromUser.fullname,
+              role: fromUser.role
+            } : null,
+            toUser: toUser ? {
+              id: toUser.id,
+              username: toUser.username,
+              fullname: toUser.fullname,
+              role: toUser.role
+            } : null
+          };
+        })
+      );
+      
+      res.json(detailedTransactions);
+    } catch (error) {
+      console.error("Error fetching rebate transactions:", error);
+      res.status(500).json({ message: "Failed to fetch rebate transactions" });
     }
   });
   
