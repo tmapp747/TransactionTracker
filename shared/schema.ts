@@ -188,20 +188,97 @@ export type InsertCommission = z.infer<typeof insertCommissionSchema>;
 export const hierarchyInfo = pgTable("hierarchy_info", {
   id: serial("id").primaryKey(),
   userId: integer("user_id").notNull().references(() => users.id),
+  
+  // Casino system identifiers
   casinoClientId: text("casino_client_id").notNull(),
   parentClientId: text("parent_client_id"),
+  
+  // Manager relationship
+  managerUsername: text("manager_username").notNull(),
+  managerRole: text("manager_role").notNull(),
+  managerClientId: text("manager_client_id"),
+  
+  // Hierarchy structure
   hierarchyPath: text("hierarchy_path"),
+  hierarchyLevel: integer("hierarchy_level"),
+  hierarchyPosition: text("hierarchy_position"), // Position like "country_manager", "city_manager", etc.
+  
+  // Full hierarchy data (optional, for caching)
+  hierarchyData: text("hierarchy_data"), // JSON string of the full hierarchy
+  
+  // User type and permissions
   isAgent: boolean("is_agent").default(true).notNull(),
+  allowedRoles: text("allowed_roles"), // Comma-separated list of possible roles
+  
+  // Rebate information
+  rebatePercentage: real("rebate_percentage"),
+  uplineRebatePercentage: real("upline_rebate_percentage"), // Parent's rebate percentage
+  downlineRebatePercentage: real("downline_rebate_percentage"), // Default for downlines
+  
+  // Auth and timestamps
   authToken: text("auth_token"),
+  lastVerified: timestamp("last_verified"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at"),
+});
+
+// Hierarchy relationships for rebate calculations
+export const hierarchyRelationships = pgTable("hierarchy_relationships", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  uplineUserId: integer("upline_user_id").references(() => users.id),
+  relationshipLevel: integer("relationship_level").notNull(), // Direct parent = 1, grandparent = 2, etc.
+  rebateSharePercentage: real("rebate_share_percentage"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at"),
+});
+
+// Hierarchy rebate transactions for detailed tracking
+export const rebateTransactions = pgTable("rebate_transactions", {
+  id: serial("id").primaryKey(),
+  fromUserId: integer("from_user_id").notNull().references(() => users.id),
+  toUserId: integer("to_user_id").notNull().references(() => users.id),
+  amount: numeric("amount").notNull(),
+  percentage: real("percentage").notNull(),
+  calculatedFrom: numeric("calculated_from").notNull(), // The base amount used for calculation
+  status: text("status").notNull(), // "pending", "completed", "failed"
+  transactionDate: timestamp("transaction_date").defaultNow().notNull(),
+  settledDate: timestamp("settled_date"),
+  notes: text("notes"),
 });
 
 export const insertHierarchyInfoSchema = createInsertSchema(hierarchyInfo).omit({
   id: true,
   createdAt: true,
   updatedAt: true,
+  lastVerified: true,
+  hierarchyLevel: true,
+  hierarchyData: true,
+  hierarchyPosition: true,
+  managerClientId: true,
+  rebatePercentage: true,
+  uplineRebatePercentage: true,
+  downlineRebatePercentage: true,
+  allowedRoles: true,
+});
+
+export const insertHierarchyRelationshipSchema = createInsertSchema(hierarchyRelationships).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertRebateTransactionSchema = createInsertSchema(rebateTransactions).omit({
+  id: true,
+  transactionDate: true,
+  settledDate: true,
 });
 
 export type HierarchyInfo = typeof hierarchyInfo.$inferSelect;
 export type InsertHierarchyInfo = z.infer<typeof insertHierarchyInfoSchema>;
+
+export type HierarchyRelationship = typeof hierarchyRelationships.$inferSelect;
+export type InsertHierarchyRelationship = z.infer<typeof insertHierarchyRelationshipSchema>;
+
+export type RebateTransaction = typeof rebateTransactions.$inferSelect;
+export type InsertRebateTransaction = z.infer<typeof insertRebateTransactionSchema>;
