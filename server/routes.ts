@@ -1071,6 +1071,226 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
+  // Rebate analytics routes
+  app.get("/api/rebate-analytics", async (req, res) => {
+    try {
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ message: "Not authenticated" });
+      }
+
+      const userId = req.user.id;
+      const from = req.query.from as string | undefined;
+      const to = req.query.to as string | undefined;
+      
+      const fromDate = from ? new Date(from) : new Date(new Date().setDate(1)); // Start of current month
+      const toDate = to ? new Date(to) : new Date();
+
+      // Get rebate transactions for this user (both received and sent)
+      const receivedRebates = await storage.getUserRebateTransactionsReceived(userId);
+      const sentRebates = await storage.getUserRebateTransactionsSent(userId);
+      
+      // Filter by date range
+      const filteredReceivedRebates = receivedRebates.filter(rebate => {
+        const date = new Date(rebate.transactionDate);
+        return date >= fromDate && date <= toDate;
+      });
+      
+      const filteredSentRebates = sentRebates.filter(rebate => {
+        const date = new Date(rebate.transactionDate);
+        return date >= fromDate && date <= toDate;
+      });
+
+      // Get downline users
+      const downlineRelationships = await storage.getUserDownlines(userId);
+      const downlineUserIds = downlineRelationships.map(rel => rel.userId);
+      
+      // Calculate total earned from downlines
+      const totalEarnedFromDownlines = filteredReceivedRebates.reduce(
+        (total, rebate) => total + Number(rebate.amount),
+        0
+      );
+
+      // Calculate total given to uplines
+      const totalGivenToUplines = filteredSentRebates.reduce(
+        (total, rebate) => total + Number(rebate.amount),
+        0
+      );
+
+      // Group transactions by date for the trend chart
+      const rebatesByDate: Record<string, { earned: number; given: number }> = {};
+      
+      // Process received rebates by date
+      filteredReceivedRebates.forEach(rebate => {
+        const date = rebate.transactionDate.toISOString().split('T')[0];
+        if (!rebatesByDate[date]) {
+          rebatesByDate[date] = { earned: 0, given: 0 };
+        }
+        rebatesByDate[date].earned += Number(rebate.amount);
+      });
+      
+      // Process sent rebates by date
+      filteredSentRebates.forEach(rebate => {
+        const date = rebate.transactionDate.toISOString().split('T')[0];
+        if (!rebatesByDate[date]) {
+          rebatesByDate[date] = { earned: 0, given: 0 };
+        }
+        rebatesByDate[date].given += Number(rebate.amount);
+      });
+
+      // Get rebates by user role
+      const rebatesByUserRole: Record<string, { total: number; count: number }> = {};
+      
+      // Process for calculating role-based analytics
+      for (const rebate of filteredReceivedRebates) {
+        const fromUser = await storage.getUser(rebate.fromUserId);
+        if (fromUser) {
+          const role = fromUser.role;
+          if (!rebatesByUserRole[role]) {
+            rebatesByUserRole[role] = { total: 0, count: 0 };
+          }
+          rebatesByUserRole[role].total += Number(rebate.amount);
+          rebatesByUserRole[role].count += 1;
+        }
+      }
+
+      // Get top downline users by rebate contributions
+      const topDownlineUsersMap = new Map();
+      
+      for (const rebate of filteredReceivedRebates) {
+        if (!topDownlineUsersMap.has(rebate.fromUserId)) {
+          const user = await storage.getUser(rebate.fromUserId);
+          if (user) {
+            topDownlineUsersMap.set(rebate.fromUserId, {
+              userId: user.id,
+              username: user.username,
+              fullname: user.fullname,
+              role: user.role,
+              totalRebates: 0,
+              transactionCount: 0,
+            });
+          }
+        }
+        
+        const userData = topDownlineUsersMap.get(rebate.fromUserId);
+        if (userData) {
+          userData.totalRebates += Number(rebate.amount);
+          userData.transactionCount += 1;
+        }
+      }
+      
+      // Sort users by total rebates and take top 10
+      const topDownlineUsers = Array.from(topDownlineUsersMap.values())
+        .sort((a, b) => b.totalRebates - a.totalRebates)
+        .slice(0, 10);
+
+      // Calculate rebate distribution by transaction type
+      let depositRebates = 0;
+      let withdrawalRebates = 0;
+      
+      filteredReceivedRebates.forEach(rebate => {
+        const amount = Number(rebate.amount);
+        if (rebate.notes?.toLowerCase().includes("withdrawal") || amount < 0) {
+          withdrawalRebates += Math.abs(amount);
+        } else {
+          depositRebates += amount;
+        }
+      });
+      
+      const rebateDistribution = [
+        { type: "deposit", value: depositRebates },
+        { type: "withdrawal", value: withdrawalRebates },
+      ];
+
+      res.json({
+        totalEarnedFromDownlines,
+        totalGivenToUplines,
+        totalTransactionCount: filteredReceivedRebates.length + filteredSentRebates.length,
+        rebatesByDate: Object.entries(rebatesByDate).map(([date, values]) => ({
+          date,
+          ...values,
+        })),
+        rebatesByUserRole: Object.entries(rebatesByUserRole).map(([role, values]) => ({
+          role,
+          ...values,
+        })),
+        topDownlineUsers,
+        rebateDistribution,
+      });
+    } catch (error) {
+      console.error("Error getting rebate analytics:", error);
+      res.status(500).json({ message: "Failed to get rebate analytics" });
+    }
+  });
+
+  // Get detailed rebate transactions
+  app.get("/api/rebate-details", async (req, res) => {
+    try {
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ message: "Not authenticated" });
+      }
+
+      const userId = req.user.id;
+      const from = req.query.from as string | undefined;
+      const to = req.query.to as string | undefined;
+      
+      const fromDate = from ? new Date(from) : new Date(new Date().setDate(1)); // Start of current month
+      const toDate = to ? new Date(to) : new Date();
+      
+      // Get all rebate transactions involving this user (either as sender or receiver)
+      const allRebates = [
+        ...await storage.getUserRebateTransactionsReceived(userId),
+        ...await storage.getUserRebateTransactionsSent(userId)
+      ];
+      
+      // Filter by date range
+      const filteredRebates = allRebates.filter(rebate => {
+        const date = new Date(rebate.transactionDate);
+        return date >= fromDate && date <= toDate;
+      });
+      
+      // Remove duplicates (if any) by transaction ID
+      const uniqueRebates = filteredRebates.filter((rebate, index, self) =>
+        index === self.findIndex(r => r.id === rebate.id)
+      );
+      
+      // Enhance with user details
+      const enhancedRebates = await Promise.all(
+        uniqueRebates.map(async (rebate) => {
+          const fromUser = await storage.getUser(rebate.fromUserId);
+          const toUser = await storage.getUser(rebate.toUserId);
+          
+          // Determine if this is a deposit or withdrawal based on notes or amount
+          let type = "deposit";
+          if (rebate.notes?.toLowerCase().includes("withdrawal")) {
+            type = "withdrawal";
+          } else if (Number(rebate.amount) < 0) {
+            type = "withdrawal";
+          }
+          
+          return {
+            ...rebate,
+            fromUsername: fromUser?.username || "Unknown",
+            toUsername: toUser?.username || "Unknown",
+            fromRole: fromUser?.role || "Unknown",
+            toRole: toUser?.role || "Unknown",
+            type,
+            date: rebate.transactionDate,
+          };
+        })
+      );
+      
+      // Sort by most recent first
+      enhancedRebates.sort((a, b) => 
+        new Date(b.transactionDate).getTime() - new Date(a.transactionDate).getTime()
+      );
+      
+      res.json(enhancedRebates);
+    } catch (error) {
+      console.error("Error getting rebate details:", error);
+      res.status(500).json({ message: "Failed to get rebate details" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

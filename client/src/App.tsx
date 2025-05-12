@@ -17,6 +17,7 @@ import ProfilePage from "@/pages/profile-page";
 import SettingsPage from "@/pages/settings-page";
 import AdminShiftsPage from "@/pages/admin-shifts-page";
 import IntegrationsPage from "@/pages/integrations-page";
+import RebateAnalyticsPage from "@/pages/rebate-analytics-page";
 import CountryManagerDashboard from "@/pages/country-manager-dashboard";
 import RegionalManagerDashboard from "@/pages/regional-manager-dashboard";
 import CityManagerDashboard from "@/pages/city-manager-dashboard";
@@ -61,6 +62,7 @@ function Router() {
       <ProtectedRoute path="/user-approval" component={UserApprovalPage} />
       <ProtectedRoute path="/bank-accounts" component={BankAccountsPage} />
       <ProtectedRoute path="/rebates" component={RebatesPage} />
+      <ProtectedRoute path="/rebate-analytics" component={RebateAnalyticsPage} />
       <ProtectedRoute path="/reports" component={ReportsPage} />
       <ProtectedRoute path="/admin-shifts" component={AdminShiftsPage} />
       <ProtectedRoute path="/integrations" component={IntegrationsPage} />
