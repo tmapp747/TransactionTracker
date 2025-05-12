@@ -15,7 +15,8 @@ import {
   Settings, 
   LogOut,
   Menu,
-  X
+  X,
+  Clock
 } from "lucide-react";
 
 export function Sidebar() {

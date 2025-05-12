@@ -32,8 +32,12 @@ import {
 import { AdminShift, User } from "@shared/schema";
 import { Search, MoreHorizontal, Eye, Clock, Calendar } from "lucide-react";
 
+interface AdminShiftWithUser extends AdminShift {
+  admin?: User;
+}
+
 interface AdminShiftsTableProps {
-  shifts: Array<AdminShift & { admin?: User }>;
+  shifts: AdminShiftWithUser[];
   onEndShift?: (shift: AdminShift) => void;
   isLoading?: boolean;
 }
@@ -44,7 +48,7 @@ export function AdminShiftsTable({
   isLoading = false,
 }: AdminShiftsTableProps) {
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedShift, setSelectedShift] = useState<AdminShift | null>(null);
+  const [selectedShift, setSelectedShift] = useState<AdminShiftWithUser | null>(null);
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
   
   // Filter shifts based on search term
@@ -95,7 +99,7 @@ export function AdminShiftsTable({
     return `${hours}h ${minutes}m`;
   };
   
-  const handleViewDetails = (shift: AdminShift) => {
+  const handleViewDetails = (shift: AdminShiftWithUser) => {
     setSelectedShift(shift);
     setIsDetailsOpen(true);
   };

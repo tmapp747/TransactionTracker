@@ -566,14 +566,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
     
     try {
-      const endData = z.object({
-        closingBalance: z.number().min(0).required(),
+      const endDataSchema = z.object({
+        closingBalance: z.number().min(0),
         cashInHand: z.number().min(0).optional(),
         bankBalance: z.number().min(0).optional(),
         eWalletBalance: z.number().min(0).optional(),
         handoverNotes: z.string().optional(),
         backupFundAmount: z.number().min(0).optional()
-      }).parse(req.body);
+      });
+      
+      const endData = endDataSchema.parse(req.body);
       
       const updatedShift = await storage.endAdminShift(id, {
         ...endData,

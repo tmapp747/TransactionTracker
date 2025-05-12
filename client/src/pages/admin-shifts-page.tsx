@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
-import { AdminShift } from "@shared/schema";
+import { AdminShift, User } from "@shared/schema";
 import { Layout } from "@/components/layout";
 import { AdminShiftForm } from "@/components/admin/admin-shift-form";
 import { AdminShiftsTable } from "@/components/admin/admin-shifts-table";
@@ -51,7 +51,7 @@ export default function AdminShiftsPage() {
   const {
     data: users,
     isLoading: isLoadingUsers,
-  } = useQuery({
+  } = useQuery<User[]>({
     queryKey: ["/api/users"],
     queryFn: getQueryFn({ on401: "throw" }),
     retry: false,
@@ -60,7 +60,7 @@ export default function AdminShiftsPage() {
   // Combine shifts with admin details
   const shiftsWithAdmins = shifts?.map(shift => ({
     ...shift,
-    admin: users?.find(u => u.id === shift.adminId)
+    admin: users ? users.find((u: User) => u.id === shift.adminId) : undefined
   })) || [];
   
   // Start shift dialog handler
