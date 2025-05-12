@@ -1479,13 +1479,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const isDuplicate = isAgent === false && agentHierarchy && agentHierarchy.user;
         
         // Infer possible roles based on hierarchy position
-        const possibleRoles = inferRolesFromHierarchy(agentHierarchy.hierarchy);
+        // Use the last item's role to infer roles that can be created below it
+        const currentRole = agentHierarchy.user?.role || "agent";
+        const possibleRoles = inferRolesFromHierarchy(currentRole);
         
         // Format hierarchy for display
-        const formattedHierarchy = agentHierarchy.hierarchy.map((node, index) => {
+        const formattedHierarchy = agentHierarchy.hierarchy.map((node: { username: string; role: string }, index: number) => {
           return {
             ...node,
-            inferred_role: possibleRoles[index] || "unknown"
+            inferred_role: index === agentHierarchy.hierarchy.length - 1 ? possibleRoles[0] || "unknown" : "n/a"
           };
         });
         

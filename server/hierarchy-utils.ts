@@ -73,18 +73,18 @@ export const inferRolesFromHierarchy = (managerRole: string) => {
 
 /**
  * Format hierarchy path for display or storage
- * @param hierarchy The hierarchy object
+ * @param hierarchy An array of hierarchy nodes
  * @returns Formatted path string
  */
-export const formatHierarchyPath = (hierarchy: any) => {
-  if (!hierarchy || !hierarchy.hierarchy || !hierarchy.hierarchy.length) {
+export const formatHierarchyPath = (hierarchy: Array<{ username: string; role: string }>) => {
+  if (!hierarchy || !hierarchy.length) {
     return "";
   }
   
   // Format: CountryManager > RegionalManager > CityManager > AreaManager > Agent > Player
   try {
-    return hierarchy.hierarchy
-      .map((node: any) => node.username)
+    return hierarchy
+      .map(node => node.username)
       .join(" > ");
   } catch (error) {
     console.error("Error formatting hierarchy path:", error);

@@ -144,8 +144,27 @@ export default function CityManagerDashboard() {
     return <Redirect to="/" />;
   }
   
+  // Define types for dashboard metrics
+  interface AreaPerformance {
+    name: string;
+    transactions: number;
+    revenue: number;
+    agents: number;
+    growth: number;
+  }
+  
+  interface DashboardMetrics {
+    areasPerformance: AreaPerformance[];
+    totalDeposits: number;
+    totalWithdrawals: number;
+    totalTransactions: number;
+    totalAgents: number;
+    areaManagersCount: number;
+    pendingTransactions: number;
+  }
+  
   // Fetch dashboard metrics from API
-  const { data: dashboardMetrics, isLoading: isLoadingMetrics } = useQuery({
+  const { data: dashboardMetrics = {} as DashboardMetrics, isLoading: isLoadingMetrics } = useQuery<DashboardMetrics>({
     queryKey: ["/api/dashboard-metrics"],
     enabled: !!user && user.role === "city_manager",
   });
