@@ -256,7 +256,7 @@ export default function AuthPage() {
                       </SelectContent>
                     </Select>
                     <FormDescription>
-                      Choose whether you're an agent or player
+                      Select your role in the hierarchy (higher roles require approval)
                     </FormDescription>
                     <FormMessage />
                   </FormItem>

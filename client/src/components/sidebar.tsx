@@ -1,9 +1,11 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
+import { usePendingApprovals } from "@/hooks/use-pending-approvals";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { Badge } from "@/components/ui/badge";
 import { Logo } from "@/components/ui/logo";
 import { 
   LayoutDashboard, 
@@ -18,7 +20,8 @@ import {
   Menu,
   X,
   Clock,
-  Link as LinkIcon
+  Link as LinkIcon,
+  UserCheck
 } from "lucide-react";
 
 export function Sidebar() {
@@ -27,6 +30,7 @@ export function Sidebar() {
   const { toast } = useToast();
   const isMobile = useIsMobile();
   const [isOpen, setIsOpen] = useState(!isMobile);
+  const { pendingCount } = usePendingApprovals();
   
   useEffect(() => {
     if (isMobile) {
@@ -61,7 +65,10 @@ export function Sidebar() {
     { path: "/bank-accounts", label: "Bank Accounts", icon: <CreditCard className="mr-3 h-5 w-5" /> },
     { path: "/rebates", label: "Rebates", icon: <Percent className="mr-3 h-5 w-5" /> },
     { path: "/reports", label: "Reports", icon: <BarChartBig className="mr-3 h-5 w-5" /> },
-    ...(isAdmin ? [{ path: "/admin-shifts", label: "Admin Shifts", icon: <Clock className="mr-3 h-5 w-5" /> }] : []),
+    ...(isAdmin ? [
+      { path: "/admin-shifts", label: "Admin Shifts", icon: <Clock className="mr-3 h-5 w-5" /> },
+      { path: "/user-approval", label: "User Approval", icon: <UserCheck className="mr-3 h-5 w-5" /> }
+    ] : []),
     ...(isSuperAdmin ? [{ path: "/integrations", label: "Integrations", icon: <LinkIcon className="mr-3 h-5 w-5" /> }] : []),
   ];
 
@@ -120,6 +127,13 @@ export function Sidebar() {
             >
               {item.icon}
               <span>{item.label}</span>
+              
+              {/* Show badge for pending user approvals */}
+              {item.path === "/user-approval" && pendingCount > 0 && (
+                <Badge variant="destructive" className="ml-2">
+                  {pendingCount}
+                </Badge>
+              )}
             </div>
           ))}
           

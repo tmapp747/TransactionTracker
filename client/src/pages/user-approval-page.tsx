@@ -212,7 +212,7 @@ export default function UserApprovalPage() {
                     <TableCell>{getTimeAgo(user.createdAt.toString())}</TableCell>
                     <TableCell>
                       {user.isApproved ? (
-                        <Badge variant="success" className="flex items-center gap-1">
+                        <Badge variant="outline" className="flex items-center gap-1 text-green-600 border-green-500">
                           <CheckCircle2 className="h-3 w-3" />
                           <span>Approved</span>
                         </Badge>
