@@ -247,8 +247,12 @@ export default function AuthPage() {
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="agent">Agent</SelectItem>
                         <SelectItem value="player">Player</SelectItem>
+                        <SelectItem value="agent">Agent</SelectItem>
+                        <SelectItem value="area_manager">Area Manager</SelectItem>
+                        <SelectItem value="city_manager">City Manager</SelectItem>
+                        <SelectItem value="regional_manager">Regional Manager</SelectItem>
+                        <SelectItem value="country_manager">Country Manager</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormDescription>

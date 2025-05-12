@@ -91,10 +91,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
     onSuccess: (user: SelectUser) => {
       queryClient.setQueryData(["/api/user"], user);
-      toast({
-        title: "Login successful",
-        description: `Welcome back, ${user.fullname}!`,
-      });
+      
+      if (!user.isApproved && user.role !== 'admin' && user.role !== 'super_admin' && user.role !== 'loader') {
+        toast({
+          title: "Login successful - Pending Approval",
+          description: `Welcome, ${user.fullname}. Your account is pending approval. You can update your profile and banking information, but transactions are limited until approval.`,
+        });
+      } else {
+        toast({
+          title: "Login successful",
+          description: `Welcome back, ${user.fullname}!`,
+        });
+      }
     },
     onError: (error: Error) => {
       toast({
@@ -133,10 +141,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     onSuccess: (user: SelectUser) => {
       queryClient.setQueryData(["/api/user"], user);
       setHierarchyData(null); // Clear hierarchy data after successful registration
-      toast({
-        title: "Registration successful",
-        description: `Welcome to TMPay, ${user.fullname}!`,
-      });
+      
+      if (!user.isApproved && user.role !== 'admin' && user.role !== 'super_admin' && user.role !== 'loader') {
+        toast({
+          title: "Registration successful - Awaiting Approval",
+          description: `Welcome to TMPay, ${user.fullname}! Your account is pending approval from an administrator. You can update your profile and banking information, but transactions are limited until approval.`,
+        });
+      } else {
+        toast({
+          title: "Registration successful",
+          description: `Welcome to TMPay, ${user.fullname}!`,
+        });
+      }
     },
     onError: (error: Error) => {
       toast({

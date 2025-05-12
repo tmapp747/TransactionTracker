@@ -9,6 +9,7 @@ import AuthPage from "@/pages/auth-page";
 import DashboardPage from "@/pages/dashboard-page";
 import TransactionsPage from "@/pages/transactions-page";
 import UsersPage from "@/pages/users-page";
+import UserApprovalPage from "@/pages/user-approval-page";
 import BankAccountsPage from "@/pages/bank-accounts-page";
 import RebatesPage from "@/pages/rebates-page";
 import ReportsPage from "@/pages/reports-page";
@@ -57,6 +58,7 @@ function Router() {
       <ProtectedRoute path="/" component={HomeDashboard} />
       <ProtectedRoute path="/transactions" component={TransactionsPage} />
       <ProtectedRoute path="/users" component={UsersPage} />
+      <ProtectedRoute path="/user-approval" component={UserApprovalPage} />
       <ProtectedRoute path="/bank-accounts" component={BankAccountsPage} />
       <ProtectedRoute path="/rebates" component={RebatesPage} />
       <ProtectedRoute path="/reports" component={ReportsPage} />
