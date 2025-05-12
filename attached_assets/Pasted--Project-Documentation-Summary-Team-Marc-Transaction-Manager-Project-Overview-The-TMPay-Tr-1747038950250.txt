@@ -1,0 +1,113 @@
+**Project Documentation Summary - Team Marc Transaction Manager**
+
+## Project Overview
+
+The TMPay Transaction Manager is an application designed to streamline and automate the deposit and withdrawal process for agents and players within a casino network. With the TMPay Transaction Manager, users can submit deposit and withdrawal requests within the app. The admin has the authority to approve, reject, or request more information for each transaction. Additionally, the app facilitates a banking management system, enabling users to store their bank and e-wallet account details for easy selection during transactions.
+
+## Key Features
+
+1. **User Registration and Profiles:**
+
+The TMPay Transaction Manager allows users to sign up and select their role as either "Agent" or "Player." Users provide their Fullname, email, contact number, team name, username, and password. Upon registration, the app provides a dropdown menu for users to choose if an agent or player that will serve as values to validate against a preloaded database (from the downloaded reports on the casino platform in CSV or Excel format) or by server-side API call to get hierarchy based on the user input (key: username:string, isAgent:true/false) as a query parameter.
+
+1. **Deposit and Withdrawal Requests:**
+
+The app allows users to submit deposit and withdrawal requests within the app. For deposits, users can input their username, deposit amount, and upload a receipt image as proof of the transaction. For approved deposits, chips are automatically transferred to the user's casino affiliate account. For withdrawals, users provide their username, withdrawal amount, and preferred payment method (bank or e-wallet). The app processes the payment to the specified bank or e-wallet using either manual sending or online automatic transfer(payment gateway to integrate) and then updates the user and admin about the transaction status.
+
+1. **Admin Dashboard:**
+
+As the admin, you have a dashboard to view all pending, approved, and rejected transactions. The dashboard includes filtering and sorting options to easily manage and track transactions and reports. There is also a feature to request more clarification from the user if needed, with a notification system for communication.
+
+1. **Approval Workflow:**
+
+The app enables you as the admin to approve, reject, or send back (request more information for a selected transaction).
+
+1. **Integration with Casino Affiliate and payment gateways Platform:**
+
+The TMPay Transaction Manager integrates the app with the casino affiliate platform and payment gateways by rest API to manage the digital chips and  actual payment sending/ receiving and user accounts seamlessly and efficiently.
+
+1. **Real-time Notifications:**
+
+The app implements real-time notifications for users and admin to receive updates on their transaction status.
+
+1. **Security and Privacy:**
+
+The TMPay Transaction Manager prioritizes security measures, such as encryption and authentication, to safeguard sensitive user data and transactions.
+
+1. **Transaction History and Reporting:**
+
+The app provides users with a transaction history section to view past transactions and their statuses. It also generates reports for the owner and admin to analyze transaction trends and performance.
+
+1. **Payment Method Management:**
+
+The app allows the admin to manage the payment methods (manual or online) and update them as needed.
+
+1. **Support:**
+
+The app integrates a chat support feature to facilitate communication between users and the admin for immediate assistance. It also implements SMTP (SMS, email, internal app messaging) and OTP (an API call to send a message to the agent/player account on the casino platform side), which is one line on security measures to ensure that the requesting user is not fraud.
+
+### Additional Features:
+
+1. **User Banking Management:**
+
+All users (agents and players) can access a "Banking Management" section in their profile to add, edit, and delete their bank and e-wallet account details. Users can set a default account for transactions, which will be preselected during withdrawal requests.
+
+1. **Admin Bank Account Management:**
+
+Each admin has their own login and access to the "Admin Dashboard." In the dashboard, each admin can manage the available bank and e-wallet accounts that users can use as a reference for deposits and selection of accounts to be used when approving requested withdrawals.
+
+1. **Withdrawal with Banking Selection:**
+
+When users make a withdrawal request, they can select from their saved bank and e-wallet accounts in the form where the admin will send money upon approval.
+
+1. **Transaction Limit Alert:**
+
+The app implements an alert system for admins when a bank account or e-wallet reaches its transaction limit. Admins can be notified to take appropriate actions, such as activating a new account or updating the transaction limit.
+
+1. **Admin Shift Management:**
+
+The TMPay Transaction Manager records the shift based on the log in and all transactions should reference which admin account did the process. The app includes a detection of IP address and location that is only visible to the owner user account.
+
+1. **UI/UX Design:**
+
+The app ensures a simple, intuitive, and visually appealing UI/UX for easy navigation and interaction.
+
+1. **Testing and Usability:**
+
+The TMPay Transaction Manager conducts thorough testing of the banking management features to ensure usability and seamless user experience.
+
+### Rebates features
+
+1. **Admin Wallet Rebates:**
+
+The app includes a dedicated "Admin Wallet" where rebates will be added manually by the admin. Admins can set custom rebates percentages for eligible users (e.g., agents). Whenever an eligible user initiates a deposit transaction, the app dynamically calculates the rebate amount based on the user's deposited amount and the predefined rebates percentage.
+
+1. **Rebates Summary:**
+
+The "Rebates Summary Table" tracks and consolidates the total rebates given and taken for each agent. Whenever an agent initiates a withdrawal transaction, the app deducts the rebate amount from the agent's wallet balance (if applicable) and records the value in the "Rebates Summary Table" under "Rebates Taken." For deposit transactions, the app calculates the rebates given based on the predefined rebates percentage and records the value in the "Rebates Summary Table" under "Rebates Given." The "Rebates Summary Table" ensures an accurate overview of the rebates transactions for each agent.
+
+1. **Rebates Received from Casino:**
+
+When an admin makes a top-up on behalf of the casino platform, the app records the corresponding rebate amount received from the casino platform in the "Rebates Summary Table" under "Rebates Received from Casino." The app ensures proper bookkeeping of the rebates received from the casino for top-up transactions.
+
+1. **Rebates Given to Casino:**
+
+In case of cash-out assistance requests, the app records the rebate amount given to the casino in the "Rebates Summary Table" under "Rebates Given to Casino." The app ensures transparent tracking of rebates given to the casino for cash-out assistance.
+
+1. **Rebates Management:**
+
+The "Rebates Table" in the admin panel allows admins and the owner to manage the rebates percentages for eligible users (e.g., agents). Admins and the owner can add, edit, or delete rebate percentages, ensuring flexibility in managing rebates policies.
+
+Please note that the rebates are dynamically calculated based on the data input, such as deposit, withdrawal, admin top-ups, and cash-out assistance requests. The "Rebates Table" offers an intuitive interface for adding, editing, or deleting rebate percentages. The "Rebates Summary Table" maintains an accurate and comprehensive overview of all rebate-related transactions, ensuring transparency and efficient management.
+
+## User Interface Enhancements:
+
+The TMPay Transaction Manager ensures a visually appealing UI/UX design for easy navigation and interaction. The dashboards have clear visual representations of transaction data, making it easier to spot discrepancies or inconsistencies. The app also includes a feature for shift admins to create handover reports at the end of their shift. In the handover report, the app allows admins to manually enter the amount of money sent to colleagues (backup fund) with accompanying screenshots of the online bank/ewallet transaction and the wallet balance on the casino platform dashboard. The new shift admin should be able to view and verify the handover report on the casino platform wallet at the start of their shift.
+
+The app also includes an "Expenses" field in the admin panel for shift admins to input expenses related to withdrawals, such as bank charges, salary, operation-related expenses, and a special entry in the database when they are sending money to the owner.
+
+The TMPay Transaction Manager also includes a commission field in the admin panel where you can manually add the commission received from the casino platform every 15 days. The app should update the available funds based on the added commission automatically. There is also an advance commission field to also be added with use cases of if the owner received an advance commission from the casino and if some agents requested for a commission advance from the owner.
+
+## Summary
+
+The TMPay Transaction Manager is a comprehensive app for managing transactions within a casino network. It includes features such as user registration and profiles, deposit and withdrawal requests, admin dashboard, approval workflow, integration with the casino affiliate platform, real-time notifications, security and privacy, transaction history and reporting, payment method management, support, user banking management, admin bank account management, withdrawal with banking selection, transaction limit alert, admin shift management, UI/UX design, testing and usability, and rebates. The app also includes user interface enhancements, such as handover reports, expense fields, commission fields, and advance commission fields.
