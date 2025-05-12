@@ -68,12 +68,90 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // User routes
   app.get("/api/users", async (req, res) => {
-    if (!req.isAuthenticated() || req.user.role !== "admin") {
+    if (!req.isAuthenticated() || (req.user.role !== "admin" && req.user.role !== "loader" && req.user.role !== "super_admin")) {
       return res.status(403).json({ message: "Unauthorized" });
     }
     
-    const users = await storage.getAllUsers();
+    // Allow filtering by approval status
+    const approvalStatus = req.query.approved as string | undefined;
+    let users = await storage.getAllUsers();
+    
+    if (approvalStatus === 'pending') {
+      users = users.filter(user => !user.isApproved);
+    } else if (approvalStatus === 'approved') {
+      users = users.filter(user => user.isApproved);
+    }
+    
     res.json(users);
+  });
+  
+  // User approval route
+  app.patch("/api/users/:id/approve", async (req, res) => {
+    // Only admin, loader, or super_admin can approve users
+    if (!req.isAuthenticated() || (req.user.role !== "admin" && req.user.role !== "loader" && req.user.role !== "super_admin")) {
+      return res.status(403).json({ message: "Unauthorized" });
+    }
+    
+    try {
+      const userId = parseInt(req.params.id);
+      const user = await storage.getUser(userId);
+      
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      // Skip if user is already approved
+      if (user.isApproved) {
+        return res.status(400).json({ message: "User is already approved" });
+      }
+      
+      // Update the user approval status
+      const approvedUser = await storage.updateUser(userId, {
+        isApproved: true,
+        approvedBy: req.user.id,
+        approvedAt: new Date()
+      });
+      
+      // Notify the user that their account has been approved
+      await storage.createNotification({
+        userId: userId,
+        message: `Your account has been approved by ${req.user.fullname}. You can now make transactions.`
+      });
+      
+      res.json(approvedUser);
+    } catch (error) {
+      console.error("Error approving user:", error);
+      res.status(500).json({ message: "Failed to approve user" });
+    }
+  });
+  
+  // User rejection route (for denying approval)
+  app.patch("/api/users/:id/reject", async (req, res) => {
+    // Only admin, loader, or super_admin can reject users
+    if (!req.isAuthenticated() || (req.user.role !== "admin" && req.user.role !== "loader" && req.user.role !== "super_admin")) {
+      return res.status(403).json({ message: "Unauthorized" });
+    }
+    
+    try {
+      const userId = parseInt(req.params.id);
+      const reason = req.body.reason || "No reason provided";
+      const user = await storage.getUser(userId);
+      
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      // Notify the user that their account has been rejected
+      await storage.createNotification({
+        userId: userId,
+        message: `Your account approval has been denied by ${req.user.fullname}. Reason: ${reason}`
+      });
+      
+      res.json({ message: "User has been notified of rejection" });
+    } catch (error) {
+      console.error("Error rejecting user:", error);
+      res.status(500).json({ message: "Failed to reject user" });
+    }
   });
 
   // Transaction routes
@@ -84,9 +162,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     
     try {
       const transactionData = insertTransactionSchema.parse(req.body);
+      
       // Set user ID from authenticated user if not an admin
-      if (req.user.role !== "admin") {
+      if (req.user.role !== "admin" && req.user.role !== "loader") {
         transactionData.userId = req.user.id;
+        
+        // Check if user is approved before allowing transactions
+        if (!req.user.isApproved) {
+          return res.status(403).json({ 
+            message: "Your account is pending approval. You can update your profile and banking information, but transactions are not allowed until your account is approved by an administrator."
+          });
+        }
       }
       
       const transaction = await storage.createTransaction(transactionData);

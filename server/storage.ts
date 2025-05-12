@@ -215,9 +215,17 @@ export class MemStorage implements IStorage {
 
   async createUser(user: InsertUser): Promise<User> {
     const id = this.nextIds.users++;
+    
+    // Set default approval status
+    // Owner, admin, and loader are auto-approved
+    const isAutoApproved = ['owner', 'admin', 'super_admin', 'loader'].includes(user.role);
+    
     const newUser: User = { 
       ...user, 
       id, 
+      isApproved: isAutoApproved,
+      approvedBy: isAutoApproved ? id : null,
+      approvedAt: isAutoApproved ? new Date() : null,
       createdAt: new Date(),
       teamName: user.teamName || null 
     };
@@ -778,7 +786,31 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
-    const [user] = await db.insert(users).values(insertUser).returning();
+    // Set default approval status
+    // Owner, admin, and loader are auto-approved
+    const isAutoApproved = ['owner', 'admin', 'super_admin', 'loader'].includes(insertUser.role);
+    
+    // Add approval fields to the insert data
+    const userData = {
+      ...insertUser,
+      isApproved: isAutoApproved
+    };
+    
+    const [user] = await db.insert(users).values(userData).returning();
+    
+    // If auto-approved, update the approval information
+    if (isAutoApproved) {
+      const [updatedUser] = await db
+        .update(users)
+        .set({
+          approvedBy: user.id, // Self-approval for admin roles
+          approvedAt: new Date()
+        })
+        .where(eq(users.id, user.id))
+        .returning();
+      return updatedUser;
+    }
+    
     return user;
   }
 

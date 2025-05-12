@@ -2,7 +2,7 @@ import { pgTable, text, serial, integer, boolean, timestamp, real, numeric, uniq
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-// User model with role
+// User model with role and approval status
 export const users = pgTable("users", {
   id: serial("id").primaryKey(),
   username: text("username").notNull().unique(),
@@ -12,6 +12,9 @@ export const users = pgTable("users", {
   contactNumber: text("contact_number").notNull(),
   teamName: text("team_name"),
   role: text("role").notNull(),  // "super_admin", "admin", "country_manager", "regional_manager", "city_manager", "area_manager", "agent", "player", "loader"
+  isApproved: boolean("is_approved").default(false).notNull(), // Users need approval from an owner/loader
+  approvedBy: integer("approved_by"), // ID of the admin who approved the user
+  approvedAt: timestamp("approved_at"), // When the user was approved
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -114,6 +117,9 @@ export const commissions = pgTable("commissions", {
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
   createdAt: true,
+  isApproved: true,
+  approvedBy: true,
+  approvedAt: true,
 });
 
 export const insertTransactionSchema = createInsertSchema(transactions).omit({
