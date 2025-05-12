@@ -265,7 +265,7 @@ export default function PlayerDashboard() {
         <div className="container py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Wallet className="h-5 w-5" />
+              <img src="/src/assets/747logo.svg" alt="747 TMpay" className="h-7 w-7" />
               <h1 className="font-semibold text-xl">TMpay</h1>
             </div>
             <div className="flex items-center gap-3">
