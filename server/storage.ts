@@ -9,6 +9,8 @@ import {
   expenses,
   commissions,
   hierarchyInfo,
+  hierarchyRelationships,
+  rebateTransactions,
   type User,
   type InsertUser,
   type Transaction,
@@ -27,7 +29,11 @@ import {
   type Commission,
   type InsertCommission,
   type HierarchyInfo,
-  type InsertHierarchyInfo
+  type InsertHierarchyInfo,
+  type HierarchyRelationship,
+  type InsertHierarchyRelationship,
+  type RebateTransaction,
+  type InsertRebateTransaction
 } from "@shared/schema";
 import session from "express-session";
 import createMemoryStore from "memorystore";
@@ -112,6 +118,22 @@ export interface IStorage {
   getHierarchyInfo(id: number): Promise<HierarchyInfo | undefined>;
   getUserHierarchyInfo(userId: number): Promise<HierarchyInfo | undefined>;
   updateHierarchyInfo(id: number, hierarchyInfoData: Partial<HierarchyInfo>): Promise<HierarchyInfo | undefined>;
+  
+  // Hierarchy relationships operations
+  createHierarchyRelationship(relationship: InsertHierarchyRelationship): Promise<HierarchyRelationship>;
+  getHierarchyRelationship(id: number): Promise<HierarchyRelationship | undefined>;
+  getUserHierarchyRelationships(userId: number): Promise<HierarchyRelationship[]>;
+  getUserUplines(userId: number): Promise<HierarchyRelationship[]>;
+  getUserDownlines(uplineUserId: number): Promise<HierarchyRelationship[]>;
+  updateHierarchyRelationship(id: number, data: Partial<HierarchyRelationship>): Promise<HierarchyRelationship | undefined>;
+  
+  // Rebate transactions operations
+  createRebateTransaction(transaction: InsertRebateTransaction): Promise<RebateTransaction>;
+  getRebateTransaction(id: number): Promise<RebateTransaction | undefined>;
+  getUserRebateTransactionsReceived(userId: number): Promise<RebateTransaction[]>;
+  getUserRebateTransactionsSent(userId: number): Promise<RebateTransaction[]>;
+  updateRebateTransaction(id: number, data: Partial<RebateTransaction>): Promise<RebateTransaction | undefined>;
+  settleRebateTransaction(id: number): Promise<RebateTransaction | undefined>;
   
   // Session store
   sessionStore: session.Store;
@@ -555,28 +577,44 @@ export class MemStorage implements IStorage {
   
   // Hierarchy info operations
   private hierarchyInfoMap: Map<number, HierarchyInfo> = new Map();
+  private hierarchyRelationshipsMap: Map<number, HierarchyRelationship> = new Map();
+  private rebateTransactionsMap: Map<number, RebateTransaction> = new Map();
   private nextHierarchyInfoId = 1;
-  
+  private nextHierarchyRelationshipId = 1;
+  private nextRebateTransactionId = 1;
+
+  // Hierarchy Info Methods
   async createHierarchyInfo(hierarchyInfo: InsertHierarchyInfo): Promise<HierarchyInfo> {
     const id = this.nextHierarchyInfoId++;
+    
     const newHierarchyInfo: HierarchyInfo = {
       id,
-      ...hierarchyInfo,
       createdAt: new Date(),
-      updatedAt: null
+      updatedAt: null,
+      hierarchyLevel: null,
+      hierarchyPosition: null,
+      hierarchyData: null,
+      managerClientId: null,
+      rebatePercentage: null,
+      uplineRebatePercentage: null,
+      downlineRebatePercentage: null,
+      allowedRoles: null,
+      lastVerified: null,
+      ...hierarchyInfo
     };
+    
     this.hierarchyInfoMap.set(id, newHierarchyInfo);
     return newHierarchyInfo;
   }
-  
+
   async getHierarchyInfo(id: number): Promise<HierarchyInfo | undefined> {
     return this.hierarchyInfoMap.get(id);
   }
-  
+
   async getUserHierarchyInfo(userId: number): Promise<HierarchyInfo | undefined> {
     return Array.from(this.hierarchyInfoMap.values()).find(info => info.userId === userId);
   }
-  
+
   async updateHierarchyInfo(id: number, hierarchyInfoData: Partial<HierarchyInfo>): Promise<HierarchyInfo | undefined> {
     const hierarchyInfo = this.hierarchyInfoMap.get(id);
     if (!hierarchyInfo) {
@@ -591,6 +629,114 @@ export class MemStorage implements IStorage {
     
     this.hierarchyInfoMap.set(id, updatedHierarchyInfo);
     return updatedHierarchyInfo;
+  }
+
+  // Hierarchy Relationships Methods
+  async createHierarchyRelationship(relationship: InsertHierarchyRelationship): Promise<HierarchyRelationship> {
+    const id = this.nextHierarchyRelationshipId++;
+    
+    const newRelationship: HierarchyRelationship = {
+      id,
+      createdAt: new Date(),
+      updatedAt: null,
+      ...relationship
+    };
+    
+    this.hierarchyRelationshipsMap.set(id, newRelationship);
+    return newRelationship;
+  }
+
+  async getHierarchyRelationship(id: number): Promise<HierarchyRelationship | undefined> {
+    return this.hierarchyRelationshipsMap.get(id);
+  }
+
+  async getUserHierarchyRelationships(userId: number): Promise<HierarchyRelationship[]> {
+    return Array.from(this.hierarchyRelationshipsMap.values())
+      .filter(relationship => relationship.userId === userId);
+  }
+
+  async getUserUplines(userId: number): Promise<HierarchyRelationship[]> {
+    return Array.from(this.hierarchyRelationshipsMap.values())
+      .filter(relationship => relationship.userId === userId)
+      .sort((a, b) => a.relationshipLevel - b.relationshipLevel);
+  }
+
+  async getUserDownlines(uplineUserId: number): Promise<HierarchyRelationship[]> {
+    return Array.from(this.hierarchyRelationshipsMap.values())
+      .filter(relationship => relationship.uplineUserId === uplineUserId)
+      .sort((a, b) => a.relationshipLevel - b.relationshipLevel);
+  }
+
+  async updateHierarchyRelationship(id: number, data: Partial<HierarchyRelationship>): Promise<HierarchyRelationship | undefined> {
+    const relationship = this.hierarchyRelationshipsMap.get(id);
+    if (!relationship) return undefined;
+    
+    const updated: HierarchyRelationship = {
+      ...relationship,
+      ...data,
+      updatedAt: new Date()
+    };
+    
+    this.hierarchyRelationshipsMap.set(id, updated);
+    return updated;
+  }
+
+  // Rebate Transactions Methods
+  async createRebateTransaction(transaction: InsertRebateTransaction): Promise<RebateTransaction> {
+    const id = this.nextRebateTransactionId++;
+    
+    const newTransaction: RebateTransaction = {
+      id,
+      transactionDate: new Date(),
+      settledDate: null,
+      ...transaction
+    };
+    
+    this.rebateTransactionsMap.set(id, newTransaction);
+    return newTransaction;
+  }
+
+  async getRebateTransaction(id: number): Promise<RebateTransaction | undefined> {
+    return this.rebateTransactionsMap.get(id);
+  }
+
+  async getUserRebateTransactionsReceived(userId: number): Promise<RebateTransaction[]> {
+    return Array.from(this.rebateTransactionsMap.values())
+      .filter(transaction => transaction.toUserId === userId)
+      .sort((a, b) => b.transactionDate.getTime() - a.transactionDate.getTime());
+  }
+
+  async getUserRebateTransactionsSent(userId: number): Promise<RebateTransaction[]> {
+    return Array.from(this.rebateTransactionsMap.values())
+      .filter(transaction => transaction.fromUserId === userId)
+      .sort((a, b) => b.transactionDate.getTime() - a.transactionDate.getTime());
+  }
+
+  async updateRebateTransaction(id: number, data: Partial<RebateTransaction>): Promise<RebateTransaction | undefined> {
+    const transaction = this.rebateTransactionsMap.get(id);
+    if (!transaction) return undefined;
+    
+    const updated: RebateTransaction = {
+      ...transaction,
+      ...data
+    };
+    
+    this.rebateTransactionsMap.set(id, updated);
+    return updated;
+  }
+
+  async settleRebateTransaction(id: number): Promise<RebateTransaction | undefined> {
+    const transaction = this.rebateTransactionsMap.get(id);
+    if (!transaction) return undefined;
+    
+    const updated: RebateTransaction = {
+      ...transaction,
+      status: "completed",
+      settledDate: new Date()
+    };
+    
+    this.rebateTransactionsMap.set(id, updated);
+    return updated;
   }
 }
 
@@ -1068,6 +1214,102 @@ export class DatabaseStorage implements IStorage {
       .returning();
       
     return updated || undefined;
+  }
+  
+  // Hierarchy Relationships Methods
+  async createHierarchyRelationship(relationship: InsertHierarchyRelationship): Promise<HierarchyRelationship> {
+    const [newRelationship] = await db.insert(hierarchyRelationships).values(relationship).returning();
+    return newRelationship;
+  }
+
+  async getHierarchyRelationship(id: number): Promise<HierarchyRelationship | undefined> {
+    const [relationship] = await db.select().from(hierarchyRelationships).where(eq(hierarchyRelationships.id, id));
+    return relationship || undefined;
+  }
+
+  async getUserHierarchyRelationships(userId: number): Promise<HierarchyRelationship[]> {
+    return await db.select().from(hierarchyRelationships).where(eq(hierarchyRelationships.userId, userId));
+  }
+
+  async getUserUplines(userId: number): Promise<HierarchyRelationship[]> {
+    return await db
+      .select()
+      .from(hierarchyRelationships)
+      .where(eq(hierarchyRelationships.userId, userId))
+      .orderBy(hierarchyRelationships.relationshipLevel);
+  }
+
+  async getUserDownlines(uplineUserId: number): Promise<HierarchyRelationship[]> {
+    return await db
+      .select()
+      .from(hierarchyRelationships)
+      .where(eq(hierarchyRelationships.uplineUserId, uplineUserId))
+      .orderBy(hierarchyRelationships.relationshipLevel);
+  }
+
+  async updateHierarchyRelationship(id: number, data: Partial<HierarchyRelationship>): Promise<HierarchyRelationship | undefined> {
+    const updateData = {
+      ...data,
+      updatedAt: new Date()
+    };
+    
+    const [updated] = await db
+      .update(hierarchyRelationships)
+      .set(updateData)
+      .where(eq(hierarchyRelationships.id, id))
+      .returning();
+      
+    return updated || undefined;
+  }
+
+  // Rebate Transactions Methods
+  async createRebateTransaction(transaction: InsertRebateTransaction): Promise<RebateTransaction> {
+    const [newTransaction] = await db.insert(rebateTransactions).values(transaction).returning();
+    return newTransaction;
+  }
+
+  async getRebateTransaction(id: number): Promise<RebateTransaction | undefined> {
+    const [transaction] = await db.select().from(rebateTransactions).where(eq(rebateTransactions.id, id));
+    return transaction || undefined;
+  }
+
+  async getUserRebateTransactionsReceived(userId: number): Promise<RebateTransaction[]> {
+    return await db
+      .select()
+      .from(rebateTransactions)
+      .where(eq(rebateTransactions.toUserId, userId))
+      .orderBy(rebateTransactions.transactionDate, "desc");
+  }
+
+  async getUserRebateTransactionsSent(userId: number): Promise<RebateTransaction[]> {
+    return await db
+      .select()
+      .from(rebateTransactions)
+      .where(eq(rebateTransactions.fromUserId, userId))
+      .orderBy(rebateTransactions.transactionDate, "desc");
+  }
+
+  async updateRebateTransaction(id: number, data: Partial<RebateTransaction>): Promise<RebateTransaction | undefined> {
+    const [updated] = await db
+      .update(rebateTransactions)
+      .set(data)
+      .where(eq(rebateTransactions.id, id))
+      .returning();
+      
+    return updated || undefined;
+  }
+
+  async settleRebateTransaction(id: number): Promise<RebateTransaction | undefined> {
+    const [settled] = await db
+      .update(rebateTransactions)
+      .set({
+        status: "completed",
+        settledDate: new Date()
+      })
+      .where(eq(rebateTransactions.id, id))
+      .returning();
+      
+    return settled || undefined;
   }
 }
 
