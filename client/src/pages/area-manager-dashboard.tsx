@@ -277,8 +277,27 @@ export default function AreaManagerDashboard() {
     return <Redirect to="/" />;
   }
   
+  // Define types for dashboard metrics
+  interface AgentPerformance {
+    id: number;
+    name: string;
+    email: string;
+    contactNumber: string;
+    transactionVolume: number;
+    playerCount: number;
+  }
+  
+  interface AreaDashboardMetrics {
+    agentsPerformance: AgentPerformance[];
+    totalDeposits: number;
+    totalWithdrawals: number;
+    totalTransactions: number;
+    agentsCount: number;
+    pendingTransactions: number;
+  }
+  
   // Fetch dashboard metrics
-  const { data: dashboardMetrics, isLoading: isLoadingMetrics } = useQuery({
+  const { data: dashboardMetrics = {} as AreaDashboardMetrics, isLoading: isLoadingMetrics } = useQuery<AreaDashboardMetrics>({
     queryKey: ["/api/dashboard-metrics"],
     enabled: !!user && user.role === "area_manager",
   });
@@ -306,7 +325,7 @@ export default function AreaManagerDashboard() {
   
   // Create formatted agents data with default values if needed
   const agentsForDisplay = realAgentsData.length > 0 
-    ? realAgentsData.map((agent: any) => ({
+    ? realAgentsData.map((agent: AgentPerformance) => ({
         id: agent.id,
         name: agent.name,
         email: agent.email,
@@ -315,7 +334,7 @@ export default function AreaManagerDashboard() {
         transactionVolume: agent.transactionVolume || 0,
         playerCount: agent.playerCount || 0,
         location: "Area", // Would come from agent data
-        status: 'active',
+        status: 'active' as const,
         lastActive: 'Recently'
       }))
     : agentsData; // Fall back to placeholder if no real data
@@ -619,7 +638,7 @@ export default function AreaManagerDashboard() {
                         <div className="flex items-center gap-2">
                           <Avatar className="h-8 w-8">
                             <AvatarFallback className="text-xs">
-                              {agent.name.split(' ').map(name => name[0]).join('')}
+                              {agent.name.split(' ').map((name: string) => name[0]).join('')}
                             </AvatarFallback>
                           </Avatar>
                           <div>
