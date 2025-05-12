@@ -127,19 +127,115 @@ export const executeTransfer = async (params: TransferParams): Promise<TransferR
 };
 
 /**
+ * Check transfer status using the transaction reference (nonce)
+ */
+export const checkTransferStatus = async (
+  transactionRef: string,
+  role: string = "admin"
+): Promise<{ 
+  success: boolean;
+  status?: string;
+  errorMessage?: string;
+}> => {
+  try {
+    // Get the appropriate token based on user role
+    const authToken = getTokenByRole(role);
+    
+    if (!authToken) {
+      return { 
+        success: false, 
+        errorMessage: "No API token available for this role" 
+      };
+    }
+    
+    // Make the API request to check status
+    const response = await axios.get(
+      `${CASINO_API_BASE_URL}/Default/TransferStatus`, 
+      {
+        params: {
+          authToken,
+          platform: 1,
+          nonce: transactionRef
+        },
+        headers: {
+          "Accept": "text/plain"
+        }
+      }
+    );
+    
+    // Return the status
+    return {
+      success: true,
+      status: response.data
+    };
+  } catch (error) {
+    console.error("Error checking transfer status:", error);
+    
+    // Format the error message
+    const errorMessage = error instanceof Error 
+      ? error.message 
+      : "Unknown error occurred while checking transfer status";
+    
+    return {
+      success: false,
+      errorMessage
+    };
+  }
+};
+
+/**
  * Check if the casino API is accessible and tokens are valid
  */
 export const checkCasinoApiConnection = async (): Promise<boolean> => {
   try {
-    // Use a minimal request to check if API is accessible
-    // This is just a placeholder, replace with actual API health check if available
-    const response = await axios.get(`${CASINO_API_BASE_URL}/health`, {
-      headers: {
-        "Accept": "text/plain"
-      }
-    });
+    // Check connection for each role
+    const roles = ["country_manager", "regional_manager", "city_manager"];
+    const results: Record<string, boolean> = {};
     
-    return response.status === 200;
+    for (const role of roles) {
+      const token = getTokenByRole(role);
+      
+      if (!token) {
+        console.log(`No token available for role: ${role}`);
+        results[role] = false;
+        continue;
+      }
+      
+      try {
+        // Try to call the balance API which should be a lightweight call
+        const response = await axios.get(
+          `${CASINO_API_BASE_URL}/Default/Balance`, 
+          {
+            params: {
+              authToken: token,
+              platform: 1
+            },
+            headers: {
+              "Accept": "text/plain"
+            },
+            timeout: 5000 // 5 second timeout
+          }
+        );
+        
+        // If we get any response, consider it a success
+        results[role] = response.status === 200;
+        console.log(`Connection test for ${role}: ${results[role] ? 'SUCCESS' : 'FAILED'}`);
+      } catch (roleError) {
+        console.error(`Connection test for ${role} failed:`, roleError);
+        results[role] = false;
+      }
+    }
+    
+    // Return true if at least one role has a working connection
+    const hasConnection = Object.values(results).some(result => result);
+    
+    if (hasConnection) {
+      console.log("Casino API connection successful for at least one role");
+    } else {
+      console.log("Casino API connection failed for all roles");
+    }
+    
+    return hasConnection;
   } catch (error) {
     console.error("Casino API connection check failed:", error);
     return false;

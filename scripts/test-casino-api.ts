@@ -1,64 +1,135 @@
-import { executeTransfer } from "../server/casino-api";
+import { executeTransfer, checkTransferStatus, checkCasinoApiConnection } from "../server/casino-api";
 import dotenv from "dotenv";
 
 // Load environment variables
 dotenv.config();
 
-// Define a mock user with the role that matches your test token
-const mockUser = {
-  id: 1,
-  username: "testuser",
-  password: "password",
-  fullname: "Test User",
-  email: "test@example.com",
-  contactNumber: "123-456-7890",
-  teamName: "Test Team",
-  role: "city_manager", // Change this to match your token role
-  isApproved: true,
-  approvedBy: 1,
-  approvedAt: new Date(),
-  createdAt: new Date()
+// Configuration for API testing
+// Note: This requires real 747 casino usernames for testing
+const testConfig = {
+  // Target casino username - this should be a real username in the 747 casino system
+  casinoUsername: "platalyn@gmail.com", // Replace with actual username
+  
+  // Transaction amount to test with
+  testAmount: 10,
+  
+  // Use real tokens with correct roles
+  authRoles: {
+    city_manager: { role: "city_manager" },
+    regional_manager: { role: "regional_manager" },
+    country_manager: { role: "country_manager" }
+  }
 };
 
-// Test deposit operation
-async function testDeposit() {
-  console.log("Testing deposit to casino...");
+// Test deposit operation with a specific role
+async function testDeposit(role = 'city_manager') {
+  console.log(`Testing deposit to casino with ${role} role...`);
   
   try {
+    // Get the real casino username from config
+    const casinoUsername = testConfig.casinoUsername;
+    
+    // Create a minimal user object with just the role - that's all we need for the token
+    const user = { role };
+    
     const result = await executeTransfer({
-      user: mockUser,
-      amount: 10, // Test with a small amount
-      toAgent: true,
-      casinoUsername: "testplayer@example.com", // Replace with a valid casino username
-      clientId: 123, // Optional casino client ID
-      comment: "Test deposit from TMPay",
-      transactionId: 9999 // Test transaction ID
+      user,
+      amount: testConfig.testAmount,
+      toAgent: true, // For deposit, we're sending to the account
+      casinoUsername, 
+      clientId: undefined, // Let the API use the user's client ID
+      comment: "Test deposit from TMPay API",
+      transactionId: Math.floor(Math.random() * 10000) // Random transaction ID for testing
     });
     
-    console.log("Deposit result:", result);
+    console.log(`Deposit result for ${role}:`, result);
+    
+    // If successful, test the status check
+    if (result.success && result.transactionRef) {
+      console.log(`Testing status check for transfer reference: ${result.transactionRef}`);
+      const statusResult = await checkTransferStatus(result.transactionRef, role);
+      console.log(`Status check result:`, statusResult);
+    }
+    
+    return result;
   } catch (error) {
-    console.error("Error during deposit test:", error);
+    console.error(`Error during deposit test for ${role}:`, error);
+    return { success: false, errorMessage: error instanceof Error ? error.message : String(error) };
   }
 }
 
-// Test withdrawal operation
-async function testWithdrawal() {
-  console.log("Testing withdrawal from casino...");
+// Test withdrawal operation with a specific role
+async function testWithdrawal(role = 'city_manager') {
+  console.log(`Testing withdrawal from casino with ${role} role...`);
   
   try {
+    // Get the real casino username from config
+    const casinoUsername = testConfig.casinoUsername;
+    
+    // Create a minimal user object with just the role - that's all we need for the token
+    const user = { role };
+    
     const result = await executeTransfer({
-      user: mockUser,
-      amount: -10, // Negative for withdrawals
+      user,
+      amount: -testConfig.testAmount, // Negative for withdrawals
       toAgent: false, // Withdrawal is always from account
-      casinoUsername: "testplayer@example.com", // Replace with a valid casino username
-      clientId: 123, // Optional casino client ID
-      comment: "Test withdrawal from TMPay",
-      transactionId: 9998 // Test transaction ID
+      casinoUsername,
+      clientId: undefined, // Let the API use the user's client ID
+      comment: "Test withdrawal from TMPay API",
+      transactionId: Math.floor(Math.random() * 10000) // Random transaction ID for testing
     });
     
-    console.log("Withdrawal result:", result);
+    console.log(`Withdrawal result for ${role}:`, result);
+    
+    // If successful, test the status check
+    if (result.success && result.transactionRef) {
+      console.log(`Testing status check for transfer reference: ${result.transactionRef}`);
+      const statusResult = await checkTransferStatus(result.transactionRef, role);
+      console.log(`Status check result:`, statusResult);
+    }
+    
+    return result;
   } catch (error) {
-    console.error("Error during withdrawal test:", error);
+    console.error(`Error during withdrawal test for ${role}:`, error);
+    return { success: false, errorMessage: error instanceof Error ? error.message : String(error) };
+  }
+}
+
+// Define the result type for our testing
+interface TestResult {
+  success: boolean;
+  errorMessage?: string;
+  transactionRef?: string;
+}
+
+// Test each role sequentially
+async function testAllRoles() {
+  const roles = ['city_manager', 'regional_manager', 'country_manager'];
+  const results: Record<string, { deposit: TestResult; withdrawal: TestResult }> = {};
+  
+  for (const role of roles) {
+    console.log(`\n===== Testing ${role} role =====`);
+    results[role] = {
+      deposit: await testDeposit(role) as TestResult,
+      withdrawal: await testWithdrawal(role) as TestResult
+    };
+    console.log("------------------------");
+  }
+  
+  return results;
+}
+
+// Check if the casino API is accessible
+async function testConnection() {
+  console.log("Testing casino API connection...");
+  
+  try {
+    const isConnected = await checkCasinoApiConnection();
+    console.log(`Casino API connection: ${isConnected ? 'SUCCESS' : 'FAILED'}`);
+    return isConnected;
+  } catch (error) {
+    console.error("Error testing casino API connection:", error);
+    return false;
   }
 }
 
@@ -70,11 +141,44 @@ async function runTests() {
   console.log(`- REGIONAL_MANAGER_TOKEN: ${process.env.REGIONAL_MANAGER_TOKEN ? "Set" : "Not set"}`);
   console.log(`- COUNTRY_MANAGER_TOKEN: ${process.env.COUNTRY_MANAGER_TOKEN ? "Set" : "Not set"}`);
   
-  await testDeposit();
-  console.log("-----------------------");
-  await testWithdrawal();
+  console.log(`- Using casino username for tests: ${testConfig.casinoUsername}`);
   
-  console.log("Tests completed.");
+  // Try connection check but don't block tests on it
+  await testConnection();
+  
+  console.log("\nProceeding with transfer tests anyway...");
+  
+  // Option 1: Test just one role - safer approach for initial testing
+  console.log("\nTesting deposit with city_manager role...");
+  const depositResult = await testDeposit('city_manager');
+  console.log("-----------------------");
+  
+  if (depositResult.success) {
+    console.log("\nDeposit was successful, now testing withdrawal...");
+    const withdrawalResult = await testWithdrawal('city_manager');
+    console.log("-----------------------");
+    
+    // Simple summary for single role test
+    return {
+      city_manager: {
+        deposit: depositResult,
+        withdrawal: withdrawalResult
+      }
+    };
+  }
+  
+  // Option 2: Test all roles - only if explicitly enabled
+  // const allResults = await testAllRoles();
+  
+  // Summary of results
+  console.log("\n===== TEST SUMMARY =====");
+  for (const [role, result] of Object.entries(allResults)) {
+    console.log(`${role}:`);
+    console.log(`  Deposit: ${result.deposit.success ? 'Success' : 'Failed - ' + result.deposit.errorMessage}`);
+    console.log(`  Withdrawal: ${result.withdrawal.success ? 'Success' : 'Failed - ' + result.withdrawal.errorMessage}`);
+  }
+  
+  console.log("\nTests completed.");
 }
 
 // Execute the tests

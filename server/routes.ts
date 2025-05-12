@@ -601,6 +601,103 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Casino transfer status check route
+  app.get("/api/casino-transfer-status/:transactionRef", async (req, res) => {
+    if (!req.isAuthenticated() || req.user.role !== "admin") {
+      return res.status(403).json({ message: "Unauthorized" });
+    }
+    
+    try {
+      const { transactionRef } = req.params;
+      const { executeTransfer, checkTransferStatus } = await import("./casino-api");
+      
+      const status = await checkTransferStatus(transactionRef, req.user.role);
+      
+      res.json(status);
+    } catch (error) {
+      console.error("Error checking casino transfer status:", error);
+      res.status(500).json({ 
+        message: "Failed to check transfer status", 
+        error: error instanceof Error ? error.message : String(error)
+      });
+    }
+  });
+  
+  // Casino transfer status refresh endpoint
+  app.post("/api/refresh-pending-transfers", async (req, res) => {
+    if (!req.isAuthenticated() || req.user.role !== "admin") {
+      return res.status(403).json({ message: "Unauthorized" });
+    }
+    
+    try {
+      // Get transactions with pending casino transfers
+      const pendingTransactions = await storage.getAllTransactions();
+      const transfersToCheck = pendingTransactions.filter(t => 
+        (t.status === "approved") && 
+        (t.adminNotes?.includes("Casino API Transfer")) &&
+        (!t.adminNotes?.includes("Transfer complete"))
+      );
+      
+      const { checkTransferStatus } = await import("./casino-api");
+      
+      // Process each pending transfer
+      const results = await Promise.all(
+        transfersToCheck.map(async (transaction) => {
+          // Extract transaction reference from admin notes
+          const match = transaction.adminNotes?.match(/Ref: ([a-zA-Z0-9]+)/);
+          const transactionRef = match?.[1];
+          
+          if (!transactionRef) {
+            return {
+              transactionId: transaction.id,
+              status: "error",
+              message: "No transaction reference found"
+            };
+          }
+          
+          // Check status with casino API
+          const status = await checkTransferStatus(transactionRef, req.user.role);
+          
+          if (status.success && status.status === "completed") {
+            // Update transaction with completion status
+            await storage.updateTransaction(transaction.id, {
+              adminNotes: `${transaction.adminNotes}\nTransfer complete. Verified on ${new Date().toISOString()}`
+            });
+            
+            return {
+              transactionId: transaction.id,
+              status: "completed",
+              message: "Transfer confirmed as completed"
+            };
+          } else if (!status.success) {
+            return {
+              transactionId: transaction.id,
+              status: "error",
+              message: status.errorMessage
+            };
+          } else {
+            return {
+              transactionId: transaction.id,
+              status: "pending",
+              message: `Current status: ${status.status}`
+            };
+          }
+        })
+      );
+      
+      res.json({
+        totalChecked: transfersToCheck.length,
+        results
+      });
+    } catch (error) {
+      console.error("Error refreshing pending transfers:", error);
+      res.status(500).json({ 
+        message: "Failed to refresh pending transfers", 
+        error: error instanceof Error ? error.message : String(error)
+      });
+    }
+  });
+  
   // Bank account routes
   app.post("/api/bank-accounts", async (req, res) => {
     if (!req.isAuthenticated()) {
