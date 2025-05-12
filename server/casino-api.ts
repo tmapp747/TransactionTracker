@@ -3,7 +3,15 @@ import axios from "axios";
 import crypto from "crypto";
 
 // Base URL for 747 Casino API
+// Check if this is the actual endpoint provided in documentation
 const CASINO_API_BASE_URL = "https://bridge.747lc.com";
+
+// API endpoints
+const API_ENDPOINTS = {
+  TRANSFER: "/Default/Transfer",
+  TRANSFER_STATUS: "/Default/TransferStatus",
+  BALANCE: "/Default/Balance"
+};
 
 // Different tokens for different management levels
 // These will be retrieved from environment variables
@@ -86,7 +94,7 @@ export const executeTransfer = async (params: TransferParams): Promise<TransferR
     
     // Make the API request
     const response = await axios.post(
-      `${CASINO_API_BASE_URL}/Default/Transfer`, 
+      `${CASINO_API_BASE_URL}${API_ENDPOINTS.TRANSFER}`, 
       payload, 
       {
         headers: {
@@ -150,7 +158,7 @@ export const checkTransferStatus = async (
     
     // Make the API request to check status
     const response = await axios.get(
-      `${CASINO_API_BASE_URL}/Default/TransferStatus`, 
+      `${CASINO_API_BASE_URL}${API_ENDPOINTS.TRANSFER_STATUS}`, 
       {
         params: {
           authToken,
@@ -204,7 +212,7 @@ export const checkCasinoApiConnection = async (): Promise<boolean> => {
       try {
         // Try to call the balance API which should be a lightweight call
         const response = await axios.get(
-          `${CASINO_API_BASE_URL}/Default/Balance`, 
+          `${CASINO_API_BASE_URL}${API_ENDPOINTS.BALANCE}`, 
           {
             params: {
               authToken: token,

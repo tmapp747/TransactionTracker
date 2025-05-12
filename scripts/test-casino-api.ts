@@ -153,9 +153,11 @@ async function runTests() {
   const depositResult = await testDeposit('city_manager');
   console.log("-----------------------");
   
+  let withdrawalResult: TestResult | undefined;
+  
   if (depositResult.success) {
     console.log("\nDeposit was successful, now testing withdrawal...");
-    const withdrawalResult = await testWithdrawal('city_manager');
+    withdrawalResult = await testWithdrawal('city_manager');
     console.log("-----------------------");
     
     // Simple summary for single role test
@@ -170,12 +172,16 @@ async function runTests() {
   // Option 2: Test all roles - only if explicitly enabled
   // const allResults = await testAllRoles();
   
-  // Summary of results
+  // Summary of results for the single role test
   console.log("\n===== TEST SUMMARY =====");
-  for (const [role, result] of Object.entries(allResults)) {
-    console.log(`${role}:`);
-    console.log(`  Deposit: ${result.deposit.success ? 'Success' : 'Failed - ' + result.deposit.errorMessage}`);
-    console.log(`  Withdrawal: ${result.withdrawal.success ? 'Success' : 'Failed - ' + result.withdrawal.errorMessage}`);
+  if (depositResult) {
+    console.log("City Manager:");
+    console.log(`  Deposit: ${depositResult.success ? 'Success' : 'Failed - ' + depositResult.errorMessage}`);
+    
+    // Only show withdrawal result if we actually ran the withdrawal test
+    if (depositResult.success && typeof withdrawalResult !== 'undefined') {
+      console.log(`  Withdrawal: ${withdrawalResult.success ? 'Success' : 'Failed - ' + withdrawalResult.errorMessage}`);
+    }
   }
   
   console.log("\nTests completed.");
