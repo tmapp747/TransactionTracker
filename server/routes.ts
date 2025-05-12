@@ -24,13 +24,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { hierarchyData, username, isAgent } = req.body;
       
-      // Return hierarchy verification results
+      // Get additional hierarchy details
+      const hierarchyPath = formatHierarchyPath(hierarchyData.hierarchy.hierarchy);
+      
+      // Calculate hierarchy level
+      const hierarchyLevel = hierarchyData.hierarchy.hierarchy.length;
+      
+      // Determine hierarchy position based on level and manager
+      let hierarchyPosition = "player";
+      if (isAgent) {
+        if (hierarchyData.manager.role === "country_manager") {
+          hierarchyPosition = "regional_manager";
+        } else if (hierarchyData.manager.role === "regional_manager") {
+          hierarchyPosition = "city_manager";
+        } else if (hierarchyData.manager.role === "city_manager") {
+          const directChild = hierarchyData.hierarchy.hierarchy.find(
+            node => node.username === hierarchyData.manager.username
+          )?.clientId === hierarchyData.hierarchy.user.parentClientId;
+          
+          hierarchyPosition = directChild ? "area_manager" : "agent";
+        }
+      }
+      
+      // Return enriched hierarchy verification results
       res.json({
         verified: true,
         hierarchy: hierarchyData.hierarchy,
         manager: hierarchyData.manager,
         possibleRoles: hierarchyData.inferredRoles,
-        hierarchyPath: formatHierarchyPath(hierarchyData.hierarchy.hierarchy),
+        hierarchyPath: hierarchyPath,
+        hierarchyLevel: hierarchyLevel,
+        hierarchyPosition: hierarchyPosition,
         isDuplicate: hierarchyData.isDuplicate
       });
     } catch (error) {

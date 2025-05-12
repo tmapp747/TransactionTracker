@@ -67,6 +67,15 @@ export function setupAuth(app: Express) {
       // Create a registration schema that extends the insert schema
       const registerSchema = insertUserSchema.extend({
         confirmPassword: z.string(),
+        hierarchyInfo: z.object({
+          casinoClientId: z.string(),
+          parentClientId: z.string().nullable().optional(),
+          hierarchyPath: z.string().nullable().optional(),
+          isAgent: z.boolean().default(false),
+          managerUsername: z.string(),
+          managerRole: z.string(),
+          authToken: z.string().nullable().optional(),
+        }).optional(),
       }).refine((data) => data.password === data.confirmPassword, {
         message: "Passwords do not match",
         path: ["confirmPassword"],
@@ -79,10 +88,67 @@ export function setupAuth(app: Express) {
         return res.status(400).json({ message: "Username already exists" });
       }
 
+      // Create the user
       const user = await storage.createUser({
         ...userData,
         password: await hashPassword(userData.password),
       });
+      
+      // Store hierarchy information if available
+      if (userData.hierarchyInfo) {
+        try {
+          const hierarchyInfo = await storage.createHierarchyInfo({
+            userId: user.id,
+            casinoClientId: userData.hierarchyInfo.casinoClientId,
+            parentClientId: userData.hierarchyInfo.parentClientId || null,
+            hierarchyPath: userData.hierarchyInfo.hierarchyPath || null,
+            isAgent: userData.hierarchyInfo.isAgent,
+            managerUsername: userData.hierarchyInfo.managerUsername,
+            managerRole: userData.hierarchyInfo.managerRole,
+            authToken: userData.hierarchyInfo.authToken || null,
+          });
+          
+          console.log(`Stored hierarchy info for user ${user.username}:`, hierarchyInfo);
+          
+          // If the user has a parent, create the hierarchy relationship
+          if (userData.hierarchyInfo.parentClientId) {
+            try {
+              // Find users with hierarchy info
+              const allUsers = await storage.getAllUsers();
+              const usersWithHierarchy = [];
+              
+              for (const u of allUsers) {
+                const hierarchyInfo = await storage.getUserHierarchyInfo(u.id);
+                if (hierarchyInfo) {
+                  usersWithHierarchy.push({
+                    user: u,
+                    hierarchyInfo
+                  });
+                }
+              }
+              
+              // Find parent by casino client ID
+              const parentInfo = usersWithHierarchy.find(
+                info => info.hierarchyInfo.casinoClientId === userData.hierarchyInfo?.parentClientId
+              );
+              
+              if (parentInfo) {
+                await storage.createHierarchyRelationship({
+                  userId: user.id,
+                  uplineUserId: parentInfo.user.id,
+                  relationshipLevel: 1, // Direct parent
+                  rebateSharePercentage: null,
+                });
+              }
+            } catch (error) {
+              console.error("Error creating hierarchy relationship:", error);
+            }
+          }
+        } catch (error) {
+          console.error("Error storing hierarchy information:", error);
+          // Continue with registration even if hierarchy storage fails
+        }
+      }
       
       // Remove confirmPassword field before login
       delete req.body.confirmPassword;

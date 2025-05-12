@@ -589,18 +589,25 @@ export class MemStorage implements IStorage {
     
     const newHierarchyInfo: HierarchyInfo = {
       id,
-      createdAt: new Date(),
-      updatedAt: null,
+      userId: hierarchyInfo.userId,
+      casinoClientId: hierarchyInfo.casinoClientId,
+      parentClientId: hierarchyInfo.parentClientId || null,
+      hierarchyPath: hierarchyInfo.hierarchyPath || null,
+      isAgent: hierarchyInfo.isAgent !== undefined ? hierarchyInfo.isAgent : true,
+      managerUsername: hierarchyInfo.managerUsername,
+      managerRole: hierarchyInfo.managerRole,
+      managerClientId: null,
       hierarchyLevel: null,
       hierarchyPosition: null,
       hierarchyData: null,
-      managerClientId: null,
       rebatePercentage: null,
       uplineRebatePercentage: null,
       downlineRebatePercentage: null,
       allowedRoles: null,
-      lastVerified: null,
-      ...hierarchyInfo
+      authToken: hierarchyInfo.authToken || null,
+      createdAt: new Date(),
+      updatedAt: null,
+      lastVerified: null
     };
     
     this.hierarchyInfoMap.set(id, newHierarchyInfo);
@@ -637,9 +644,12 @@ export class MemStorage implements IStorage {
     
     const newRelationship: HierarchyRelationship = {
       id,
+      userId: relationship.userId,
+      uplineUserId: relationship.uplineUserId || null,
+      relationshipLevel: relationship.relationshipLevel,
+      rebateSharePercentage: relationship.rebateSharePercentage || null,
       createdAt: new Date(),
-      updatedAt: null,
-      ...relationship
+      updatedAt: null
     };
     
     this.hierarchyRelationshipsMap.set(id, newRelationship);
@@ -687,9 +697,15 @@ export class MemStorage implements IStorage {
     
     const newTransaction: RebateTransaction = {
       id,
+      status: transaction.status,
+      amount: transaction.amount,
+      percentage: transaction.percentage,
+      fromUserId: transaction.fromUserId,
+      toUserId: transaction.toUserId,
+      calculatedFrom: transaction.calculatedFrom,
+      notes: transaction.notes || null,
       transactionDate: new Date(),
-      settledDate: null,
-      ...transaction
+      settledDate: null
     };
     
     this.rebateTransactionsMap.set(id, newTransaction);
@@ -1278,7 +1294,7 @@ export class DatabaseStorage implements IStorage {
       .select()
       .from(rebateTransactions)
       .where(eq(rebateTransactions.toUserId, userId))
-      .orderBy(rebateTransactions.transactionDate, "desc");
+      .orderBy(desc(rebateTransactions.transactionDate));
   }
 
   async getUserRebateTransactionsSent(userId: number): Promise<RebateTransaction[]> {
@@ -1286,7 +1302,7 @@ export class DatabaseStorage implements IStorage {
       .select()
       .from(rebateTransactions)
       .where(eq(rebateTransactions.fromUserId, userId))
-      .orderBy(rebateTransactions.transactionDate, "desc");
+      .orderBy(desc(rebateTransactions.transactionDate));
   }
 
   async updateRebateTransaction(id: number, data: Partial<RebateTransaction>): Promise<RebateTransaction | undefined> {
