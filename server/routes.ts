@@ -10,12 +10,37 @@ import {
   insertNotificationSchema,
   insertAdminShiftSchema,
   insertExpenseSchema,
-  insertCommissionSchema
+  insertCommissionSchema,
+  insertHierarchyInfoSchema
 } from "@shared/schema";
+import { verifyHierarchy, formatHierarchyPath } from "./casino-api";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Set up authentication routes
   setupAuth(app);
+  
+  // Hierarchy verification route - used during registration
+  app.post("/api/verify-hierarchy", verifyHierarchy(), async (req, res) => {
+    try {
+      const { hierarchyData, username, isAgent } = req.body;
+      
+      // Return hierarchy verification results
+      res.json({
+        verified: true,
+        hierarchy: hierarchyData.hierarchy,
+        manager: hierarchyData.manager,
+        possibleRoles: hierarchyData.inferredRoles,
+        hierarchyPath: formatHierarchyPath(hierarchyData.hierarchy.hierarchy),
+        isDuplicate: hierarchyData.isDuplicate
+      });
+    } catch (error) {
+      console.error("Error in hierarchy verification endpoint:", error);
+      res.status(500).json({ 
+        message: "Failed to verify hierarchy", 
+        error: error instanceof Error ? error.message : String(error)
+      });
+    }
+  });
 
   // User routes
   app.get("/api/users", async (req, res) => {

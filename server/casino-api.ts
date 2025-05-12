@@ -50,8 +50,7 @@ const API_BASE_URL = "https://bridge.747lc.com/Default";
 export async function getHierarchy(
   username: string, 
   isAgent: boolean, 
-  authToken: string, 
-  managerAccount?: string
+  authToken: string
 ): Promise<HierarchyResponse> {
   try {
     const response = await fetch(
@@ -75,6 +74,12 @@ export async function getHierarchy(
     console.error("Error fetching hierarchy:", error);
     throw error;
   }
+}
+
+// Function to check if a user is in a manager's downline
+function checkIfInDownline(hierarchy: HierarchyResponse, managerUsername: string): boolean {
+  // Check if the manager is in the hierarchy path
+  return hierarchy.hierarchy.some(node => node.username === managerUsername);
 }
 
 // Function to get hierarchy using one of the manager accounts
@@ -114,7 +119,7 @@ export async function getHierarchyWithManager(
   
   for (const manager of managersToTry) {
     try {
-      const hierarchy = await getHierarchy(username, isAgent, manager.authToken, manager.username);
+      const hierarchy = await getHierarchy(username, isAgent, manager.authToken);
       
       // If we successfully get a hierarchy, check if the user is in the manager's downline
       const isInDownline = checkIfInDownline(hierarchy, manager.username);
@@ -131,75 +136,6 @@ export async function getHierarchyWithManager(
   
   // If we get here, no manager was successful
   throw lastError || new Error("Failed to get hierarchy with any manager account");
-}
-
-// Function to check if a user is in a manager's downline
-function checkIfInDownline(hierarchy: HierarchyResponse, managerUsername: string): boolean {
-  // Check if the manager is in the hierarchy path
-  return hierarchy.hierarchy.some(node => node.username === managerUsername);
-}
-
-// Create a middleware that can be used to verify hierarchy during registration
-export function verifyHierarchy() {
-  return async (req: Request, res: Response, next: NextFunction) => {
-    try {
-      const { username, isAgent = true, managerRole } = req.body;
-      
-      if (!username) {
-        return res.status(400).json({ message: "Username is required" });
-      }
-
-      // Check if we have tokens for our manager accounts
-      const hasTokens = managerAccounts.some(manager => manager.authToken);
-      if (!hasTokens) {
-        return res.status(500).json({ 
-          message: "Missing manager auth tokens. Please set COUNTRY_MANAGER_TOKEN, REGIONAL_MANAGER_TOKEN, or CITY_MANAGER_TOKEN environment variables." 
-        });
-      }
-
-      try {
-        // Try to get hierarchy using specified manager or try all managers
-        const { hierarchy, manager } = await getHierarchyWithManager(
-          username, 
-          isAgent === true || isAgent === "true",
-          managerRole
-        );
-
-        // If we're successful, check for potential duplicate names
-        // If the user is a player but also exists as an agent
-        let isDuplicate = false;
-        if (!isAgent) {
-          try {
-            const agentCheck = await getHierarchy(username, true, manager.authToken);
-            isDuplicate = agentCheck && agentCheck.user && agentCheck.user.username === username;
-          } catch (err) {
-            // Ignore error - just means no duplicate
-          }
-        }
-
-        // Attach the hierarchy and manager info to the request
-        req.body.hierarchyData = {
-          hierarchy,
-          manager,
-          isDuplicate,
-          inferredRoles: inferRolesFromHierarchy(hierarchy.hierarchy)
-        };
-        
-        next();
-      } catch (error) {
-        console.error("Failed to verify user in any manager's hierarchy:", error);
-        return res.status(400).json({ 
-          message: "User not found in any of our manager hierarchies. Only users in our network can register." 
-        });
-      }
-    } catch (error) {
-      console.error("Hierarchy verification error:", error);
-      return res.status(500).json({ 
-        message: "Failed to verify hierarchy with casino API",
-        error: error instanceof Error ? error.message : String(error) 
-      });
-    }
-  };
 }
 
 // Function to infer possible roles from hierarchy position
@@ -289,46 +225,65 @@ export function getDirectParent(hierarchy: HierarchyNode[], userClientId: string
   return hierarchy.find(node => node.clientId === userNode.parentClientId) || null;
 }
 
-// Parse hierarchy path into an array of roles based on position
-export function inferRolesFromHierarchy(hierarchy: HierarchyNode[]): string[] {
-  // The roles in the TMPay system, in order from top to bottom
-  const roleOrder = [
-    "owner",
-    "continental_manager",
-    "country_manager",
-    "regional_manager",
-    "city_manager",
-    "area_manager",
-    "agent",
-    "player"
-  ];
-  
-  // Map hierarchy nodes to roles based on their position
-  return hierarchy.map((node, index) => {
-    // If we have more nodes than roles, default to the lowest role
-    if (index >= roleOrder.length) {
-      return roleOrder[roleOrder.length - 1];
+// Create a middleware that can be used to verify hierarchy during registration
+export function verifyHierarchy() {
+  return async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { username, isAgent = true, managerRole } = req.body;
+      
+      if (!username) {
+        return res.status(400).json({ message: "Username is required" });
+      }
+
+      // Check if we have tokens for our manager accounts
+      const hasTokens = managerAccounts.some(manager => manager.authToken);
+      if (!hasTokens) {
+        return res.status(500).json({ 
+          message: "Missing manager auth tokens. Please set COUNTRY_MANAGER_TOKEN, REGIONAL_MANAGER_TOKEN, or CITY_MANAGER_TOKEN environment variables." 
+        });
+      }
+
+      try {
+        // Try to get hierarchy using specified manager or try all managers
+        const { hierarchy, manager } = await getHierarchyWithManager(
+          username, 
+          isAgent === true || isAgent === "true",
+          managerRole
+        );
+
+        // If we're successful, check for potential duplicate names
+        // If the user is a player but also exists as an agent
+        let isDuplicate = false;
+        if (!isAgent) {
+          try {
+            const agentCheck = await getHierarchy(username, true, manager.authToken);
+            isDuplicate = agentCheck && agentCheck.user && agentCheck.user.username === username;
+          } catch (err) {
+            // Ignore error - just means no duplicate
+          }
+        }
+
+        // Attach the hierarchy and manager info to the request
+        req.body.hierarchyData = {
+          hierarchy,
+          manager,
+          isDuplicate,
+          inferredRoles: inferRolesFromHierarchy(hierarchy.hierarchy)
+        };
+        
+        next();
+      } catch (error) {
+        console.error("Failed to verify user in any manager's hierarchy:", error);
+        return res.status(400).json({ 
+          message: "User not found in any of our manager hierarchies. Only users in our network can register." 
+        });
+      }
+    } catch (error) {
+      console.error("Hierarchy verification error:", error);
+      return res.status(500).json({ 
+        message: "Failed to verify hierarchy with casino API",
+        error: error instanceof Error ? error.message : String(error) 
+      });
     }
-    return roleOrder[index];
-  });
-}
-
-// Format the hierarchy path as a string for storage
-export function formatHierarchyPath(hierarchy: HierarchyNode[]): string {
-  return hierarchy
-    .map(node => `${node.clientId}:${node.username}`)
-    .join(" -> ");
-}
-
-// Get direct parent from hierarchy
-export function getDirectParent(hierarchy: HierarchyNode[], userClientId: string): HierarchyNode | null {
-  // Find the user's node in the hierarchy
-  const userIndex = hierarchy.findIndex(node => node.clientId === userClientId);
-  
-  if (userIndex <= 0) {
-    return null; // No parent (top level) or user not found
-  }
-  
-  // The parent is the node directly before the user
-  return hierarchy[userIndex - 1];
+  };
 }
