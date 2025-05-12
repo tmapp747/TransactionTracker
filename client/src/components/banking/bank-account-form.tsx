@@ -158,9 +158,46 @@ export function BankAccountForm({
               <FormLabel>
                 {form.watch("accountType") === "bank" ? "Bank Name" : "E-Wallet Provider"}
               </FormLabel>
-              <FormControl>
-                <Input {...field} placeholder={form.watch("accountType") === "bank" ? "e.g. CitiBank" : "e.g. PayPal"} />
-              </FormControl>
+              <Select
+                onValueChange={field.onChange}
+                defaultValue={field.value}
+              >
+                <FormControl>
+                  <SelectTrigger>
+                    <SelectValue placeholder={form.watch("accountType") === "bank" ? "Select bank" : "Select e-wallet"} />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  {form.watch("accountType") === "bank" ? (
+                    <>
+                      <SelectItem value="bpi">BPI</SelectItem>
+                      <SelectItem value="bdo">BDO</SelectItem>
+                      <SelectItem value="metrobank">Metrobank</SelectItem>
+                      <SelectItem value="unionbank">UnionBank</SelectItem>
+                      <SelectItem value="securitybank">Security Bank</SelectItem>
+                      <SelectItem value="landbank">LandBank</SelectItem>
+                      <SelectItem value="rcbc">RCBC</SelectItem>
+                      <SelectItem value="chinabank">China Bank</SelectItem>
+                      <SelectItem value="eastwest">EastWest Bank</SelectItem>
+                      <SelectItem value="other">Other Bank</SelectItem>
+                    </>
+                  ) : (
+                    <>
+                      <SelectItem value="gcash">GCash</SelectItem>
+                      <SelectItem value="paymaya">PayMaya</SelectItem>
+                      <SelectItem value="grabpay">GrabPay</SelectItem>
+                      <SelectItem value="coins.ph">Coins.ph</SelectItem>
+                      <SelectItem value="palawan">Palawan Pawnshop</SelectItem>
+                      <SelectItem value="mlhuillier">M Lhuillier</SelectItem>
+                      <SelectItem value="cebuana">Cebuana Lhuillier</SelectItem>
+                      <SelectItem value="other">Other E-Wallet</SelectItem>
+                    </>
+                  )}
+                </SelectContent>
+              </Select>
+              <FormDescription>
+                Select your {form.watch("accountType") === "bank" ? "Philippine bank" : "Philippine e-wallet"} provider
+              </FormDescription>
               <FormMessage />
             </FormItem>
           )}
