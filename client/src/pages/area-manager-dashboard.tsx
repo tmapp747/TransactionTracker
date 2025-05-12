@@ -378,7 +378,7 @@ export default function AreaManagerDashboard() {
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{activeAgents}/{agentsData.length}</div>
+            <div className="text-2xl font-bold">{activeAgents}/{agentsForDisplay.length}</div>
             <p className="text-xs text-muted-foreground">
               Active / Total
             </p>
@@ -613,7 +613,7 @@ export default function AreaManagerDashboard() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {agentsData.map((agent) => (
+                  {agentsForDisplay.map((agent) => (
                     <TableRow key={agent.id}>
                       <TableCell>
                         <div className="flex items-center gap-2">
