@@ -12,8 +12,17 @@ import { useAuth } from "@/hooks/use-auth";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Loader2, Power, RefreshCw, Server } from "lucide-react";
 
-// This will be replaced with actual integrations data
-const mockApiIntegrations = [
+// This is demonstration data only
+interface IntegrationItem {
+  id: string;
+  name: string;
+  description: string;
+  status: 'connected' | 'disconnected';
+  apiKey: string;
+  lastSync: string | null;
+}
+
+const mockApiIntegrations: IntegrationItem[] = [
   { 
     id: "casino-api", 
     name: "Casino API", 
@@ -29,14 +38,6 @@ const mockApiIntegrations = [
     status: "disconnected",
     apiKey: "",
     lastSync: null
-  },
-  { 
-    id: "affiliate-platform", 
-    name: "Affiliate Platform", 
-    description: "Tracking and management for affiliate partnerships and commissions",
-    status: "connected",
-    apiKey: "aff_platform_************************",
-    lastSync: "2025-05-11T14:30:00Z"
   }
 ];
 
@@ -47,7 +48,7 @@ export default function IntegrationsPage() {
   const isSuperAdmin = user?.role === "super_admin";
 
   // This will be replaced with actual API calls
-  const { data: integrations = mockApiIntegrations, isLoading } = useQuery({
+  const { data: integrations = mockApiIntegrations, isLoading } = useQuery<IntegrationItem[]>({
     queryKey: ["/api/integrations"],
     enabled: !!user && isSuperAdmin,
     // This should be uncommented once we have the real API
@@ -159,7 +160,7 @@ export default function IntegrationsPage() {
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {integrations.map((integration) => (
+              {integrations.map((integration: IntegrationItem) => (
                 <Card key={integration.id} className="overflow-hidden">
                   <CardHeader>
                     <div className="flex items-center justify-between">
