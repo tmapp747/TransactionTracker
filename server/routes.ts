@@ -1459,7 +1459,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Import the hierarchy utility functions
-      const { getHierarchy, inferRolesFromHierarchy, formatHierarchyPath } = await import("./hierarchy-utils");
+      const { getHierarchy, inferRolesFromHierarchy } = await import("./hierarchy-utils");
 
       try {
         // Check as agent
@@ -1472,7 +1472,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             playerHierarchy = await getHierarchy(username, false, authToken);
           } catch (error) {
             // If player check fails, it might just mean it's not a player
-            console.log(`Not found as player: ${username}`);
+            console.log(`Account not found as player type`);
           }
         }
 
@@ -1484,33 +1484,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const currentRole = agentHierarchy.user?.role || "agent";
         const possibleRoles = inferRolesFromHierarchy(currentRole);
         
-        // Format hierarchy for display
-        const formattedHierarchy = agentHierarchy.hierarchy.map((node: { username: string; role: string }, index: number) => {
-          return {
-            ...node,
-            inferred_role: index === agentHierarchy.hierarchy.length - 1 ? possibleRoles[0] || "unknown" : "n/a"
-          };
-        });
-        
+        // SECURITY ENHANCEMENT: Don't expose detailed hierarchy information or usernames
+        // Only return minimal information needed for registration
         return res.status(200).json({
           success: true,
-          hierarchy: formattedHierarchy,
-          hierarchy_path: formatHierarchyPath(agentHierarchy.hierarchy),
+          // Don't return actual hierarchy with usernames
+          // Don't return hierarchy_path containing usernames
+          // Just indicate if a duplicate was found
           is_duplicate: isDuplicate,
+          // Return available roles without detailed hierarchy info
           suggested_role: possibleRoles[possibleRoles.length - 1] || "player",
-          user: agentHierarchy.user
+          valid_roles: possibleRoles,
+          // Don't return complete user object with sensitive data
+          role_level: currentRole
         });
       } catch (error) {
         console.error("Hierarchy verification error:", error);
         return res.status(400).json({ 
           success: false,
-          message: "Failed to verify hierarchy with casino API",
-          error: error instanceof Error ? error.message : String(error) 
+          message: "Failed to verify account in casino system",
+          // Don't expose detailed error messages that might contain sensitive info
+          error: "Verification failed" 
         });
       }
     } catch (error) {
       console.error("Unexpected error in verify-hierarchy endpoint:", error);
-      return res.status(500).json({ message: "Server error", error: String(error) });
+      return res.status(500).json({ message: "Internal server error" });
     }
   });
 

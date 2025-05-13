@@ -9,31 +9,13 @@ import { getQueryFn, apiRequest, queryClient } from "../lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { z } from "zod";
 
-// Hierarchy response from API
+// Hierarchy response from API - Security Enhanced Version
 export type HierarchyVerifyResponse = {
-  verified: boolean;
-  hierarchy: {
-    hierarchy: Array<{
-      id: number;
-      clientId: string;
-      username: string;
-      parentClientId: string | null;
-    }>;
-    user: {
-      id: number;
-      clientId: string;
-      username: string;
-      parentClientId: string | null;
-    };
-  };
-  manager: {
-    role: string;
-    username: string;
-    displayName: string;
-  };
-  possibleRoles: string[];
-  hierarchyPath: string;
-  isDuplicate: boolean;
+  success: boolean;
+  is_duplicate: boolean;
+  suggested_role: string;
+  valid_roles: string[];
+  role_level: string;
 };
 
 type AuthContextType = {
