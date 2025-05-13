@@ -382,25 +382,20 @@ export default function AuthPage() {
                 <CheckCircle2 className="h-4 w-4 text-green-600" />
                 <AlertTitle className="text-green-700">Verification Successful!</AlertTitle>
                 <AlertDescription className="text-green-700">
-                  Your account has been verified with {hierarchyData.manager.displayName}.
+                  Your account has been verified in the system.
                 </AlertDescription>
               </Alert>
               
               <div className="p-4 border rounded-md bg-slate-50">
                 <div className="mb-3">
-                  <h4 className="font-medium text-sm text-muted-foreground">Hierarchy Path:</h4>
-                  <p className="text-sm">{hierarchyData.hierarchyPath}</p>
-                </div>
-                
-                <div className="mb-3">
-                  <h4 className="font-medium text-sm text-muted-foreground">Casino Client ID:</h4>
-                  <p className="text-sm">{hierarchyData.hierarchy.user.clientId}</p>
+                  <h4 className="font-medium text-sm text-muted-foreground">Manager Level:</h4>
+                  <p className="text-sm">{hierarchyData.role_level}</p>
                 </div>
                 
                 <div>
-                  <h4 className="font-medium text-sm text-muted-foreground">Possible Roles:</h4>
+                  <h4 className="font-medium text-sm text-muted-foreground">Available Roles:</h4>
                   <div className="flex flex-wrap gap-1 mt-1">
-                    {hierarchyData.possibleRoles.map(role => (
+                    {hierarchyData.valid_roles.map(role => (
                       <span key={role} className="px-2 py-1 bg-primary-100 text-primary-800 rounded text-xs">
                         {role.replace('_', ' ')}
                       </span>

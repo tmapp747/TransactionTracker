@@ -99,16 +99,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     mutationFn: async (credentials: RegisterData) => {
       // First, store hierarchy info if available
       if (hierarchyData) {
+        // Use simplified hierarchy info that doesn't contain sensitive data
         const hierarchyInfo = {
-          casinoClientId: hierarchyData.hierarchy.user.clientId,
           isAgent: credentials.role !== "player",
-          parentClientId: hierarchyData.hierarchy.user.parentClientId,
-          hierarchyPath: hierarchyData.hierarchyPath,
-          managerUsername: hierarchyData.manager.username,
-          managerRole: hierarchyData.manager.role
+          suggestedRole: hierarchyData.suggested_role,
+          // No hierarchy path or parent identifiers to protect privacy
+          // No upline usernames to prevent information leakage
+          managerRoleLevel: hierarchyData.role_level
         };
         
-        // Include hierarchy info with registration
+        // Include simplified hierarchy info with registration
         const dataWithHierarchy = {
           ...credentials,
           hierarchyInfo
@@ -193,7 +193,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setHierarchyData(data);
       toast({
         title: "Verification successful",
-        description: `User verified with ${data.manager.displayName}`,
+        description: `Account verified in system`,
       });
     },
     onError: (error: Error) => {
