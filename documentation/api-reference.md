@@ -1,94 +1,53 @@
 # TMPay API Reference
 
-This document provides a comprehensive reference for all API endpoints available in the TMPay Transaction Manager system.
+This document provides a comprehensive reference for all API endpoints in the TMPay Transaction Manager.
 
-## API Overview
+## Authentication Endpoints
 
-The TMPay API is a RESTful API that follows standard HTTP methods and status codes. All API endpoints are prefixed with `/api`.
-
-### Authentication
-
-Most API endpoints require authentication. To authenticate, you need to:
-
-1. Send a POST request to `/api/login` with valid credentials
-2. The server will set a session cookie that must be included in subsequent requests
-3. To check authentication status, use the `/api/user` endpoint
-4. To end the session, use the `/api/logout` endpoint
-
-### Response Format
-
-All API responses are in JSON format. Successful responses typically include:
-
-```json
-{
-  "data": {}, // Response data
-  "message": "Success message"
-}
-```
-
-Error responses typically include:
-
-```json
-{
-  "error": "Error message",
-  "status": 400 // HTTP status code
-}
-```
-
-## API Endpoints
-
-### Authentication
-
-#### Register User
+### Register a new user
 
 ```
 POST /api/register
 ```
 
-Creates a new user account.
-
 **Request Body:**
-
 ```json
 {
   "username": "string",
   "password": "string",
   "email": "string",
-  "fullName": "string",
   "role": "string",
-  "casinoUsername": "string",
-  "uplineUserId": "number",
-  "rebatePercentage": "number"
+  "fullName": "string",
+  "phoneNumber": "string",
+  "uplineUserId": "number", 
+  "casinoUsername": "string"
 }
 ```
 
 **Response:**
-
 ```json
 {
   "id": "number",
   "username": "string",
   "email": "string",
-  "fullName": "string",
   "role": "string",
-  "casinoUsername": "string",
+  "fullName": "string",
+  "phoneNumber": "string",
   "uplineUserId": "number",
-  "rebatePercentage": "number",
-  "approved": "boolean",
-  "createdAt": "string"
+  "casinoUsername": "string",
+  "isApproved": "boolean",
+  "createdAt": "string",
+  "updatedAt": "string"
 }
 ```
 
-#### Login
+### Login
 
 ```
 POST /api/login
 ```
 
-Authenticates a user and creates a session.
-
 **Request Body:**
-
 ```json
 {
   "username": "string",
@@ -97,215 +56,195 @@ Authenticates a user and creates a session.
 ```
 
 **Response:**
-
 ```json
 {
   "id": "number",
   "username": "string",
   "email": "string",
-  "fullName": "string",
   "role": "string",
-  "casinoUsername": "string",
+  "fullName": "string",
+  "phoneNumber": "string",
   "uplineUserId": "number",
-  "rebatePercentage": "number",
-  "approved": "boolean",
-  "createdAt": "string"
+  "casinoUsername": "string",
+  "isApproved": "boolean",
+  "createdAt": "string",
+  "updatedAt": "string"
 }
 ```
 
-#### Logout
+### Logout
 
 ```
 POST /api/logout
 ```
 
-Ends the current user session.
-
 **Response:**
-
-```json
-{
-  "message": "Logged out successfully"
-}
+```
+200 OK
 ```
 
-#### Current User
+### Get Current User
 
 ```
 GET /api/user
 ```
 
-Returns the currently authenticated user.
-
 **Response:**
-
 ```json
 {
   "id": "number",
   "username": "string",
   "email": "string",
-  "fullName": "string",
   "role": "string",
-  "casinoUsername": "string",
+  "fullName": "string",
+  "phoneNumber": "string",
   "uplineUserId": "number",
-  "rebatePercentage": "number",
-  "approved": "boolean",
-  "createdAt": "string"
+  "casinoUsername": "string",
+  "isApproved": "boolean",
+  "createdAt": "string",
+  "updatedAt": "string"
 }
 ```
 
-### User Management
+## User Management Endpoints
 
-#### Get All Users
+### Get All Users
 
 ```
 GET /api/users
 ```
 
-Returns a list of all users. Requires admin privileges.
-
 **Response:**
-
 ```json
 [
   {
     "id": "number",
     "username": "string",
     "email": "string",
-    "fullName": "string",
     "role": "string",
-    "casinoUsername": "string",
+    "fullName": "string",
+    "phoneNumber": "string",
     "uplineUserId": "number",
-    "rebatePercentage": "number",
-    "approved": "boolean",
-    "createdAt": "string"
+    "casinoUsername": "string",
+    "isApproved": "boolean",
+    "createdAt": "string",
+    "updatedAt": "string"
   }
 ]
 ```
 
-#### Get User by ID
+### Get User By ID
 
 ```
 GET /api/users/:id
 ```
 
-Returns a specific user by ID.
-
 **Response:**
-
 ```json
 {
   "id": "number",
   "username": "string",
   "email": "string",
-  "fullName": "string",
   "role": "string",
-  "casinoUsername": "string",
+  "fullName": "string",
+  "phoneNumber": "string",
   "uplineUserId": "number",
-  "rebatePercentage": "number",
-  "approved": "boolean",
-  "createdAt": "string"
+  "casinoUsername": "string",
+  "isApproved": "boolean",
+  "createdAt": "string",
+  "updatedAt": "string"
 }
 ```
 
-#### Update User
+### Update User
 
 ```
 PATCH /api/users/:id
 ```
 
-Updates a user's information.
-
 **Request Body:**
-
 ```json
 {
   "email": "string",
   "fullName": "string",
-  "role": "string",
-  "casinoUsername": "string",
-  "rebatePercentage": "number",
-  "approved": "boolean"
+  "phoneNumber": "string"
 }
 ```
 
 **Response:**
-
 ```json
 {
   "id": "number",
   "username": "string",
   "email": "string",
-  "fullName": "string",
   "role": "string",
-  "casinoUsername": "string",
+  "fullName": "string",
+  "phoneNumber": "string",
   "uplineUserId": "number",
-  "rebatePercentage": "number",
-  "approved": "boolean",
-  "createdAt": "string"
+  "casinoUsername": "string",
+  "isApproved": "boolean",
+  "createdAt": "string",
+  "updatedAt": "string"
 }
 ```
 
-#### Approve User
+### Approve User
 
 ```
 POST /api/users/:id/approve
 ```
 
-Approves a user account, allowing them to perform transactions.
-
 **Response:**
-
 ```json
 {
-  "message": "User approved successfully",
-  "user": {
-    "id": "number",
-    "username": "string",
-    "approved": true
-  }
+  "id": "number",
+  "username": "string",
+  "email": "string",
+  "role": "string",
+  "fullName": "string",
+  "phoneNumber": "string",
+  "uplineUserId": "number",
+  "casinoUsername": "string",
+  "isApproved": "boolean",
+  "createdAt": "string",
+  "updatedAt": "string"
 }
 ```
 
-#### Get Downline Users
+### Get User Downlines
 
 ```
-GET /api/users/:id/downline
+GET /api/users/:id/downlines
 ```
-
-Returns all users in the downline of a specific user.
 
 **Response:**
-
 ```json
 [
   {
     "id": "number",
     "username": "string",
     "email": "string",
-    "fullName": "string",
     "role": "string",
-    "casinoUsername": "string",
+    "fullName": "string",
+    "phoneNumber": "string",
     "uplineUserId": "number",
-    "rebatePercentage": "number",
-    "approved": "boolean",
-    "createdAt": "string"
+    "casinoUsername": "string",
+    "isApproved": "boolean",
+    "createdAt": "string",
+    "updatedAt": "string"
   }
 ]
 ```
 
-### Transactions
+## Transaction Endpoints
 
-#### Create Transaction
+### Create Transaction
 
 ```
 POST /api/transactions
 ```
 
-Creates a new transaction (deposit or withdrawal).
-
 **Request Body:**
-
 ```json
 {
   "userId": "number",
@@ -315,12 +254,12 @@ Creates a new transaction (deposit or withdrawal).
   "paymentMethod": "string",
   "bankAccountId": "number",
   "comment": "string",
-  "casinoUsername": "string"
+  "casinoUsername": "string",
+  "rebatePercentage": "number"
 }
 ```
 
 **Response:**
-
 ```json
 {
   "id": "number",
@@ -331,31 +270,29 @@ Creates a new transaction (deposit or withdrawal).
   "paymentMethod": "string",
   "bankAccountId": "number",
   "comment": "string",
+  "receiptImageUrl": "string|null",
   "casinoUsername": "string",
-  "casinoTransactionRef": "string",
-  "receiptImageUrl": "string",
-  "createdAt": "string"
+  "casinoTransactionRef": "string|null",
+  "rebatePercentage": "number",
+  "createdAt": "string",
+  "updatedAt": "string"
 }
 ```
 
-#### Get All Transactions
+### Get Transactions
 
 ```
 GET /api/transactions
 ```
 
-Returns a list of all transactions for the current user.
-
 **Query Parameters:**
-
-- `status` - Filter by transaction status
-- `type` - Filter by transaction type
-- `userId` - Filter by user ID (admin only)
-- `startDate` - Filter by start date
-- `endDate` - Filter by end date
+- `userId` (optional): Filter by user ID
+- `type` (optional): Filter by transaction type
+- `status` (optional): Filter by status
+- `startDate` (optional): Filter by start date
+- `endDate` (optional): Filter by end date
 
 **Response:**
-
 ```json
 [
   {
@@ -367,24 +304,28 @@ Returns a list of all transactions for the current user.
     "paymentMethod": "string",
     "bankAccountId": "number",
     "comment": "string",
+    "receiptImageUrl": "string|null",
     "casinoUsername": "string",
-    "casinoTransactionRef": "string",
-    "receiptImageUrl": "string",
-    "createdAt": "string"
+    "casinoTransactionRef": "string|null",
+    "rebatePercentage": "number",
+    "createdAt": "string",
+    "updatedAt": "string",
+    "user": {
+      "id": "number",
+      "username": "string",
+      "role": "string"
+    }
   }
 ]
 ```
 
-#### Get Transaction by ID
+### Get Transaction by ID
 
 ```
 GET /api/transactions/:id
 ```
 
-Returns a specific transaction by ID.
-
 **Response:**
-
 ```json
 {
   "id": "number",
@@ -395,63 +336,91 @@ Returns a specific transaction by ID.
   "paymentMethod": "string",
   "bankAccountId": "number",
   "comment": "string",
+  "receiptImageUrl": "string|null",
   "casinoUsername": "string",
-  "casinoTransactionRef": "string",
-  "receiptImageUrl": "string",
-  "createdAt": "string"
+  "casinoTransactionRef": "string|null",
+  "rebatePercentage": "number",
+  "createdAt": "string",
+  "updatedAt": "string",
+  "user": {
+    "id": "number",
+    "username": "string",
+    "role": "string"
+  }
 }
 ```
 
-#### Update Transaction Status
+### Approve Transaction
 
 ```
-PATCH /api/transactions/:id
+POST /api/transactions/:id/approve
 ```
 
-Updates a transaction's status.
+**Response:**
+```json
+{
+  "id": "number",
+  "userId": "number",
+  "type": "string",
+  "amount": "number",
+  "status": "approved",
+  "paymentMethod": "string",
+  "bankAccountId": "number",
+  "comment": "string",
+  "receiptImageUrl": "string|null",
+  "casinoUsername": "string",
+  "casinoTransactionRef": "string",
+  "rebatePercentage": "number",
+  "createdAt": "string",
+  "updatedAt": "string"
+}
+```
+
+### Reject Transaction
+
+```
+POST /api/transactions/:id/reject
+```
 
 **Request Body:**
-
 ```json
 {
-  "status": "completed|rejected|pending"
+  "rejectionReason": "string"
 }
 ```
 
 **Response:**
-
 ```json
 {
   "id": "number",
   "userId": "number",
   "type": "string",
   "amount": "number",
-  "status": "string",
+  "status": "rejected",
   "paymentMethod": "string",
   "bankAccountId": "number",
   "comment": "string",
+  "receiptImageUrl": "string|null",
   "casinoUsername": "string",
-  "casinoTransactionRef": "string",
-  "receiptImageUrl": "string",
-  "createdAt": "string"
+  "casinoTransactionRef": "string|null",
+  "rebatePercentage": "number",
+  "rejectionReason": "string",
+  "createdAt": "string",
+  "updatedAt": "string"
 }
 ```
 
-#### Upload Transaction Receipt
+### Upload Receipt
 
 ```
 POST /api/upload-receipt
 ```
 
-Uploads a receipt image for a transaction.
-
-**Request Body:**
-
-- `transactionId` - ID of the transaction
-- `receipt` - Image file (multipart/form-data)
+**Form Data:**
+- `receipt`: File (image)
+- `transactionId`: number
 
 **Response:**
-
 ```json
 {
   "message": "Receipt uploaded successfully",
@@ -460,18 +429,15 @@ Uploads a receipt image for a transaction.
 }
 ```
 
-### Bank Accounts
+## Bank Account Endpoints
 
-#### Create Bank Account
+### Create Bank Account
 
 ```
 POST /api/bank-accounts
 ```
 
-Creates a new bank account for a user.
-
 **Request Body:**
-
 ```json
 {
   "userId": "number",
@@ -485,7 +451,6 @@ Creates a new bank account for a user.
 ```
 
 **Response:**
-
 ```json
 {
   "id": "number",
@@ -500,16 +465,17 @@ Creates a new bank account for a user.
 }
 ```
 
-#### Get User Bank Accounts
+### Get Bank Accounts
 
 ```
-GET /api/users/:userId/bank-accounts
+GET /api/bank-accounts
 ```
 
-Returns all bank accounts for a specific user.
+**Query Parameters:**
+- `userId` (optional): Filter by user ID
+- `isAdmin` (optional): Filter admin accounts
 
 **Response:**
-
 ```json
 [
   {
@@ -526,50 +492,91 @@ Returns all bank accounts for a specific user.
 ]
 ```
 
-#### Delete Bank Account
+### Get Bank Account by ID
+
+```
+GET /api/bank-accounts/:id
+```
+
+**Response:**
+```json
+{
+  "id": "number",
+  "userId": "number",
+  "accountType": "string",
+  "bankName": "string",
+  "accountNumber": "string",
+  "accountHolder": "string",
+  "isDefault": "boolean",
+  "isAdmin": "boolean",
+  "createdAt": "string"
+}
+```
+
+### Update Bank Account
+
+```
+PATCH /api/bank-accounts/:id
+```
+
+**Request Body:**
+```json
+{
+  "bankName": "string",
+  "accountNumber": "string",
+  "accountHolder": "string",
+  "isDefault": "boolean"
+}
+```
+
+**Response:**
+```json
+{
+  "id": "number",
+  "userId": "number",
+  "accountType": "string",
+  "bankName": "string",
+  "accountNumber": "string",
+  "accountHolder": "string",
+  "isDefault": "boolean",
+  "isAdmin": "boolean",
+  "createdAt": "string"
+}
+```
+
+### Delete Bank Account
 
 ```
 DELETE /api/bank-accounts/:id
 ```
 
-Deletes a bank account.
-
 **Response:**
-
-```json
-{
-  "message": "Bank account deleted successfully"
-}
+```
+200 OK
 ```
 
-### Payment Methods
+## Payment Method Endpoints
 
-#### Get Enabled Payment Methods
+### Get Enabled Payment Methods
 
 ```
 GET /api/payment-methods/enabled
 ```
 
-Returns a list of enabled payment methods.
-
 **Response:**
-
 ```json
 [
   "string"
 ]
 ```
 
-#### Update Enabled Payment Methods
+### Update Enabled Payment Methods
 
 ```
 POST /api/payment-methods/enabled
 ```
 
-Updates the list of enabled payment methods. Requires admin privileges.
-
 **Request Body:**
-
 ```json
 {
   "methodIds": ["string"]
@@ -577,58 +584,44 @@ Updates the list of enabled payment methods. Requires admin privileges.
 ```
 
 **Response:**
-
 ```json
 {
-  "message": "Payment methods updated successfully",
-  "enabledMethods": ["string"]
+  "message": "Payment methods updated successfully"
 }
 ```
 
-### Rebates
+## Casino API Integration Endpoints
 
-#### Calculate Rebate Impact
+### Verify Casino Hierarchy
 
 ```
-POST /api/rebates/calculate-impact
+POST /api/verify-hierarchy
 ```
-
-Calculates the impact of a transaction on rebates.
 
 **Request Body:**
-
 ```json
 {
-  "userId": "number",
-  "amount": "number",
-  "type": "deposit|withdrawal"
+  "casinoUsername": "string",
+  "isAgent": "boolean"
 }
 ```
 
 **Response:**
-
 ```json
-[
-  {
-    "uplineUserId": "number",
-    "rebateAmount": "number",
-    "hasEnoughBalance": "boolean"
-  }
-]
+{
+  "validHierarchy": "boolean",
+  "possibleRoles": ["string"],
+  "message": "string"
+}
 ```
 
-### Casino API Integration
-
-#### Check Casino API Connection
+### Check Casino API Connection
 
 ```
-GET /api/casino/check-connection
+GET /api/check-casino-connection
 ```
-
-Checks if the connection to the casino API is working.
 
 **Response:**
-
 ```json
 {
   "connected": "boolean",
@@ -636,77 +629,154 @@ Checks if the connection to the casino API is working.
 }
 ```
 
-## Error Codes
+## Rebate Endpoints
 
-| Status Code | Description                                           |
-|-------------|-------------------------------------------------------|
-| 400         | Bad Request - Invalid parameters or request body      |
-| 401         | Unauthorized - Missing or invalid authentication      |
-| 403         | Forbidden - Insufficient permissions                  |
-| 404         | Not Found - Resource not found                        |
-| 409         | Conflict - Resource already exists                    |
-| 422         | Unprocessable Entity - Validation errors              |
-| 500         | Internal Server Error - Server encountered an error   |
-
-## Rate Limiting
-
-The API implements rate limiting to prevent abuse. Limits are:
-
-- 100 requests per minute for authenticated users
-- 20 requests per minute for unauthenticated requests
-
-When rate limit is exceeded, the API responds with a 429 Too Many Requests status code.
-
-## Pagination
-
-Endpoints that return lists support pagination using the following query parameters:
-
-- `page` - Page number (default: 1)
-- `limit` - Number of items per page (default: 20, max: 100)
-
-Example:
+### Get Rebate Settings
 
 ```
-GET /api/transactions?page=2&limit=50
+GET /api/rebates
 ```
 
-Response includes pagination metadata:
+**Response:**
+```json
+[
+  {
+    "id": "number",
+    "userId": "number",
+    "percentage": "number",
+    "createdAt": "string",
+    "updatedAt": "string",
+    "user": {
+      "id": "number",
+      "username": "string",
+      "role": "string"
+    }
+  }
+]
+```
 
+### Update Rebate Setting
+
+```
+POST /api/rebates
+```
+
+**Request Body:**
 ```json
 {
-  "data": [...],
-  "pagination": {
-    "total": 120,
-    "page": 2,
-    "limit": 50,
-    "pages": 3
-  }
+  "userId": "number",
+  "percentage": "number"
 }
 ```
 
-## Filtering and Sorting
-
-List endpoints support filtering and sorting:
-
-- Filtering: Use query parameters that match field names
-- Sorting: Use `sort` parameter with field name, prefix with `-` for descending order
-
-Example:
-
-```
-GET /api/transactions?type=deposit&status=pending&sort=-createdAt
+**Response:**
+```json
+{
+  "id": "number",
+  "userId": "number",
+  "percentage": "number",
+  "createdAt": "string",
+  "updatedAt": "string"
+}
 ```
 
-## API Versioning
+## Dashboard Endpoints
 
-The current API version is v1. All endpoints are accessible without a version prefix, but you can also use:
-
-```
-/api/v1/resource
-```
-
-Future API versions will use:
+### Get Dashboard Stats
 
 ```
-/api/v2/resource
+GET /api/dashboard/stats
+```
+
+**Response:**
+```json
+{
+  "totalDeposits": "number",
+  "totalWithdrawals": "number",
+  "netBalance": "number",
+  "pendingTransactions": "number",
+  "todayTransactions": "number",
+  "userCount": "number"
+}
+```
+
+### Get Performance Data
+
+```
+GET /api/dashboard/performance
+```
+
+**Response:**
+```json
+{
+  "areas": [
+    {
+      "id": "number",
+      "name": "string",
+      "deposits": "number",
+      "withdrawals": "number",
+      "net": "number"
+    }
+  ],
+  "agents": [
+    {
+      "id": "number",
+      "name": "string",
+      "deposits": "number",
+      "withdrawals": "number",
+      "net": "number"
+    }
+  ],
+  "timeData": [
+    {
+      "date": "string",
+      "deposits": "number",
+      "withdrawals": "number"
+    }
+  ]
+}
+```
+
+## Error Responses
+
+All endpoints may return the following error responses:
+
+### 400 Bad Request
+
+```json
+{
+  "error": "string"
+}
+```
+
+### 401 Unauthorized
+
+```json
+{
+  "error": "Unauthorized"
+}
+```
+
+### 403 Forbidden
+
+```json
+{
+  "error": "Forbidden"
+}
+```
+
+### 404 Not Found
+
+```json
+{
+  "error": "Not found"
+}
+```
+
+### 500 Internal Server Error
+
+```json
+{
+  "error": "Internal server error"
+}
 ```

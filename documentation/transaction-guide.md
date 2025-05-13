@@ -1,317 +1,237 @@
-# TMPay Transaction Guide
+# Transaction Management Guide
 
-This document provides a comprehensive guide to creating, managing, and understanding transactions in the TMPay Transaction Manager system.
+This document provides comprehensive information about managing transactions in the TMPay Transaction Manager system, covering deposits, withdrawals, receipts, and rebates.
 
-## Transaction Overview
+## Transaction Types
 
-TMPay manages two primary types of transactions:
+TMPay supports two primary transaction types:
 
-1. **Deposits** - Money flowing from players/agents to the casino system
-2. **Withdrawals** - Money flowing from the casino system to players/agents
+1. **Deposits**: Funds transferred from a player or agent to the casino platform
+2. **Withdrawals**: Funds transferred from the casino platform to a player or agent
 
-Each transaction goes through a defined lifecycle and includes important information such as payment method, amount, status, and associated receipts.
+## Transaction Workflow
 
-## Transaction Lifecycle
+### Deposit Process
 
-### Deposit Flow
+1. User initiates a deposit:
+   - Selects "Create Deposit" from the Transactions page
+   - Enters the amount and selects payment method
+   - Uploads receipt image (if applicable)
+   - Adds comment (optional)
+   - Submits the request
 
-1. **Creation**
-   - User initiates a deposit request
-   - System validates the request (amount, payment method, etc.)
-   - Transaction is created with "pending" status
+2. Deposit verification:
+   - Loader/admin reviews the deposit request
+   - Verifies the receipt image
+   - Approves or rejects the deposit
 
-2. **Payment Confirmation**
-   - User sends payment via selected payment method
-   - User uploads receipt as proof of payment
-   - Duty loader (admin) reviews the receipt
+3. Casino API integration:
+   - System communicates with the casino API
+   - Casino credits the user's account
+   - Transaction marked as "Completed"
+   - User receives notification
 
-3. **Processing**
-   - Duty loader approves the transaction
-   - System calculates rebates
-   - System sends deposit request to casino API
-   - Transaction status is updated to "processing"
+### Withdrawal Process
 
-4. **Completion**
-   - Casino API confirms the deposit
-   - System updates transaction status to "completed"
-   - Rebates are processed and distributed
-   - System updates user balances
+1. User initiates a withdrawal:
+   - Selects "Create Withdrawal" from the Transactions page
+   - Enters the amount
+   - Selects bank account or payment method for receiving funds
+   - Adds comment (optional)
+   - Submits the request
 
-### Withdrawal Flow
+2. Withdrawal verification:
+   - Loader/admin reviews the withdrawal request
+   - Verifies the user has sufficient balance in the casino
+   - Approves or rejects the withdrawal
 
-1. **Creation**
-   - User initiates a withdrawal request
-   - System validates the request (amount, balance, etc.)
-   - Transaction is created with "pending" status
+3. Payment processing:
+   - Loader/admin processes the payment manually
+   - Uploads proof of payment (if applicable)
+   - Marks the transaction as "Completed"
+   - User receives notification
 
-2. **Admin Review**
-   - Duty loader reviews the withdrawal request
-   - System checks if upline agents have sufficient balance for rebates
-   - Duty loader approves the withdrawal request
+## Transaction Status
 
-3. **Processing**
-   - System sends withdrawal request to casino API
-   - Transaction status is updated to "processing"
-   - Casino API processes the withdrawal
+Transactions in TMPay can have the following statuses:
 
-4. **Payment Execution**
-   - Duty loader sends payment to user's bank account
-   - Duty loader uploads receipt as proof of payment
-   - Transaction status is updated to "completed"
-   - Rebates are processed and deducted
-   - System updates user balances
+| Status | Description |
+|--------|-------------|
+| Pending | Transaction has been created but not yet reviewed |
+| Approved | Transaction has been approved by admin but not yet completed in the casino system |
+| Completed | Transaction has been fully processed and funds transferred |
+| Rejected | Transaction has been rejected by admin with a reason provided |
+| Failed | Transaction was approved but failed during casino API integration |
 
-## Creating Transactions
+## Rebate System
 
-### Creating a Deposit
+The rebate system in TMPay is a key feature that affects transaction processing:
 
-1. Navigate to the "Transactions" page
-2. Click "New Deposit"
-3. Fill in the following information:
-   - Amount
-   - Payment method
-   - Casino username
-   - Comments (optional)
-4. Submit the form to create the deposit request
-5. After sending the payment, upload the receipt
+### How Rebates Work
 
-### Creating a Withdrawal
+1. Each agent has a configured rebate percentage (0-100%)
+2. For deposits:
+   - If an agent's rebate is 5% and they deposit 100 PHP
+   - The casino will credit 105 PHP to their account (100 PHP + 5% rebate)
 
-1. Navigate to the "Transactions" page
-2. Click "New Withdrawal"
-3. Fill in the following information:
-   - Amount
-   - Bank account for receiving payment
-   - Casino username
-   - Comments (optional)
-4. Submit the form to create the withdrawal request
+3. For withdrawals:
+   - If an agent's rebate is 5% and they withdraw 100 PHP
+   - The system checks if the upline has sufficient balance to cover the rebate
+   - The rebate amount (5 PHP) is deducted from the upline's balance
 
-## Transaction Approval
+### Rebate Hierarchy
 
-Only designated duty loaders (admin users) can approve transactions.
+Rebates cascade through the user hierarchy:
 
-### Approving a Deposit
+1. Player transactions may generate rebates for their agent
+2. Agent's transactions may generate rebates for their area manager
+3. This continues up the hierarchy based on configured rebate percentages
 
-1. Navigate to the "Transaction Approval" page
-2. Filter for pending deposit transactions
-3. Review the transaction details and receipt
-4. Verify that the payment has been received
-5. Click "Approve" to approve the deposit
-6. The system will:
-   - Update the transaction status
-   - Calculate and process rebates
-   - Send the deposit request to the casino API
+### Rebate Validation
 
-### Approving a Withdrawal
+The system validates several conditions before processing rebate-affected transactions:
 
-1. Navigate to the "Transaction Approval" page
-2. Filter for pending withdrawal transactions
-3. Review the transaction details
-4. Verify that there are sufficient funds
-5. Click "Approve" to approve the withdrawal
-6. Process the payment to the user's bank account
-7. Upload a receipt of the payment
-8. Mark the transaction as "completed"
+1. For deposits:
+   - Verifies that the rebate percentage is within allowed limits
+   - Calculates the final deposit amount including rebate
+
+2. For withdrawals:
+   - Verifies that all uplines have sufficient balance to cover rebate deductions
+   - Rejects the transaction if any upline lacks sufficient funds
 
 ## Receipt Management
 
-Receipts are essential for transaction verification:
+TMPay includes a comprehensive receipt management system:
 
-### Uploading a Receipt
+### Receipt Upload
 
-1. Navigate to the transaction details page
-2. Click "Upload Receipt"
-3. Select an image file (JPEG, PNG, etc.)
-4. Submit the upload
-5. The receipt will be attached to the transaction
+1. When creating a deposit, users can upload a receipt image
+2. Supported file formats: JPEG, PNG, GIF
+3. Maximum file size: 5MB
+4. Receipt image is stored securely and linked to the transaction
 
-### Viewing Receipts
+### Receipt Viewing
 
-1. Navigate to the transaction details page
-2. Click "View Receipt" to see the uploaded receipt
-3. Admins can download receipts for record-keeping
+1. Transaction details page displays the associated receipt
+2. Admins can view receipts during transaction approval
+3. Receipt viewers include zoom and rotation controls
 
-## Rebate Calculations
+### Receipt Security
 
-Rebates are a key feature of TMPay and affect transaction processing.
+1. Receipts are stored securely with access limited to involved parties
+2. Receipts are retained according to regulatory requirements
+3. Receipt access is logged for audit purposes
 
-### Deposit Rebates
+## Payment Methods
 
-For deposits, rebates are added to the deposited amount:
+TMPay supports various payment methods specific to the Philippine market:
 
-1. Player initiates a deposit of 100 PHP
-2. Agent has a rebate percentage of 4%
-3. System calculates: 100 × (1 + 4/100) = 104 PHP
-4. Casino receives a deposit request for 104 PHP
-5. Player gets 104 chips in their casino account
-6. Agent is credited with the rebate amount (4 PHP)
+### Bank Transfers
 
-### Withdrawal Rebates
+1. Direct bank transfers to/from major Philippine banks:
+   - BDO (Banco de Oro)
+   - BPI (Bank of the Philippine Islands)
+   - Metrobank
+   - PNB (Philippine National Bank)
+   - Landbank
+   - Others
 
-For withdrawals, rebates are deducted from the upline's balance:
+### E-Wallets
 
-1. Player initiates a withdrawal of 100 PHP
-2. Agent has a rebate percentage of 4%
-3. System calculates: 100 × (4/100) = 4 PHP
-4. System checks if the agent has at least 4 PHP balance
-5. Casino processes a withdrawal of 100 PHP
-6. Agent's balance is reduced by the rebate amount (4 PHP)
+1. Popular Philippine e-wallet services:
+   - GCash
+   - PayMaya
+   - Coins.ph
+   - GrabPay
 
-## Transaction Search and Filtering
+### Payment Method Administration
 
-To find specific transactions:
+1. Loaders/admins can enable or disable specific payment methods
+2. Enabled payment methods appear in the user's transaction form
+3. Duty loaders can set preferred payment methods for their shift
 
-1. Navigate to the "Transactions" page
-2. Use the filter panel to filter by:
-   - Transaction type (deposit/withdrawal)
-   - Status (pending, processing, completed, rejected)
-   - Date range
-   - Amount range
-   - Payment method
-   - Username
-3. Click "Apply Filters" to see matching transactions
-4. Use the search box for quick text searching
+## Transaction Limits
+
+TMPay enforces transaction limits for security and regulatory compliance:
+
+### Minimum Limits
+
+1. Minimum deposit: 100 PHP
+2. Minimum withdrawal: 500 PHP
+
+### Maximum Limits
+
+1. Maximum deposit (standard): 50,000 PHP
+2. Maximum withdrawal (standard): 50,000 PHP
+3. Higher limits may be configured for VIP users
+
+### Daily Limits
+
+1. Daily deposit limit per user: 200,000 PHP
+2. Daily withdrawal limit per user: 200,000 PHP
+3. These limits reset at midnight Philippine time
 
 ## Transaction Reports
 
 TMPay provides comprehensive transaction reporting:
 
-### Transaction Summary Report
+### Transaction List
 
-1. Navigate to the "Reports" page
-2. Select "Transaction Summary"
-3. Set the desired date range
-4. View summary metrics:
-   - Total deposits
-   - Total withdrawals
-   - Net balance
-   - Average transaction size
-   - Transaction count by status
-
-### Transaction Detail Report
-
-1. Navigate to the "Reports" page
-2. Select "Transaction Details"
-3. Set the desired filters:
+1. Displays all transactions with filtering options:
    - Date range
    - Transaction type
-   - User or user group
-4. Export the report to CSV or PDF as needed
+   - Status
+   - User or group
+   - Payment method
 
-## Payment Methods
+2. Export options:
+   - Excel
+   - CSV
+   - PDF
 
-TMPay supports various Philippine payment methods:
+### Financial Reports
 
-### Bank Transfers
+1. Summary reports by:
+   - Time period (daily, weekly, monthly)
+   - User hierarchy level
+   - Transaction type
+   - Payment method
 
-Transactions using major Philippine banks:
-- BDO (Banco de Oro)
-- BPI (Bank of the Philippine Islands)
-- Metrobank
-- PNB (Philippine National Bank)
-- Landbank
-- Other local banks
+2. Balance reports:
+   - Opening/closing balances
+   - Net position
+   - Rebate impact
 
-### E-wallets
+## Security Features
 
-Electronic wallet services:
-- GCash
-- PayMaya
-- GrabPay
-- Coins.ph
+TMPay implements several security features for transaction management:
 
-### Remittance Services
+1. **Transaction Verification**:
+   - Two-step approval process
+   - Receipt validation
+   - Automatic fraud detection for unusual patterns
 
-Money transfer services:
-- Palawan Express
-- Cebuana Lhuillier
-- M Lhuillier
-- Western Union
+2. **Audit Trail**:
+   - All transaction actions are logged
+   - Changes to transaction status are tracked with timestamp and user
+   - Complete history viewable by administrators
 
-## Transaction Limits
+3. **Segregation of Duties**:
+   - Different roles for transaction creation and approval
+   - Loader rotation to prevent single points of failure
 
-TMPay enforces transaction limits for security and compliance:
-
-### Default Limits
-
-- Minimum deposit: 100 PHP
-- Maximum deposit: 50,000 PHP
-- Minimum withdrawal: 500 PHP
-- Maximum withdrawal: 50,000 PHP
-
-### Limit Adjustments
-
-Limits can be adjusted based on user role and hierarchy:
-- Higher limits for higher-tier agents
-- Lower limits for new players
-- Custom limits for VIP players
-
-## Transaction Security
-
-Security measures for transactions include:
-
-### Authentication
-
-- All transactions require user authentication
-- Approval actions require admin authentication
-- Sensitive operations may require 2FA
-
-### Verification
-
-- Receipt uploads required for proof of payment
-- Multiple admin levels for transaction verification
-- Balance checks before processing
-
-### Audit Trail
-
-- All transaction events are logged
-- Changes to transaction status are recorded
-- User actions are tracked for accountability
+4. **Encryption**:
+   - All transaction data is encrypted in transit and at rest
+   - Banking details are stored securely
 
 ## Troubleshooting
 
-### Common Transaction Issues
+| Issue | Possible Cause | Solution |
+|-------|----------------|----------|
+| Transaction stuck in pending | Admin hasn't reviewed yet | Contact duty loader |
+| Casino API integration failed | API connection issue | Retry or contact support |
+| Receipt upload fails | File too large or wrong format | Resize image or use different format |
+| Withdrawal rejected | Insufficient funds in upline for rebate | Wait for upline to have sufficient balance |
+| Rebate calculation incorrect | Rebate percentage changed recently | Verify current rebate settings |
 
-#### Transaction Stuck in "Pending" Status
-
-1. Check if the duty loader has reviewed the transaction
-2. Verify that the receipt has been uploaded
-3. Ensure the casino API is functioning correctly
-4. Check for any system notifications or errors
-
-#### Transaction Failed After Approval
-
-1. Check the casino API response
-2. Verify that rebate calculations are correct
-3. Ensure the user has sufficient balance (for withdrawals)
-4. Check if all required information was provided
-
-#### Receipt Upload Issues
-
-1. Verify the file format is supported (JPEG, PNG, etc.)
-2. Check that the file size is under the limit (5MB)
-3. Ensure the transaction ID is correctly associated
-4. Try using a different browser or device
-
-## Best Practices
-
-### For Users
-
-- Upload clear, legible receipt images
-- Include transaction reference numbers in payment descriptions
-- Double-check bank account details before requesting withdrawals
-- Keep receipts for your records
-
-### For Administrators
-
-- Process transactions promptly (ideally within 24 hours)
-- Verify receipt details carefully before approval
-- Maintain consistent shift schedules for transaction processing
-- Regularly reconcile transaction records with the casino system
-
-### For System Maintenance
-
-- Regularly back up transaction data
-- Monitor transaction volumes and patterns
-- Periodically audit transaction records
-- Update payment method options as needed
+For additional support with transaction management, please contact the system administrator.
