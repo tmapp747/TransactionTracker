@@ -1453,7 +1453,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Get auth token from environment variable
-      const authToken = process.env.CASINO_AUTH_TOKEN;
+      // Try different tokens based on role priority (from highest to lowest)
+      const authToken = process.env.COUNTRY_MANAGER_TOKEN || process.env.REGIONAL_MANAGER_TOKEN || process.env.CITY_MANAGER_TOKEN;
+      
       if (!authToken) {
         return res.status(500).json({ message: "Casino API auth token not configured" });
       }
