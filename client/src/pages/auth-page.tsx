@@ -103,6 +103,14 @@ export default function AuthPage() {
       role: "player",
     },
   });
+  
+  // Update the role field when hierarchyData changes
+  useEffect(() => {
+    if (hierarchyData && hierarchyData.success) {
+      // Set the suggested role from the API
+      registerForm.setValue("role", hierarchyData.suggested_role);
+    }
+  }, [hierarchyData, registerForm]);
 
   // Verify user hierarchy first, then proceed to registration
   const onVerifyHierarchy = () => {
