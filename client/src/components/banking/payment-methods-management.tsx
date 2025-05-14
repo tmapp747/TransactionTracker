@@ -23,7 +23,7 @@ export function PaymentMethodsManagement() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const isAdmin = user?.role === "admin" || user?.role === "loader" || user?.role === "super_admin";
-  const [selectedTab, setSelectedTab] = useState<string>("banks");
+  const [selectedTab, setSelectedTab] = useState<string>("direct");
   const [selectedMethods, setSelectedMethods] = useState<string[]>([]);
   const [isEditing, setIsEditing] = useState(false);
 
@@ -65,10 +65,11 @@ export function PaymentMethodsManagement() {
     }
   });
 
-  // Filter payment methods by type
-  const banks = PH_PAYMENT_METHODS_CONFIG.filter(method => method.type === 'bank');
-  const eWallets = PH_PAYMENT_METHODS_CONFIG.filter(method => method.type === 'e-wallet');
-  const remittances = PH_PAYMENT_METHODS_CONFIG.filter(method => method.type === 'remittance');
+  // Filter payment methods by type and mode
+  const directPayments = PH_PAYMENT_METHODS_CONFIG.filter(method => method.paymentMode === 'direct');
+  const banks = PH_PAYMENT_METHODS_CONFIG.filter(method => method.type === 'bank' && method.paymentMode === 'manual');
+  const eWallets = PH_PAYMENT_METHODS_CONFIG.filter(method => method.type === 'e-wallet' && method.paymentMode === 'manual');
+  const remittances = PH_PAYMENT_METHODS_CONFIG.filter(method => method.type === 'remittance' && method.paymentMode === 'manual');
 
   // Handle checkbox change
   const handleMethodToggle = (methodId: string) => {
@@ -168,11 +169,31 @@ export function PaymentMethodsManagement() {
       </CardHeader>
       <CardContent>
         <Tabs value={selectedTab} onValueChange={setSelectedTab}>
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-4">
+            <TabsTrigger value="direct">Direct Online</TabsTrigger>
             <TabsTrigger value="banks">Banks</TabsTrigger>
             <TabsTrigger value="e-wallets">E-Wallets</TabsTrigger>
             <TabsTrigger value="remittances">Remittances</TabsTrigger>
           </TabsList>
+          
+          <TabsContent value="direct" className="mt-4">
+            <div className="space-y-1">
+              {directPayments.map(renderMethodItem)}
+              {directPayments.length === 0 && (
+                <p className="text-sm text-muted-foreground py-2">No direct payment options available</p>
+              )}
+            </div>
+            
+            {directPayments.length > 0 && (
+              <div className="mt-4 p-4 bg-primary/5 rounded-lg">
+                <p className="text-sm font-medium">Direct Online Payments</p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Direct online payments allow for immediate transaction processing without manual verification. 
+                  These methods may include transaction fees that will be added to the total amount.
+                </p>
+              </div>
+            )}
+          </TabsContent>
           
           <TabsContent value="banks" className="mt-4">
             <div className="space-y-1">
