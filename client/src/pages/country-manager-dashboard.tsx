@@ -71,9 +71,9 @@ export default function CountryManagerDashboard() {
   const avgGrowth = countryPerformanceData.reduce((sum, item) => sum + item.growth, 0) / countryPerformanceData.length;
   
   const formatCurrency = (value: number) => {
-    return new Intl.NumberFormat('en-US', {
+    return new Intl.NumberFormat('en-PH', {
       style: 'currency',
-      currency: '₱',
+      currency: 'PHP',
       minimumFractionDigits: 0,
       maximumFractionDigits: 0,
     }).format(value);
