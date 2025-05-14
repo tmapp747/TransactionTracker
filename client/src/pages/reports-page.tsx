@@ -249,7 +249,7 @@ export default function ReportsPage() {
         <CartesianGrid strokeDasharray="3 3" />
         <XAxis dataKey="date" />
         <YAxis />
-        <Tooltip formatter={(value) => `$${value.toLocaleString()}`} />
+        <Tooltip formatter={(value) => `₱${value.toLocaleString('en-PH', { maximumFractionDigits: 0 })}`} />
         <Legend />
         <Line type="monotone" dataKey="deposits" name="Deposits" stroke="#3b82f6" strokeWidth={2} />
         <Line type="monotone" dataKey="withdrawals" name="Withdrawals" stroke="#a855f7" strokeWidth={2} />
@@ -263,7 +263,7 @@ export default function ReportsPage() {
         <CartesianGrid strokeDasharray="3 3" />
         <XAxis dataKey="date" />
         <YAxis />
-        <Tooltip formatter={(value) => `$${value.toLocaleString()}`} />
+        <Tooltip formatter={(value) => `₱${value.toLocaleString('en-PH', { maximumFractionDigits: 0 })}`} />
         <Legend />
         <Area type="monotone" dataKey="deposits" name="Deposits" fill="#3b82f6" stroke="#3b82f6" fillOpacity={0.6} />
         <Area type="monotone" dataKey="withdrawals" name="Withdrawals" fill="#a855f7" stroke="#a855f7" fillOpacity={0.6} />
@@ -288,7 +288,7 @@ export default function ReportsPage() {
             <Cell key={`cell-${index}`} fill={entry.color} />
           ))}
         </Pie>
-        <Tooltip formatter={(value) => `$${value.toLocaleString()}`} />
+        <Tooltip formatter={(value) => `₱${value.toLocaleString('en-PH', { maximumFractionDigits: 0 })}`} />
       </PieChart>
     </ResponsiveContainer>
   );
@@ -308,7 +308,7 @@ export default function ReportsPage() {
             <CardTitle className="text-sm font-medium text-muted-foreground">Total Deposits</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">${totalDeposits.toLocaleString()}</div>
+            <div className="text-2xl font-bold">₱{totalDeposits.toLocaleString('en-PH', { maximumFractionDigits: 0 })}</div>
             <p className="text-xs text-muted-foreground mt-1">
               {depositTransactions.length} transactions
             </p>
@@ -320,7 +320,7 @@ export default function ReportsPage() {
             <CardTitle className="text-sm font-medium text-muted-foreground">Total Withdrawals</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">${totalWithdrawals.toLocaleString()}</div>
+            <div className="text-2xl font-bold">₱{totalWithdrawals.toLocaleString('en-PH', { maximumFractionDigits: 0 })}</div>
             <p className="text-xs text-muted-foreground mt-1">
               {withdrawalTransactions.length} transactions
             </p>
