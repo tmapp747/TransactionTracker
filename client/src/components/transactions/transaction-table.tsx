@@ -174,9 +174,9 @@ export function TransactionTable({
                       </div>
                     </TableCell>
                     <TableCell className="font-medium">
-                      ${typeof transaction.amount === 'string' 
-                        ? parseFloat(transaction.amount).toFixed(2) 
-                        : transaction.amount.toFixed(2)}
+                      ₱{typeof transaction.amount === 'string' 
+                        ? parseFloat(transaction.amount).toFixed(0) 
+                        : transaction.amount.toFixed(0)}
                     </TableCell>
                     <TableCell>{getStatusBadge(transaction.status)}</TableCell>
                     <TableCell>{formatDate(transaction.requestedAt)}</TableCell>

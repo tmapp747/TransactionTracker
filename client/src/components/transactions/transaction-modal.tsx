@@ -128,9 +128,9 @@ export function TransactionModal({ transaction, onClose, user }: TransactionModa
   };
   
   const formatAmount = (amount: string | number) => {
-    return `$${typeof amount === 'string' 
-      ? parseFloat(amount).toFixed(2) 
-      : amount.toFixed(2)}`;
+    return `₱${typeof amount === 'string' 
+      ? parseFloat(amount).toFixed(0) 
+      : amount.toFixed(0)}`;
   };
 
   return (
