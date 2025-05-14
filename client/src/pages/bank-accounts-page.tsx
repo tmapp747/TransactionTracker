@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Layout } from "@/components/layout";
 import { BankAccountCard } from "@/components/banking/bank-account-card";
 import { BankAccountForm } from "@/components/banking/bank-account-form";
+import { PaymentMethodsManagement } from "@/components/banking/payment-methods-management";
 import { Button } from "@/components/ui/button";
 import { PlusCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
@@ -41,6 +42,7 @@ export default function BankAccountsPage() {
   const [showAddAccountForm, setShowAddAccountForm] = useState(false);
   const [accountToDelete, setAccountToDelete] = useState<BankAccount | null>(null);
   const [editingAccount, setEditingAccount] = useState<BankAccount | null>(null);
+  const [activeTabType, setActiveTabType] = useState("accounts"); // 'accounts' or 'payment-methods'
 
   // Fetch user accounts
   const { data: userAccounts = [], isLoading: isUserAccountsLoading } = useQuery<BankAccount[], Error>({
@@ -103,117 +105,60 @@ export default function BankAccountsPage() {
     setEditingAccount(null);
   };
 
-  const isAdmin = user?.role === "admin";
+  const isAdmin = user?.role === "admin" || user?.role === "loader" || user?.role === "super_admin";
 
   return (
     <Layout title="Bank Accounts">
       <div className="mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <h1 className="text-2xl font-bold text-secondary-900">Banking Management</h1>
-        <Button onClick={() => setShowAddAccountForm(true)}>
-          <PlusCircle className="mr-2 h-4 w-4" /> Add New Account
-        </Button>
+        {activeTabType === "accounts" && (
+          <Button onClick={() => setShowAddAccountForm(true)}>
+            <PlusCircle className="mr-2 h-4 w-4" /> Add New Account
+          </Button>
+        )}
       </div>
-
-      <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="grid w-full" style={{ gridTemplateColumns: isAdmin ? "repeat(2, minmax(0, 1fr))" : "1fr" }}>
-          <TabsTrigger value="my-accounts">My Bank Accounts</TabsTrigger>
-          {isAdmin && <TabsTrigger value="admin-accounts">Company Bank Accounts</TabsTrigger>}
+      
+      {/* Top-level tabs for accounts vs payment methods */}
+      <Tabs value={activeTabType} onValueChange={setActiveTabType} className="mb-6">
+        <TabsList className="grid w-full grid-cols-2">
+          <TabsTrigger value="accounts">Bank Accounts</TabsTrigger>
+          <TabsTrigger value="payment-methods">Payment Methods</TabsTrigger>
         </TabsList>
-        
-        <TabsContent value="my-accounts" className="mt-6">
-          {isUserAccountsLoading ? (
-            <div className="text-center py-10 text-muted-foreground">Loading your accounts...</div>
-          ) : (
-            <>
-              {/* Bank Accounts Section */}
-              <div className="mb-8">
-                <div className="flex items-center justify-between mb-4">
-                  <h2 className="text-lg font-semibold text-secondary-900">Bank Accounts</h2>
-                  <Button variant="outline" size="sm" onClick={() => setShowAddAccountForm(true)}>
-                    <PlusCircle className="mr-2 h-4 w-4" /> Add Bank Account
-                  </Button>
-                </div>
-                
-                {bankAccounts.length === 0 ? (
-                  <div className="bg-secondary-50 rounded-lg p-6 text-center">
-                    <p className="text-secondary-600 mb-4">You don't have any bank accounts yet.</p>
-                    <Button onClick={() => setShowAddAccountForm(true)}>
-                      <PlusCircle className="mr-2 h-4 w-4" /> Add Your First Bank Account
-                    </Button>
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {bankAccounts.map((account) => (
-                      <BankAccountCard
-                        key={account.id}
-                        account={account}
-                        onEdit={() => handleEditAccount(account)}
-                        onRemove={() => handleDeleteAccount(account)}
-                      />
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              {/* E-Wallet Accounts Section */}
-              <div>
-                <div className="flex items-center justify-between mb-4">
-                  <h2 className="text-lg font-semibold text-secondary-900">E-Wallet Accounts</h2>
-                  <Button variant="outline" size="sm" onClick={() => setShowAddAccountForm(true)}>
-                    <PlusCircle className="mr-2 h-4 w-4" /> Add E-Wallet
-                  </Button>
-                </div>
-                
-                {eWalletAccounts.length === 0 ? (
-                  <div className="bg-secondary-50 rounded-lg p-6 text-center">
-                    <p className="text-secondary-600 mb-4">You don't have any e-wallet accounts yet.</p>
-                    <Button onClick={() => setShowAddAccountForm(true)}>
-                      <PlusCircle className="mr-2 h-4 w-4" /> Add Your First E-Wallet
-                    </Button>
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {eWalletAccounts.map((account) => (
-                      <BankAccountCard
-                        key={account.id}
-                        account={account}
-                        isEWallet
-                        onEdit={() => handleEditAccount(account)}
-                        onRemove={() => handleDeleteAccount(account)}
-                      />
-                    ))}
-                  </div>
-                )}
-              </div>
-            </>
-          )}
-        </TabsContent>
-        
-        {isAdmin && (
-          <TabsContent value="admin-accounts" className="mt-6">
-            {isAdminAccountsLoading ? (
-              <div className="text-center py-10 text-muted-foreground">Loading admin accounts...</div>
+      </Tabs>
+      
+      {activeTabType === "payment-methods" ? (
+        <PaymentMethodsManagement />
+      ) : (
+        <Tabs value={activeTab} onValueChange={setActiveTab}>
+          <TabsList className="grid w-full" style={{ gridTemplateColumns: isAdmin ? "repeat(2, minmax(0, 1fr))" : "1fr" }}>
+            <TabsTrigger value="my-accounts">My Bank Accounts</TabsTrigger>
+            {isAdmin && <TabsTrigger value="admin-accounts">Company Bank Accounts</TabsTrigger>}
+          </TabsList>
+          
+          <TabsContent value="my-accounts" className="mt-6">
+            {isUserAccountsLoading ? (
+              <div className="text-center py-10 text-muted-foreground">Loading your accounts...</div>
             ) : (
               <>
-                {/* Admin Bank Accounts Section */}
+                {/* Bank Accounts Section */}
                 <div className="mb-8">
                   <div className="flex items-center justify-between mb-4">
-                    <h2 className="text-lg font-semibold text-secondary-900">Company Bank Accounts</h2>
+                    <h2 className="text-lg font-semibold text-secondary-900">Bank Accounts</h2>
                     <Button variant="outline" size="sm" onClick={() => setShowAddAccountForm(true)}>
-                      <PlusCircle className="mr-2 h-4 w-4" /> Add Company Account
+                      <PlusCircle className="mr-2 h-4 w-4" /> Add Bank Account
                     </Button>
                   </div>
                   
-                  {adminBankAccounts.length === 0 ? (
+                  {bankAccounts.length === 0 ? (
                     <div className="bg-secondary-50 rounded-lg p-6 text-center">
-                      <p className="text-secondary-600 mb-4">No company bank accounts available yet.</p>
+                      <p className="text-secondary-600 mb-4">You don't have any bank accounts yet.</p>
                       <Button onClick={() => setShowAddAccountForm(true)}>
-                        <PlusCircle className="mr-2 h-4 w-4" /> Add Company Bank Account
+                        <PlusCircle className="mr-2 h-4 w-4" /> Add Your First Bank Account
                       </Button>
                     </div>
                   ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                      {adminBankAccounts.map((account) => (
+                      {bankAccounts.map((account) => (
                         <BankAccountCard
                           key={account.id}
                           account={account}
@@ -225,25 +170,25 @@ export default function BankAccountsPage() {
                   )}
                 </div>
 
-                {/* Admin E-Wallet Accounts Section */}
+                {/* E-Wallet Accounts Section */}
                 <div>
                   <div className="flex items-center justify-between mb-4">
-                    <h2 className="text-lg font-semibold text-secondary-900">Company E-Wallet Accounts</h2>
+                    <h2 className="text-lg font-semibold text-secondary-900">E-Wallet Accounts</h2>
                     <Button variant="outline" size="sm" onClick={() => setShowAddAccountForm(true)}>
-                      <PlusCircle className="mr-2 h-4 w-4" /> Add Company E-Wallet
+                      <PlusCircle className="mr-2 h-4 w-4" /> Add E-Wallet
                     </Button>
                   </div>
                   
-                  {adminEWalletAccounts.length === 0 ? (
+                  {eWalletAccounts.length === 0 ? (
                     <div className="bg-secondary-50 rounded-lg p-6 text-center">
-                      <p className="text-secondary-600 mb-4">No company e-wallet accounts available yet.</p>
+                      <p className="text-secondary-600 mb-4">You don't have any e-wallet accounts yet.</p>
                       <Button onClick={() => setShowAddAccountForm(true)}>
-                        <PlusCircle className="mr-2 h-4 w-4" /> Add Company E-Wallet
+                        <PlusCircle className="mr-2 h-4 w-4" /> Add Your First E-Wallet
                       </Button>
                     </div>
                   ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                      {adminEWalletAccounts.map((account) => (
+                      {eWalletAccounts.map((account) => (
                         <BankAccountCard
                           key={account.id}
                           account={account}
@@ -258,8 +203,79 @@ export default function BankAccountsPage() {
               </>
             )}
           </TabsContent>
-        )}
-      </Tabs>
+          
+          {isAdmin && (
+            <TabsContent value="admin-accounts" className="mt-6">
+              {isAdminAccountsLoading ? (
+                <div className="text-center py-10 text-muted-foreground">Loading admin accounts...</div>
+              ) : (
+                <>
+                  {/* Admin Bank Accounts Section */}
+                  <div className="mb-8">
+                    <div className="flex items-center justify-between mb-4">
+                      <h2 className="text-lg font-semibold text-secondary-900">Company Bank Accounts</h2>
+                      <Button variant="outline" size="sm" onClick={() => setShowAddAccountForm(true)}>
+                        <PlusCircle className="mr-2 h-4 w-4" /> Add Company Account
+                      </Button>
+                    </div>
+                    
+                    {adminBankAccounts.length === 0 ? (
+                      <div className="bg-secondary-50 rounded-lg p-6 text-center">
+                        <p className="text-secondary-600 mb-4">No company bank accounts available yet.</p>
+                        <Button onClick={() => setShowAddAccountForm(true)}>
+                          <PlusCircle className="mr-2 h-4 w-4" /> Add Company Bank Account
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        {adminBankAccounts.map((account) => (
+                          <BankAccountCard
+                            key={account.id}
+                            account={account}
+                            onEdit={() => handleEditAccount(account)}
+                            onRemove={() => handleDeleteAccount(account)}
+                          />
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Admin E-Wallet Accounts Section */}
+                  <div>
+                    <div className="flex items-center justify-between mb-4">
+                      <h2 className="text-lg font-semibold text-secondary-900">Company E-Wallet Accounts</h2>
+                      <Button variant="outline" size="sm" onClick={() => setShowAddAccountForm(true)}>
+                        <PlusCircle className="mr-2 h-4 w-4" /> Add Company E-Wallet
+                      </Button>
+                    </div>
+                    
+                    {adminEWalletAccounts.length === 0 ? (
+                      <div className="bg-secondary-50 rounded-lg p-6 text-center">
+                        <p className="text-secondary-600 mb-4">No company e-wallet accounts available yet.</p>
+                        <Button onClick={() => setShowAddAccountForm(true)}>
+                          <PlusCircle className="mr-2 h-4 w-4" /> Add Company E-Wallet
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        {adminEWalletAccounts.map((account) => (
+                          <BankAccountCard
+                            key={account.id}
+                            account={account}
+                            isEWallet
+                            onEdit={() => handleEditAccount(account)}
+                            onRemove={() => handleDeleteAccount(account)}
+                          />
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </>
+              )}
+            </TabsContent>
+          )}
+        </Tabs>
+      )}
 
       {/* Add/Edit Account Dialog */}
       <Dialog open={showAddAccountForm} onOpenChange={setShowAddAccountForm}>

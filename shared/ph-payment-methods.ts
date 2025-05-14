@@ -1,162 +1,190 @@
-/**
- * Configuration for Philippine payment methods
- * This includes:
- * - Banks (BPI, BDO, Metrobank, etc.)
- * - E-wallets (GCash, PayMaya, GrabPay, etc.)
- * - Remittance services (Palawan, Cebuana, M Lhuillier, etc.)
- */
-
-export type PaymentMethodType = 'bank' | 'e-wallet' | 'remittance';
+// This file defines the payment methods available for the Philippines market
 
 export interface PaymentMethod {
   id: string;
   name: string;
-  type: PaymentMethodType;
-  description?: string;
-  icon?: string;
-  active: boolean;
+  type: 'bank' | 'e-wallet' | 'remittance' | 'online';
+  paymentMode: 'manual' | 'direct';
+  logo?: string;
+  transferTime?: string;
+  processingFee?: string;
+  minAmount?: number;
+  maxAmount?: number;
+  enabled?: boolean;
+  apiEndpoint?: string;
 }
 
-// List of all available Philippine payment methods
 export const PH_PAYMENT_METHODS_CONFIG: PaymentMethod[] = [
-  // Banks
+  // Direct Online Payment Gateway
   {
-    id: 'bpi',
-    name: 'Bank of the Philippine Islands (BPI)',
-    type: 'bank',
-    active: true
+    id: 'direct_gateway',
+    name: 'Secure Online Payment',
+    type: 'online',
+    paymentMode: 'direct',
+    transferTime: 'Instant',
+    processingFee: '2.5%',
+    minAmount: 100,
+    maxAmount: 1000000,
+    apiEndpoint: 'https://api.payment-gateway.ph/v1/transactions',
   },
+  
+  // Banks (Manual P2P)
   {
     id: 'bdo',
-    name: 'Banco de Oro (BDO)',
+    name: 'BDO (Banco de Oro)',
     type: 'bank',
-    active: true
+    paymentMode: 'manual',
+    transferTime: 'Instant to 24 hours',
+    processingFee: '₱0',
+    minAmount: 100,
+    maxAmount: 100000,
+  },
+  {
+    id: 'bpi', 
+    name: 'BPI (Bank of the Philippine Islands)',
+    type: 'bank',
+    transferTime: 'Instant to 24 hours',
+    processingFee: '₱0',
+    minAmount: 100,
+    maxAmount: 100000,
   },
   {
     id: 'metrobank',
     name: 'Metrobank',
     type: 'bank',
-    active: true
-  },
-  {
-    id: 'unionbank',
-    name: 'UnionBank',
-    type: 'bank',
-    active: true
-  },
-  {
-    id: 'securitybank',
-    name: 'Security Bank',
-    type: 'bank',
-    active: true
-  },
-  {
-    id: 'landbank',
-    name: 'Land Bank of the Philippines',
-    type: 'bank',
-    active: true
+    transferTime: 'Instant to 24 hours',
+    processingFee: '₱0',
+    minAmount: 100,
+    maxAmount: 100000,
   },
   {
     id: 'rcbc',
     name: 'RCBC',
     type: 'bank',
-    active: true
+    transferTime: 'Instant to 24 hours',
+    processingFee: '₱0',
+    minAmount: 100,
+    maxAmount: 100000,
   },
   {
-    id: 'chinabank',
-    name: 'China Bank',
+    id: 'union_bank',
+    name: 'Union Bank',
     type: 'bank',
-    active: true
+    transferTime: 'Instant to 24 hours',
+    processingFee: '₱0',
+    minAmount: 100,
+    maxAmount: 100000,
   },
   {
-    id: 'eastwest',
-    name: 'EastWest Bank',
+    id: 'security_bank',
+    name: 'Security Bank',
     type: 'bank',
-    active: true
+    transferTime: 'Instant to 24 hours',
+    processingFee: '₱0',
+    minAmount: 100,
+    maxAmount: 100000,
+  },
+  {
+    id: 'landbank',
+    name: 'Land Bank',
+    type: 'bank',
+    transferTime: 'Instant to 24 hours',
+    processingFee: '₱0',
+    minAmount: 100,
+    maxAmount: 100000,
   },
   {
     id: 'pnb',
-    name: 'Philippine National Bank (PNB)',
+    name: 'PNB (Philippine National Bank)',
     type: 'bank',
-    active: true
+    transferTime: 'Instant to 24 hours',
+    processingFee: '₱0',
+    minAmount: 100,
+    maxAmount: 100000,
   },
   
-  // E-wallets
+  // E-Wallets
   {
     id: 'gcash',
     name: 'GCash',
     type: 'e-wallet',
-    active: true
+    transferTime: 'Instant to 1 hour',
+    processingFee: '₱0 - ₱50',
+    minAmount: 50,
+    maxAmount: 50000,
   },
   {
     id: 'paymaya',
     name: 'PayMaya / Maya',
     type: 'e-wallet',
-    active: true
+    transferTime: 'Instant to 1 hour',
+    processingFee: '₱0 - ₱50',
+    minAmount: 50,
+    maxAmount: 50000,
+  },
+  {
+    id: 'coins_ph',
+    name: 'Coins.ph',
+    type: 'e-wallet',
+    transferTime: 'Instant to 1 hour',
+    processingFee: '₱0 - ₱50',
+    minAmount: 50,
+    maxAmount: 50000,
   },
   {
     id: 'grabpay',
     name: 'GrabPay',
     type: 'e-wallet',
-    active: true
-  },
-  {
-    id: 'coins.ph',
-    name: 'Coins.ph',
-    type: 'e-wallet',
-    active: true
-  },
-  {
-    id: 'shopeepay',
-    name: 'ShopeePay',
-    type: 'e-wallet',
-    active: true
+    transferTime: 'Instant to 1 hour',
+    processingFee: '₱0 - ₱50',
+    minAmount: 50,
+    maxAmount: 50000,
   },
   
-  // Remittance services
+  // Remittance
   {
-    id: 'palawan',
-    name: 'Palawan Pawnshop',
+    id: 'palawan_express',
+    name: 'Palawan Express',
     type: 'remittance',
-    active: true
+    transferTime: '1-24 hours',
+    processingFee: '₱50 - ₱200',
+    minAmount: 500,
+    maxAmount: 100000,
+  },
+  {
+    id: 'cebuana_lhuillier',
+    name: 'Cebuana Lhuillier',
+    type: 'remittance',
+    transferTime: '1-24 hours',
+    processingFee: '₱50 - ₱200',
+    minAmount: 500,
+    maxAmount: 100000,
   },
   {
     id: 'mlhuillier',
     name: 'M Lhuillier',
     type: 'remittance',
-    active: true
-  },
-  {
-    id: 'cebuana',
-    name: 'Cebuana Lhuillier',
-    type: 'remittance',
-    active: true
-  },
-  {
-    id: 'western_union',
-    name: 'Western Union',
-    type: 'remittance',
-    active: true
+    transferTime: '1-24 hours',
+    processingFee: '₱50 - ₱200',
+    minAmount: 500,
+    maxAmount: 100000,
   },
   {
     id: 'lbc',
     name: 'LBC',
     type: 'remittance',
-    active: true
-  }
+    transferTime: '1-24 hours',
+    processingFee: '₱50 - ₱200',
+    minAmount: 500,
+    maxAmount: 100000,
+  },
+  {
+    id: 'western_union',
+    name: 'Western Union',
+    type: 'remittance',
+    transferTime: '1-24 hours',
+    processingFee: '₱50 - ₱300',
+    minAmount: 500,
+    maxAmount: 100000,
+  },
 ];
-
-// Function to get all payment methods of a specific type
-export const getPaymentMethodsByType = (type: PaymentMethodType): PaymentMethod[] => {
-  return PH_PAYMENT_METHODS_CONFIG.filter(method => method.type === type && method.active);
-};
-
-// Function to get all payment options
-export const getAllPaymentOptions = (): PaymentMethod[] => {
-  return PH_PAYMENT_METHODS_CONFIG.filter(method => method.active);
-};
-
-// Function to get a payment method by ID
-export const getPaymentMethodById = (id: string): PaymentMethod | undefined => {
-  return PH_PAYMENT_METHODS_CONFIG.find(method => method.id === id);
-};
