@@ -333,7 +333,7 @@ export default function ReportsPage() {
           </CardHeader>
           <CardContent>
             <div className={`text-2xl font-bold ${netInflow >= 0 ? 'text-success' : 'text-destructive'}`}>
-              ${Math.abs(netInflow).toLocaleString()}
+              ₱{Math.abs(netInflow).toLocaleString('en-PH', { maximumFractionDigits: 0 })}
               {netInflow >= 0 ? ' inflow' : ' outflow'}
             </div>
             <p className="text-xs text-muted-foreground mt-1">
@@ -528,14 +528,14 @@ export default function ReportsPage() {
                       <div className="text-right">{filteredTransactions.length}</div>
                       
                       <div className="text-muted-foreground">Expenses:</div>
-                      <div className="text-right">${totalExpenses.toLocaleString()}</div>
+                      <div className="text-right">₱{totalExpenses.toLocaleString('en-PH', { maximumFractionDigits: 0 })}</div>
                       
                       <div className="text-muted-foreground">Commissions:</div>
-                      <div className="text-right">${totalCommissions.toLocaleString()}</div>
+                      <div className="text-right">₱{totalCommissions.toLocaleString('en-PH', { maximumFractionDigits: 0 })}</div>
                       
                       <div className="text-muted-foreground">Profit:</div>
                       <div className={`text-right ${netInflow - totalExpenses + totalCommissions >= 0 ? 'text-success' : 'text-destructive'}`}>
-                        ${Math.abs(netInflow - totalExpenses + totalCommissions).toLocaleString()}
+                        ₱{Math.abs(netInflow - totalExpenses + totalCommissions).toLocaleString('en-PH', { maximumFractionDigits: 0 })}
                       </div>
                     </div>
                   </div>
