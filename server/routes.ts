@@ -988,8 +988,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       return res.json(adminAccounts);
     }
     
-    // For user accounts, determine if admin is requesting all accounts or user is requesting their own
-    if (req.user.role === "admin" && req.query.userId) {
+    // For user accounts, determine if admin/loader is requesting all accounts or user is requesting their own
+    if ((req.user.role === "admin" || req.user.role === "loader" || req.user.role === "super_admin") && req.query.userId) {
       const userId = parseInt(req.query.userId as string);
       const accounts = await storage.getUserBankAccounts(userId);
       return res.json(accounts);
