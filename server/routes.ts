@@ -1960,6 +1960,97 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Direct payment gateway endpoint
+  app.post("/api/payments/direct-gateway", async (req, res) => {
+    if (!req.isAuthenticated()) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+    
+    try {
+      const { amount, paymentMethodId, transactionType } = req.body;
+      
+      if (!amount || isNaN(parseFloat(amount)) || parseFloat(amount) <= 0) {
+        return res.status(400).json({ message: "Invalid amount" });
+      }
+      
+      if (!paymentMethodId || paymentMethodId !== 'direct_gateway') {
+        return res.status(400).json({ message: "Invalid payment method" });
+      }
+      
+      if (!transactionType || !['deposit', 'withdrawal'].includes(transactionType)) {
+        return res.status(400).json({ message: "Invalid transaction type" });
+      }
+      
+      // Create a transaction record in pending state
+      const transaction = await storage.createTransaction({
+        userId: req.user.id,
+        type: transactionType,
+        amount: amount.toString(),
+        status: "pending",
+        paymentMethod: paymentMethodId,
+      });
+      
+      // In a real implementation, this would generate a session URL for the payment gateway
+      // using the transaction ID as a reference
+      const paymentSession = {
+        transactionId: transaction.id,
+        paymentUrl: `https://api.payment-gateway.ph/v1/checkout?amount=${amount}&ref=${transaction.id}`,
+        expiresAt: new Date(Date.now() + 30 * 60 * 1000).toISOString(), // 30 min expiry
+      };
+      
+      res.status(200).json(paymentSession);
+    } catch (error) {
+      console.error("Error processing direct payment:", error);
+      res.status(500).json({ message: "Failed to process payment" });
+    }
+  });
+  
+  // Webhook endpoint for payment gateway callbacks
+  app.post("/api/payments/direct-gateway/webhook", async (req, res) => {
+    try {
+      // In a real implementation, verify the webhook signature here
+      const { transactionId, status, paymentReference } = req.body;
+      
+      if (!transactionId || !status) {
+        return res.status(400).json({ message: "Invalid webhook data" });
+      }
+      
+      // Update transaction status based on webhook
+      const transaction = await storage.getTransaction(parseInt(transactionId));
+      
+      if (!transaction) {
+        return res.status(404).json({ message: "Transaction not found" });
+      }
+      
+      let updateData: any = {
+        status: status === "succeeded" ? "approved" : "rejected",
+      };
+      
+      if (status === "succeeded") {
+        // Update user balance for approved payments
+        if (transaction.type === "deposit") {
+          await storage.incrementUserBalance(transaction.userId, parseFloat(transaction.amount));
+        } else if (transaction.type === "withdrawal") {
+          await storage.decrementUserBalance(transaction.userId, parseFloat(transaction.amount));
+        }
+        
+        // Create notification for the user
+        await storage.createNotification({
+          userId: transaction.userId,
+          message: `Your ${transaction.type} of ₱${transaction.amount} has been ${updateData.status}.`
+        });
+      }
+      
+      // Update transaction record
+      await storage.updateTransaction(transaction.id, updateData);
+      
+      res.status(200).json({ received: true });
+    } catch (error) {
+      console.error("Error processing payment webhook:", error);
+      res.status(500).json({ message: "Failed to process webhook" });
+    }
+  });
+
   // Configure receipt upload handler
   app.post("/api/upload-receipt", handleReceiptUpload);
   serveUploads(app);

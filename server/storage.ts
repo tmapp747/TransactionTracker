@@ -932,7 +932,7 @@ export class DatabaseStorage implements IStorage {
   async getEnabledPaymentMethods(): Promise<string[]> {
     // In a full implementation, this would fetch from a database table
     // For now, return a default set of payment methods
-    return ['gcash', 'paymaya', 'bdo', 'bpi', 'metrobank'];
+    return ['direct_gateway', 'gcash', 'paymaya', 'bdo', 'bpi', 'metrobank'];
   }
 
   async updateEnabledPaymentMethods(methodIds: string[]): Promise<boolean> {
