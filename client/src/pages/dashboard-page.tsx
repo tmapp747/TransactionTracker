@@ -88,13 +88,13 @@ export default function DashboardPage() {
     {
       name: "Deposits",
       value: Math.round((totalDeposits / (totalDeposits + totalWithdrawals || 1)) * 100),
-      amount: "$" + totalDeposits.toLocaleString(),
+      amount: "₱" + totalDeposits.toLocaleString(),
       color: "hsl(var(--primary))",
     },
     {
       name: "Withdrawals",
       value: Math.round((totalWithdrawals / (totalDeposits + totalWithdrawals || 1)) * 100),
-      amount: "$" + totalWithdrawals.toLocaleString(),
+      amount: "₱" + totalWithdrawals.toLocaleString(),
       color: "hsl(var(--accent-500))",
     },
   ];
@@ -187,7 +187,7 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <MetricCard
           title="Total Deposits"
-          value={`$${totalDeposits.toLocaleString()}`}
+          value={`₱${totalDeposits.toLocaleString()}`}
           icon={<ArrowDownCircle className="h-5 w-5" />}
           iconBgColor="bg-primary-50"
           iconColor="text-primary"
@@ -205,7 +205,7 @@ export default function DashboardPage() {
 
         <MetricCard
           title="Total Withdrawals"
-          value={`$${totalWithdrawals.toLocaleString()}`}
+          value={`₱${totalWithdrawals.toLocaleString()}`}
           icon={<ArrowUpCircle className="h-5 w-5" />}
           iconBgColor="bg-accent-400 bg-opacity-20"
           iconColor="text-accent-600"
@@ -280,7 +280,7 @@ export default function DashboardPage() {
         <div className="space-y-6">
           <TransactionDistribution
             data={transactionDistributionData}
-            total={`$${(totalDeposits + totalWithdrawals).toLocaleString()}`}
+            total={`₱${(totalDeposits + totalWithdrawals).toLocaleString()}`}
           />
 
           <RecentActivity activities={recentActivity} />
