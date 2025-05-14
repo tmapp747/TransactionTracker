@@ -118,9 +118,9 @@ export default function AdminShiftsPage() {
   
   // Format currency amounts
   const formatCurrency = (amount: number | string | null | undefined) => {
-    if (amount === null || amount === undefined) return "$0.00";
+    if (amount === null || amount === undefined) return "₱0";
     const numAmount = typeof amount === "string" ? parseFloat(amount) : amount;
-    return `$${numAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    return `₱${numAmount.toLocaleString('en-PH', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
   };
   
   // Calculate total balances

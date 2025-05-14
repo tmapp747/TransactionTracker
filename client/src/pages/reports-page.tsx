@@ -235,7 +235,7 @@ export default function ReportsPage() {
         <CartesianGrid strokeDasharray="3 3" />
         <XAxis dataKey="date" />
         <YAxis />
-        <Tooltip formatter={(value) => `$${value.toLocaleString()}`} />
+        <Tooltip formatter={(value) => `₱${value.toLocaleString('en-PH', { maximumFractionDigits: 0 })}`} />
         <Legend />
         <Bar dataKey="deposits" name="Deposits" fill="#3b82f6" />
         <Bar dataKey="withdrawals" name="Withdrawals" fill="#a855f7" />
