@@ -21,16 +21,16 @@ export function formatPhpCurrency(amount: number): string {
   return new Intl.NumberFormat(PH_LOCALE, {
     style: 'currency',
     currency: CURRENCY_CODE,
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0
   }).format(amount);
 }
 
 // Format a number as Philippine Peso without the currency symbol
 export function formatPhpValue(amount: number): string {
   return new Intl.NumberFormat(PH_LOCALE, {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0
   }).format(amount);
 }
 

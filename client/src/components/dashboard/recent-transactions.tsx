@@ -238,9 +238,9 @@ export function RecentTransactions({
                         </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-secondary-900">
-                        ${typeof transaction.amount === 'string' 
-                          ? parseFloat(transaction.amount).toFixed(2) 
-                          : transaction.amount.toFixed(2)}
+                        ₱{typeof transaction.amount === 'string' 
+                          ? parseFloat(transaction.amount).toFixed(0) 
+                          : transaction.amount.toFixed(0)}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         {getStatusBadge(transaction.status)}

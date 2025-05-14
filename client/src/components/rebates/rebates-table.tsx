@@ -85,7 +85,7 @@ export function RebatesTable({
   };
   
   const formatCurrency = (amount: number = 0) => {
-    return `$${amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    return `₱${amount.toLocaleString('en-PH', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
   };
   
   const handleDelete = (rebate: Rebate) => {
