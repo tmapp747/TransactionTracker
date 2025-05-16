@@ -461,133 +461,131 @@ export default function AuthPage() {
         
         {/* Main card */}
         <Card className="w-full shadow-xl border-0">
-          <CardHeader className="pb-2">
+          <CardContent>
             <Tabs defaultValue="login" value={activeTab} onValueChange={setActiveTab} className="w-full">
               <TabsList className="grid w-full grid-cols-2 mb-6">
                 <TabsTrigger value="login" className="text-sm">Login</TabsTrigger>
                 <TabsTrigger value="register" className="text-sm">Register</TabsTrigger>
               </TabsList>
-            </Tabs>
-          </CardHeader>
-          
-          <CardContent>
-            <TabsContent value="login" className="mt-0">
-              <Form {...loginForm}>
-                <form
-                  onSubmit={loginForm.handleSubmit(onLoginSubmit)}
-                  className="space-y-4"
-                >
-                  <FormField
-                    control={loginForm.control}
-                    name="username"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Username</FormLabel>
-                        <FormControl>
-                          <Input 
-                            placeholder="Enter your username" 
-                            {...field} 
-                            className="h-11"
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={loginForm.control}
-                    name="password"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Password</FormLabel>
-                        <FormControl>
-                          <Input
-                            type="password"
-                            placeholder="Enter your password"
-                            {...field}
-                            className="h-11"
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <Button
-                    type="submit"
-                    className="w-full h-11 mt-2"
-                    disabled={loginMutation.isPending}
-                  >
-                    {loginMutation.isPending ? (
-                      <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        Signing in...
-                      </>
-                    ) : (
-                      "Sign in"
-                    )}
-                  </Button>
-                </form>
-              </Form>
-              
-              <div className="mt-6 text-center">
-                <p className="text-sm text-muted-foreground">
-                  Don't have an account?{" "}
-                  <Button
-                    variant="link"
-                    className="p-0 h-auto"
-                    onClick={() => setActiveTab("register")}
-                  >
-                    Register here
-                  </Button>
-                </p>
-              </div>
-            </TabsContent>
             
-            <TabsContent value="register" className="mt-0">
-              {registrationStep === "info" && (
-                <div className="mb-4">
-                  <h3 className="text-lg font-medium">Create your account</h3>
-                  <p className="text-sm text-muted-foreground">
-                    Please provide your information to get started
-                  </p>
-                </div>
-              )}
-              
-              {registrationStep === "verify" && (
-                <div className="mb-4">
-                  <h3 className="text-lg font-medium">Verify your account</h3>
-                  <p className="text-sm text-muted-foreground">
-                    Let's verify your membership in the network
-                  </p>
-                </div>
-              )}
-              
-              {registrationStep === "complete" && (
-                <div className="mb-4">
-                  <h3 className="text-lg font-medium">Complete registration</h3>
-                  <p className="text-sm text-muted-foreground">
-                    You're almost there!
-                  </p>
-                </div>
-              )}
-              
-              {getRegisterContent()}
-              
-              {registrationStep === "info" && (
+              <TabsContent value="login" className="mt-0">
+                <Form {...loginForm}>
+                  <form
+                    onSubmit={loginForm.handleSubmit(onLoginSubmit)}
+                    className="space-y-4"
+                  >
+                    <FormField
+                      control={loginForm.control}
+                      name="username"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Username</FormLabel>
+                          <FormControl>
+                            <Input 
+                              placeholder="Enter your username" 
+                              {...field} 
+                              className="h-11"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={loginForm.control}
+                      name="password"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Password</FormLabel>
+                          <FormControl>
+                            <Input
+                              type="password"
+                              placeholder="Enter your password"
+                              {...field}
+                              className="h-11"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <Button
+                      type="submit"
+                      className="w-full h-11 mt-2"
+                      disabled={loginMutation.isPending}
+                    >
+                      {loginMutation.isPending ? (
+                        <>
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          Signing in...
+                        </>
+                      ) : (
+                        "Sign in"
+                      )}
+                    </Button>
+                  </form>
+                </Form>
+                
                 <div className="mt-6 text-center">
                   <p className="text-sm text-muted-foreground">
-                    Already have an account?{" "}
+                    Don't have an account?{" "}
                     <Button
                       variant="link"
                       className="p-0 h-auto"
-                      onClick={() => setActiveTab("login")}
+                      onClick={() => setActiveTab("register")}
                     >
-                      Login here
+                      Register here
                     </Button>
                   </p>
                 </div>
-              )}
-            </TabsContent>
+              </TabsContent>
+              
+              <TabsContent value="register" className="mt-0">
+                {registrationStep === "info" && (
+                  <div className="mb-4">
+                    <h3 className="text-lg font-medium">Create your account</h3>
+                    <p className="text-sm text-muted-foreground">
+                      Please provide your information to get started
+                    </p>
+                  </div>
+                )}
+                
+                {registrationStep === "verify" && (
+                  <div className="mb-4">
+                    <h3 className="text-lg font-medium">Verify your account</h3>
+                    <p className="text-sm text-muted-foreground">
+                      Let's verify your membership in the network
+                    </p>
+                  </div>
+                )}
+                
+                {registrationStep === "complete" && (
+                  <div className="mb-4">
+                    <h3 className="text-lg font-medium">Complete registration</h3>
+                    <p className="text-sm text-muted-foreground">
+                      You're almost there!
+                    </p>
+                  </div>
+                )}
+                
+                {getRegisterContent()}
+                
+                {registrationStep === "info" && (
+                  <div className="mt-6 text-center">
+                    <p className="text-sm text-muted-foreground">
+                      Already have an account?{" "}
+                      <Button
+                        variant="link"
+                        className="p-0 h-auto"
+                        onClick={() => setActiveTab("login")}
+                      >
+                        Login here
+                      </Button>
+                    </p>
+                  </div>
+                )}
+              </TabsContent>
+            </Tabs>
           </CardContent>
         </Card>
         
