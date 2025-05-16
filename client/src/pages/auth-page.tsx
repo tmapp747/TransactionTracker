@@ -153,7 +153,7 @@ export default function AuthPage() {
             onSubmit={registerForm.handleSubmit(onRegisterSubmit)}
             className="space-y-4"
           >
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4">
               <FormField
                 control={registerForm.control}
                 name="fullname"
@@ -161,7 +161,7 @@ export default function AuthPage() {
                   <FormItem>
                     <FormLabel>Full Name</FormLabel>
                     <FormControl>
-                      <Input placeholder="Enter your full name" {...field} />
+                      <Input placeholder="Enter your full name" {...field} className="h-11" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -174,7 +174,7 @@ export default function AuthPage() {
                   <FormItem>
                     <FormLabel>Username <span className="text-destructive">*</span></FormLabel>
                     <FormControl>
-                      <Input placeholder="Casino username (required)" {...field} />
+                      <Input placeholder="Casino username (required)" {...field} className="h-11" />
                     </FormControl>
                     <FormDescription>
                       Your casino system username
@@ -183,9 +183,7 @@ export default function AuthPage() {
                   </FormItem>
                 )}
               />
-            </div>
-            
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+
               <FormField
                 control={registerForm.control}
                 name="email"
@@ -197,6 +195,7 @@ export default function AuthPage() {
                         type="email" 
                         placeholder="Enter your email" 
                         {...field} 
+                        className="h-11"
                       />
                     </FormControl>
                     <FormMessage />
@@ -213,6 +212,7 @@ export default function AuthPage() {
                       <Input 
                         placeholder="Enter your contact number" 
                         {...field} 
+                        className="h-11"
                       />
                     </FormControl>
                     <FormMessage />
@@ -221,7 +221,7 @@ export default function AuthPage() {
               />
             </div>
             
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4">
               <FormField
                 control={registerForm.control}
                 name="teamName"
@@ -233,6 +233,7 @@ export default function AuthPage() {
                         placeholder="Optional: Enter your team name" 
                         {...field} 
                         value={field.value || ""}
+                        className="h-11"
                       />
                     </FormControl>
                     <FormMessage />
@@ -250,7 +251,7 @@ export default function AuthPage() {
                       defaultValue={field.value}
                     >
                       <FormControl>
-                        <SelectTrigger>
+                        <SelectTrigger className="h-11">
                           <SelectValue placeholder="Select your role" />
                         </SelectTrigger>
                       </FormControl>
@@ -264,7 +265,7 @@ export default function AuthPage() {
                       </SelectContent>
                     </Select>
                     <FormDescription>
-                      Select your role in the hierarchy (higher roles require approval)
+                      Select your role in the hierarchy
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
@@ -272,7 +273,7 @@ export default function AuthPage() {
               />
             </div>
             
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4">
               <FormField
                 control={registerForm.control}
                 name="password"
@@ -284,6 +285,7 @@ export default function AuthPage() {
                         type="password"
                         placeholder="Create a password"
                         {...field}
+                        className="h-11"
                       />
                     </FormControl>
                     <FormMessage />
@@ -301,6 +303,7 @@ export default function AuthPage() {
                         type="password"
                         placeholder="Confirm your password"
                         {...field}
+                        className="h-11"
                       />
                     </FormControl>
                     <FormMessage />
@@ -311,7 +314,7 @@ export default function AuthPage() {
             
             <Button
               type="submit"
-              className="w-full"
+              className="w-full h-11"
               disabled={registerMutation.isPending}
             >
               Continue to Verification <ChevronRight className="h-4 w-4 ml-1" />
@@ -354,7 +357,7 @@ export default function AuthPage() {
               type="button" 
               variant="outline"
               onClick={() => setRegistrationStep("info")}
-              className="flex-1"
+              className="flex-1 h-11"
             >
               <ChevronLeft className="h-4 w-4 mr-1" /> Back
             </Button>
@@ -362,7 +365,7 @@ export default function AuthPage() {
             <Button 
               type="button" 
               onClick={onVerifyHierarchy}
-              className="flex-1"
+              className="flex-1 h-11"
               disabled={verifyHierarchyMutation.isPending}
             >
               {verifyHierarchyMutation.isPending ? (
@@ -419,7 +422,7 @@ export default function AuthPage() {
                 >
                   <Button
                     type="submit"
-                    className="w-full"
+                    className="w-full h-11"
                     disabled={registerMutation.isPending}
                   >
                     {registerMutation.isPending ? (
@@ -441,153 +444,158 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-secondary-50 to-primary-50 p-4">
-      <div className="flex flex-col lg:flex-row w-full max-w-6xl rounded-2xl shadow-2xl overflow-hidden">
-        <div className="lg:w-1/2 bg-white p-8 lg:p-12">
-          <div className="flex items-center space-x-3 mb-8">
-            <Logo height={60} width={60} />
-            <span className="font-bold text-2xl bg-clip-text text-transparent bg-gradient-to-r from-primary-600 to-primary-400">TMPay</span>
+    <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-r from-primary-50 to-primary-100 p-4">
+      <div className="w-full max-w-md">
+        {/* Logo and header - centered at the top */}
+        <div className="flex flex-col items-center justify-center mb-8">
+          <div className="bg-white p-4 rounded-full shadow-lg mb-4">
+            <Logo height={70} width={70} />
           </div>
-
-          <Tabs defaultValue="login" value={activeTab} onValueChange={setActiveTab}>
-            <TabsList className="grid w-full grid-cols-2 mb-8 p-1 bg-secondary-100/50">
-              <TabsTrigger value="login" className="rounded-md text-sm">Login</TabsTrigger>
-              <TabsTrigger value="register" className="rounded-md text-sm">Register</TabsTrigger>
-            </TabsList>
-            
-            <TabsContent value="login">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Login to your account</CardTitle>
-                  <CardDescription>
-                    Enter your credentials to access the transaction manager.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <Form {...loginForm}>
-                    <form
-                      onSubmit={loginForm.handleSubmit(onLoginSubmit)}
-                      className="space-y-4"
-                    >
-                      <FormField
-                        control={loginForm.control}
-                        name="username"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Username</FormLabel>
-                            <FormControl>
-                              <Input placeholder="Enter your username" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={loginForm.control}
-                        name="password"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Password</FormLabel>
-                            <FormControl>
-                              <Input
-                                type="password"
-                                placeholder="Enter your password"
-                                {...field}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <Button
-                        type="submit"
-                        className="w-full"
-                        disabled={loginMutation.isPending}
-                      >
-                        {loginMutation.isPending ? (
-                          <>
-                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            Logging in...
-                          </>
-                        ) : (
-                          "Login"
-                        )}
-                      </Button>
-                    </form>
-                  </Form>
-                </CardContent>
-                <CardFooter className="flex justify-center">
-                  <Button
-                    variant="link"
-                    onClick={() => setActiveTab("register")}
-                  >
-                    Don't have an account? Register
-                  </Button>
-                </CardFooter>
-              </Card>
-            </TabsContent>
-            
-            <TabsContent value="register">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Create an account</CardTitle>
-                  <CardDescription>
-                    Register to start using the TMPay transaction manager.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  {getRegisterContent()}
-                </CardContent>
-                <CardFooter className="flex justify-center">
-                  <Button
-                    variant="link"
-                    onClick={() => setActiveTab("login")}
-                  >
-                    Already have an account? Login
-                  </Button>
-                </CardFooter>
-              </Card>
-            </TabsContent>
-          </Tabs>
+          <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary-600 to-primary-800">
+            TMPay
+          </h1>
+          <p className="text-primary-700 mt-2 text-center max-w-xs">
+            Transaction management system for casino networks
+          </p>
         </div>
         
-        <div className="hidden lg:block lg:w-1/2 bg-gradient-to-r from-primary-600 to-primary-700 p-12 text-white">
-          <div className="h-full flex flex-col justify-center">
-            <div className="flex items-center space-x-4 mb-8">
-              <Logo height={80} width={80} className="bg-white p-2 rounded-lg" />
-              <h2 className="text-3xl font-bold">TMPay</h2>
-            </div>
-            <h3 className="text-2xl font-bold mb-4">Transaction Manager</h3>
-            <p className="text-lg mb-8">
-              Streamline and automate deposit and withdrawal processes for agents and players in your casino network.
-            </p>
-            
-            <div className="space-y-6">
-              <div className="flex items-start space-x-3">
-                <div className="bg-white/20 rounded-full p-2">
-                  <CreditCard className="h-5 w-5" />
-                </div>
-                <div>
-                  <h3 className="font-semibold mb-1">Efficient Transaction Processing</h3>
-                  <p className="text-sm text-white/80">
-                    Submit deposit and withdrawal requests with ease and track their status in real-time.
-                  </p>
-                </div>
-              </div>
+        {/* Main card */}
+        <Card className="w-full shadow-xl border-0">
+          <CardHeader className="pb-2">
+            <Tabs defaultValue="login" value={activeTab} onValueChange={setActiveTab} className="w-full">
+              <TabsList className="grid w-full grid-cols-2 mb-6">
+                <TabsTrigger value="login" className="text-sm">Login</TabsTrigger>
+                <TabsTrigger value="register" className="text-sm">Register</TabsTrigger>
+              </TabsList>
+            </Tabs>
+          </CardHeader>
+          
+          <CardContent>
+            <TabsContent value="login" className="mt-0">
+              <Form {...loginForm}>
+                <form
+                  onSubmit={loginForm.handleSubmit(onLoginSubmit)}
+                  className="space-y-4"
+                >
+                  <FormField
+                    control={loginForm.control}
+                    name="username"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Username</FormLabel>
+                        <FormControl>
+                          <Input 
+                            placeholder="Enter your username" 
+                            {...field} 
+                            className="h-11"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={loginForm.control}
+                    name="password"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Password</FormLabel>
+                        <FormControl>
+                          <Input
+                            type="password"
+                            placeholder="Enter your password"
+                            {...field}
+                            className="h-11"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <Button
+                    type="submit"
+                    className="w-full h-11 mt-2"
+                    disabled={loginMutation.isPending}
+                  >
+                    {loginMutation.isPending ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        Signing in...
+                      </>
+                    ) : (
+                      "Sign in"
+                    )}
+                  </Button>
+                </form>
+              </Form>
               
-              <div className="flex items-start space-x-3">
-                <div className="bg-white/20 rounded-full p-2">
-                  <Network className="h-5 w-5" />
-                </div>
-                <div>
-                  <h3 className="font-semibold mb-1">Hierarchy Management</h3>
-                  <p className="text-sm text-white/80">
-                    Access controls based on your role within the casino's organization structure.
+              <div className="mt-6 text-center">
+                <p className="text-sm text-muted-foreground">
+                  Don't have an account?{" "}
+                  <Button
+                    variant="link"
+                    className="p-0 h-auto"
+                    onClick={() => setActiveTab("register")}
+                  >
+                    Register here
+                  </Button>
+                </p>
+              </div>
+            </TabsContent>
+            
+            <TabsContent value="register" className="mt-0">
+              {registrationStep === "info" && (
+                <div className="mb-4">
+                  <h3 className="text-lg font-medium">Create your account</h3>
+                  <p className="text-sm text-muted-foreground">
+                    Please provide your information to get started
                   </p>
                 </div>
-              </div>
-            </div>
-          </div>
+              )}
+              
+              {registrationStep === "verify" && (
+                <div className="mb-4">
+                  <h3 className="text-lg font-medium">Verify your account</h3>
+                  <p className="text-sm text-muted-foreground">
+                    Let's verify your membership in the network
+                  </p>
+                </div>
+              )}
+              
+              {registrationStep === "complete" && (
+                <div className="mb-4">
+                  <h3 className="text-lg font-medium">Complete registration</h3>
+                  <p className="text-sm text-muted-foreground">
+                    You're almost there!
+                  </p>
+                </div>
+              )}
+              
+              {getRegisterContent()}
+              
+              {registrationStep === "info" && (
+                <div className="mt-6 text-center">
+                  <p className="text-sm text-muted-foreground">
+                    Already have an account?{" "}
+                    <Button
+                      variant="link"
+                      className="p-0 h-auto"
+                      onClick={() => setActiveTab("login")}
+                    >
+                      Login here
+                    </Button>
+                  </p>
+                </div>
+              )}
+            </TabsContent>
+          </CardContent>
+        </Card>
+        
+        {/* Footer */}
+        <div className="mt-8 text-center">
+          <p className="text-xs text-primary-800/70">
+            © {new Date().getFullYear()} TMPay. All rights reserved.
+          </p>
         </div>
       </div>
     </div>
