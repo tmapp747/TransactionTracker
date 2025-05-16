@@ -441,18 +441,18 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-secondary-50 p-4">
-      <div className="flex flex-col lg:flex-row w-full max-w-6xl bg-white rounded-lg shadow-lg overflow-hidden">
-        <div className="lg:w-1/2 p-8 lg:p-12">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-secondary-50 to-primary-50 p-4">
+      <div className="flex flex-col lg:flex-row w-full max-w-6xl rounded-2xl shadow-2xl overflow-hidden">
+        <div className="lg:w-1/2 bg-white p-8 lg:p-12">
           <div className="flex items-center space-x-3 mb-8">
             <Logo height={60} width={60} />
-            <span className="font-semibold text-2xl text-secondary-900">TMPay</span>
+            <span className="font-bold text-2xl bg-clip-text text-transparent bg-gradient-to-r from-primary-600 to-primary-400">TMPay</span>
           </div>
 
           <Tabs defaultValue="login" value={activeTab} onValueChange={setActiveTab}>
-            <TabsList className="grid w-full grid-cols-2 mb-8">
-              <TabsTrigger value="login">Login</TabsTrigger>
-              <TabsTrigger value="register">Register</TabsTrigger>
+            <TabsList className="grid w-full grid-cols-2 mb-8 p-1 bg-secondary-100/50">
+              <TabsTrigger value="login" className="rounded-md text-sm">Login</TabsTrigger>
+              <TabsTrigger value="register" className="rounded-md text-sm">Register</TabsTrigger>
             </TabsList>
             
             <TabsContent value="login">
