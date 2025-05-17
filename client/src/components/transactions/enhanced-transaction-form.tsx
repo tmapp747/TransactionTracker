@@ -15,14 +15,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Loader2 } from "lucide-react";
 
@@ -148,9 +140,6 @@ export function EnhancedTransactionForm({ type, onSuccess, onCancel }: Transacti
       });
       
       queryClient.invalidateQueries({ queryKey: ["/api/transactions"] });
-      
-      // In a real implementation, we might redirect automatically
-      // window.location.href = data.paymentUrl;
     },
     onError: (error: Error) => {
       toast({
@@ -313,56 +302,90 @@ export function EnhancedTransactionForm({ type, onSuccess, onCancel }: Transacti
         
         <TabsContent value="manual">
           <form onSubmit={handleManualSubmit}>
-            <CardContent className="space-y-4">
+            <div className="space-y-6">
+              {/* Amount input with currency indicator */}
               <div className="space-y-2">
                 <Label htmlFor="amount">Amount (₱)</Label>
-                <Input
-                  id="amount"
-                  type="text"
-                  value={amount}
-                  onChange={handleAmountChange}
-                  placeholder="0.00"
-                  required
-                />
+                <div className="relative">
+                  <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                    <span className="text-gray-500">₱</span>
+                  </div>
+                  <Input
+                    id="amount"
+                    type="text"
+                    value={amount}
+                    onChange={handleAmountChange}
+                    placeholder="0.00"
+                    className="pl-8 h-10"
+                    required
+                  />
+                </div>
               </div>
               
+              {/* Payment method selection */}
               <div className="space-y-2">
                 <Label htmlFor="payment-method">Payment Method</Label>
                 <Select
                   value={selectedPaymentMethodId}
                   onValueChange={setSelectedPaymentMethodId}
                 >
-                  <SelectTrigger id="payment-method">
+                  <SelectTrigger id="payment-method" className="h-10">
                     <SelectValue placeholder="Select payment method" />
                   </SelectTrigger>
                   <SelectContent>
                     {manualMethods.length === 0 && (
-                      <div className="p-2 text-sm text-muted-foreground">
+                      <div className="p-3 text-sm text-muted-foreground">
                         No payment methods available
                       </div>
                     )}
                     {manualMethods.map((method) => (
                       <SelectItem key={method.id} value={method.id}>
-                        {method.name}
+                        <div className="flex items-center">
+                          <span>{method.name}</span>
+                        </div>
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </div>
               
+              {/* Payment method details card */}
               {selectedPaymentMethod && (
-                <div className="p-3 bg-muted rounded-md text-sm">
-                  <p><strong>Processing Fee:</strong> {selectedPaymentMethod.processingFee}</p>
-                  <p><strong>Transfer Time:</strong> {selectedPaymentMethod.transferTime}</p>
-                  {selectedPaymentMethod.minAmount && (
-                    <p><strong>Minimum Amount:</strong> ₱{selectedPaymentMethod.minAmount}</p>
-                  )}
-                  {selectedPaymentMethod.maxAmount && (
-                    <p><strong>Maximum Amount:</strong> ₱{selectedPaymentMethod.maxAmount}</p>
-                  )}
+                <div className="p-4 bg-muted/50 rounded-lg border border-muted-foreground/20">
+                  <div className="flex items-center gap-2 mb-2 text-primary-700">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-info">
+                      <circle cx="12" cy="12" r="10" />
+                      <path d="M12 16v-4" />
+                      <path d="M12 8h.01" />
+                    </svg>
+                    <h3 className="font-medium">Payment Method Details</h3>
+                  </div>
+                  <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                    <div>
+                      <p className="text-muted-foreground">Processing Fee:</p>
+                      <p className="font-medium">{selectedPaymentMethod.processingFee}</p>
+                    </div>
+                    <div>
+                      <p className="text-muted-foreground">Transfer Time:</p>
+                      <p className="font-medium">{selectedPaymentMethod.transferTime}</p>
+                    </div>
+                    {selectedPaymentMethod.minAmount && (
+                      <div>
+                        <p className="text-muted-foreground">Minimum Amount:</p>
+                        <p className="font-medium">₱{selectedPaymentMethod.minAmount}</p>
+                      </div>
+                    )}
+                    {selectedPaymentMethod.maxAmount && (
+                      <div>
+                        <p className="text-muted-foreground">Maximum Amount:</p>
+                        <p className="font-medium">₱{selectedPaymentMethod.maxAmount}</p>
+                      </div>
+                    )}
+                  </div>
                 </div>
               )}
               
+              {/* Company account selector for deposits */}
               {type === 'deposit' && (
                 <div className="space-y-2">
                   <Label htmlFor="admin-account">Company Account</Label>
@@ -370,28 +393,31 @@ export function EnhancedTransactionForm({ type, onSuccess, onCancel }: Transacti
                     value={selectedBankAccountId}
                     onValueChange={setSelectedBankAccountId}
                   >
-                    <SelectTrigger id="admin-account">
+                    <SelectTrigger id="admin-account" className="h-10">
                       <SelectValue placeholder="Select company account" />
                     </SelectTrigger>
                     <SelectContent>
                       {adminBankAccounts.length === 0 && (
-                        <div className="p-2 text-sm text-muted-foreground">
+                        <div className="p-3 text-sm text-muted-foreground">
                           No company accounts available
                         </div>
                       )}
                       {adminBankAccounts.map((account) => (
                         <SelectItem key={account.id} value={account.id.toString()}>
-                          {account.bankName} - {account.accountNumber}
+                          <div className="flex items-center">
+                            <span>{account.bankName} - {account.accountNumber}</span>
+                          </div>
                         </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-xs text-muted-foreground mt-1">
                     Send your payment to this account and upload the receipt below.
                   </p>
                 </div>
               )}
               
+              {/* User account selector for withdrawals */}
               {type === 'withdrawal' && (
                 <div className="space-y-2">
                   <Label htmlFor="user-account">Your Bank Account</Label>
@@ -399,40 +425,50 @@ export function EnhancedTransactionForm({ type, onSuccess, onCancel }: Transacti
                     value={selectedBankAccountId}
                     onValueChange={setSelectedBankAccountId}
                   >
-                    <SelectTrigger id="user-account">
+                    <SelectTrigger id="user-account" className="h-10">
                       <SelectValue placeholder="Select your account" />
                     </SelectTrigger>
                     <SelectContent>
                       {userBankAccounts.length === 0 && (
-                        <div className="p-2 text-sm text-muted-foreground">
+                        <div className="p-3 text-sm text-muted-foreground">
                           No bank accounts available
                         </div>
                       )}
                       {userBankAccounts.map((account) => (
                         <SelectItem key={account.id} value={account.id.toString()}>
-                          {account.bankName} - {account.accountNumber}
+                          <div className="flex items-center">
+                            <span>{account.bankName} - {account.accountNumber}</span>
+                          </div>
                         </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    We'll send your funds to this account.
+                  </p>
                 </div>
               )}
               
+              {/* Receipt upload field for deposits */}
               {type === 'deposit' && (
                 <div className="space-y-2">
                   <Label htmlFor="receipt">Proof of Payment</Label>
-                  <Input
-                    id="receipt"
-                    type="file"
-                    accept="image/*"
-                    onChange={handleFileChange}
-                  />
-                  <p className="text-sm text-muted-foreground">
+                  <div className="border border-input rounded-md p-1 focus-within:ring-1 focus-within:ring-primary">
+                    <Input
+                      id="receipt"
+                      type="file"
+                      accept="image/*"
+                      onChange={handleFileChange}
+                      className="border-0 focus-visible:ring-0 focus-visible:ring-offset-0"
+                    />
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-1">
                     Upload a screenshot or photo of your payment receipt.
                   </p>
                 </div>
               )}
               
+              {/* Notes field */}
               <div className="space-y-2">
                 <Label htmlFor="notes">Notes (Optional)</Label>
                 <Textarea
@@ -440,122 +476,175 @@ export function EnhancedTransactionForm({ type, onSuccess, onCancel }: Transacti
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Any additional information..."
+                  className="resize-none h-20"
                 />
               </div>
-            </CardContent>
+            </div>
             
-            <CardFooter className="flex justify-between">
-              <Button type="button" variant="outline" onClick={onCancel}>
+            <div className="flex justify-between mt-8">
+              <Button type="button" variant="outline" onClick={onCancel} className="h-10">
                 Cancel
               </Button>
               <Button
                 type="submit"
                 disabled={createManualTransactionMutation.isPending}
+                className="h-10"
               >
                 {createManualTransactionMutation.isPending && (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 )}
                 {type === 'deposit' ? 'Submit Deposit' : 'Request Withdrawal'}
               </Button>
-            </CardFooter>
+            </div>
           </form>
         </TabsContent>
         
         <TabsContent value="direct">
           {redirectUrl ? (
-            <CardContent className="space-y-4">
-              <div className="p-4 border rounded-md">
-                <h3 className="font-medium mb-2">Payment Initiated</h3>
-                <p className="text-sm mb-4">
+            <div className="space-y-4">
+              <div className="p-4 border rounded-md bg-green-50 border-green-200">
+                <div className="flex items-center gap-2 mb-2 text-green-700">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-check-circle">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                    <polyline points="22 4 12 14.01 9 11.01" />
+                  </svg>
+                  <h3 className="font-medium">Payment Initiated</h3>
+                </div>
+                <p className="text-sm mb-4 text-green-700">
                   Your payment has been initiated. Click the button below to proceed to the payment gateway:
                 </p>
-                <div className="bg-muted p-3 rounded-md text-xs font-mono break-all mb-4">
+                <div className="bg-white p-3 rounded-md text-xs font-mono break-all mb-4 border border-green-200">
                   {redirectUrl}
                 </div>
-                <Button onClick={() => window.open(redirectUrl, '_blank')} className="w-full">
+                <Button 
+                  onClick={() => window.open(redirectUrl, '_blank')} 
+                  className="w-full bg-green-600 hover:bg-green-700 h-10"
+                >
                   Proceed to Payment Gateway
                 </Button>
               </div>
-            </CardContent>
+            </div>
           ) : (
             <form onSubmit={handleDirectSubmit}>
-              <CardContent className="space-y-4">
+              <div className="space-y-6">
+                {/* Amount input with currency indicator */}
                 <div className="space-y-2">
                   <Label htmlFor="direct-amount">Amount (₱)</Label>
-                  <Input
-                    id="direct-amount"
-                    type="text"
-                    value={amount}
-                    onChange={handleAmountChange}
-                    placeholder="0.00"
-                    required
-                  />
+                  <div className="relative">
+                    <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                      <span className="text-gray-500">₱</span>
+                    </div>
+                    <Input
+                      id="direct-amount"
+                      type="text"
+                      value={amount}
+                      onChange={handleAmountChange}
+                      placeholder="0.00"
+                      className="pl-8 h-10"
+                      required
+                    />
+                  </div>
                 </div>
                 
+                {/* Payment method selection */}
                 <div className="space-y-2">
                   <Label htmlFor="direct-payment-method">Online Payment Method</Label>
                   <Select
                     value={selectedPaymentMethodId}
                     onValueChange={setSelectedPaymentMethodId}
                   >
-                    <SelectTrigger id="direct-payment-method">
+                    <SelectTrigger id="direct-payment-method" className="h-10">
                       <SelectValue placeholder="Select payment method" />
                     </SelectTrigger>
                     <SelectContent>
                       {directMethods.length === 0 && (
-                        <div className="p-2 text-sm text-muted-foreground">
+                        <div className="p-3 text-sm text-muted-foreground">
                           No direct payment methods available
                         </div>
                       )}
                       {directMethods.map((method) => (
                         <SelectItem key={method.id} value={method.id}>
-                          {method.name}
+                          <div className="flex items-center">
+                            <span>{method.name}</span>
+                          </div>
                         </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
                 </div>
                 
+                {/* Payment method details */}
                 {selectedPaymentMethod && (
-                  <div className="p-3 bg-muted rounded-md text-sm">
-                    <p><strong>Processing Fee:</strong> {selectedPaymentMethod.processingFee}</p>
-                    <p><strong>Transfer Time:</strong> {selectedPaymentMethod.transferTime}</p>
-                    {selectedPaymentMethod.minAmount && (
-                      <p><strong>Minimum Amount:</strong> ₱{selectedPaymentMethod.minAmount}</p>
-                    )}
-                    {selectedPaymentMethod.maxAmount && (
-                      <p><strong>Maximum Amount:</strong> ₱{selectedPaymentMethod.maxAmount}</p>
-                    )}
+                  <div className="p-4 bg-muted/50 rounded-lg border border-muted-foreground/20">
+                    <div className="flex items-center gap-2 mb-2 text-primary-700">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-info">
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M12 16v-4" />
+                        <path d="M12 8h.01" />
+                      </svg>
+                      <h3 className="font-medium">Payment Method Details</h3>
+                    </div>
+                    <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                      <div>
+                        <p className="text-muted-foreground">Processing Fee:</p>
+                        <p className="font-medium">{selectedPaymentMethod.processingFee}</p>
+                      </div>
+                      <div>
+                        <p className="text-muted-foreground">Transfer Time:</p>
+                        <p className="font-medium">{selectedPaymentMethod.transferTime}</p>
+                      </div>
+                      {selectedPaymentMethod.minAmount && (
+                        <div>
+                          <p className="text-muted-foreground">Minimum Amount:</p>
+                          <p className="font-medium">₱{selectedPaymentMethod.minAmount}</p>
+                        </div>
+                      )}
+                      {selectedPaymentMethod.maxAmount && (
+                        <div>
+                          <p className="text-muted-foreground">Maximum Amount:</p>
+                          <p className="font-medium">₱{selectedPaymentMethod.maxAmount}</p>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 )}
                 
-                <div className="p-3 border border-primary/20 bg-primary/5 rounded-md">
-                  <p className="text-sm">
-                    {type === 'deposit'
-                      ? 'You will be redirected to our secure payment gateway to complete your deposit.'
-                      : 'You will be redirected to our secure payment gateway to complete your withdrawal.'}
-                  </p>
+                {/* Information notice */}
+                <div className="p-4 border border-blue-200 bg-blue-50 rounded-md">
+                  <div className="flex items-start gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-info text-blue-600 mt-0.5">
+                      <circle cx="12" cy="12" r="10" />
+                      <path d="M12 16v-4" />
+                      <path d="M12 8h.01" />
+                    </svg>
+                    <p className="text-sm text-blue-700">
+                      {type === 'deposit'
+                        ? 'You will be redirected to our secure payment gateway to complete your deposit. The funds will be credited to your account immediately after payment is confirmed.'
+                        : 'You will be redirected to our secure payment gateway to complete your withdrawal. Funds will be transferred to your selected payment method.'}
+                    </p>
+                  </div>
                 </div>
-              </CardContent>
+              </div>
               
-              <CardFooter className="flex justify-between">
-                <Button type="button" variant="outline" onClick={onCancel}>
+              <div className="flex justify-between mt-8">
+                <Button type="button" variant="outline" onClick={onCancel} className="h-10">
                   Cancel
                 </Button>
                 <Button
                   type="submit"
                   disabled={createDirectPaymentMutation.isPending || !selectedPaymentMethodId}
+                  className="h-10"
                 >
                   {createDirectPaymentMutation.isPending && (
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   )}
-                  Proceed to Payment
+                  {type === 'deposit' ? 'Proceed to Payment' : 'Proceed to Withdrawal'}
                 </Button>
-              </CardFooter>
+              </div>
             </form>
           )}
         </TabsContent>
       </Tabs>
-    </Card>
+    </div>
   );
 }
