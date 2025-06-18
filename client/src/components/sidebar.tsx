@@ -22,7 +22,8 @@ import {
   Clock,
   Link as LinkIcon,
   UserCheck,
-  PieChart
+  PieChart,
+  Wallet
 } from "lucide-react";
 
 export function Sidebar() {

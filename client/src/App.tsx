@@ -18,6 +18,7 @@ import SettingsPage from "@/pages/settings-page";
 import AdminShiftsPage from "@/pages/admin-shifts-page";
 import IntegrationsPage from "@/pages/integrations-page";
 import RebateAnalyticsPage from "@/pages/rebate-analytics-page";
+import BalanceOverviewPage from "@/pages/balance-overview-page";
 import CountryManagerDashboard from "@/pages/country-manager-dashboard";
 import RegionalManagerDashboard from "@/pages/regional-manager-dashboard";
 import CityManagerDashboard from "@/pages/city-manager-dashboard";
@@ -66,6 +67,7 @@ function Router() {
       <ProtectedRoute path="/reports" component={ReportsPage} />
       <ProtectedRoute path="/admin-shifts" component={AdminShiftsPage} />
       <ProtectedRoute path="/integrations" component={IntegrationsPage} />
+      <ProtectedRoute path="/balance" component={BalanceOverviewPage} />
       <ProtectedRoute path="/profile" component={ProfilePage} />
       <ProtectedRoute path="/settings" component={SettingsPage} />
       <Route component={NotFound} />
