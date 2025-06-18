@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Layout } from "@/components/layout";
 import { useAuth } from "@/hooks/use-auth";
+import { useToast } from "@/hooks/use-toast";
 import { MetricCard } from "@/components/dashboard/metric-card";
 import { TransactionDistribution } from "@/components/dashboard/transaction-distribution";
 import { RecentActivity } from "@/components/dashboard/recent-activity";
@@ -30,17 +31,21 @@ import { Transaction, User, BankAccount, RebatesSummary as RebatesSummaryType } 
 
 export default function DashboardPage() {
   const { user } = useAuth();
+  const { toast } = useToast();
   const [showTransactionForm, setShowTransactionForm] = useState(false);
   const [currentTransactionPage, setCurrentTransactionPage] = useState(1);
   const [transactionFilter, setTransactionFilter] = useState("all");
   const [selectedTransaction, setSelectedTransaction] = useState<Transaction | null>(null);
   const [showBalanceHistory, setShowBalanceHistory] = useState(false);
+  const [previousTransactionCount, setPreviousTransactionCount] = useState(0);
   const transactionPageSize = 5;
 
-  // Fetch transactions
+  // Fetch transactions with real-time polling for admin
   const { data: transactions = [] } = useQuery<Transaction[], Error>({
     queryKey: ["/api/transactions"],
     enabled: !!user,
+    refetchInterval: user?.role === "admin" ? 5000 : 30000, // Admin polls every 5 seconds, others every 30 seconds
+    refetchIntervalInBackground: true,
   });
 
   // Fetch users (needed for displaying user details in transactions)
