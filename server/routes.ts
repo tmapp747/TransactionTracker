@@ -1305,6 +1305,136 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json(summary);
   });
 
+  // Balance transfer route
+  app.post("/api/balance/transfer", async (req, res) => {
+    if (!req.isAuthenticated()) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    try {
+      const { recipientId, amount, reason, notes } = req.body;
+      const senderId = req.user.id;
+
+      // Validate input
+      if (!recipientId || !amount || !reason || amount <= 0) {
+        return res.status(400).json({ message: "Invalid transfer data" });
+      }
+
+      // Check sender's balance
+      const senderBalance = await storage.getUserBalance(senderId);
+      if (!senderBalance) {
+        return res.status(400).json({ message: "Sender balance not found" });
+      }
+
+      const currentBalance = parseFloat(senderBalance.currentBalance);
+      const pendingWithdrawals = parseFloat(senderBalance.pendingWithdrawals);
+      const availableBalance = currentBalance - pendingWithdrawals;
+
+      if (amount > availableBalance) {
+        return res.status(400).json({ message: "Insufficient balance" });
+      }
+
+      // Verify recipient exists
+      const recipient = await storage.getUser(recipientId);
+      if (!recipient) {
+        return res.status(404).json({ message: "Recipient not found" });
+      }
+
+      // Create or get recipient balance
+      let recipientBalance = await storage.getUserBalance(recipientId);
+      if (!recipientBalance) {
+        recipientBalance = await storage.createUserBalance({
+          userId: recipientId,
+          currentBalance: "0",
+          pendingDeposits: "0",
+          pendingWithdrawals: "0",
+          totalDeposited: "0",
+          totalWithdrawn: "0"
+        });
+      }
+
+      // Perform the transfer
+      const newSenderBalance = currentBalance - amount;
+      const newRecipientBalance = parseFloat(recipientBalance.currentBalance) + amount;
+
+      await storage.updateUserBalance(senderId, {
+        currentBalance: newSenderBalance.toString()
+      });
+
+      await storage.updateUserBalance(recipientId, {
+        currentBalance: newRecipientBalance.toString()
+      });
+
+      // Create transfer record as transactions
+      const transferOutTransaction = await storage.createTransaction({
+        userId: senderId,
+        type: "withdrawal",
+        amount: amount.toString(),
+        status: "approved",
+        paymentMethod: "internal_transfer",
+        adminNotes: `Transfer to ${recipient.fullname} (${recipient.username}) - ${reason}${notes ? ': ' + notes : ''}`,
+        adminId: senderId,
+        processedAt: new Date()
+      });
+
+      const transferInTransaction = await storage.createTransaction({
+        userId: recipientId,
+        type: "deposit",
+        amount: amount.toString(),
+        status: "approved",
+        paymentMethod: "internal_transfer",
+        adminNotes: `Transfer from ${req.user.fullname} (${req.user.username}) - ${reason}${notes ? ': ' + notes : ''}`,
+        adminId: senderId,
+        processedAt: new Date()
+      });
+
+      // Notify recipient
+      await storage.createNotification({
+        userId: recipientId,
+        message: `You received ₱${amount.toLocaleString()} from ${req.user.fullname}. Reason: ${reason}`
+      });
+
+      // Notify sender
+      await storage.createNotification({
+        userId: senderId,
+        message: `Transfer of ₱${amount.toLocaleString()} to ${recipient.fullname} completed successfully.`
+      });
+
+      res.json({
+        success: true,
+        transferOut: transferOutTransaction,
+        transferIn: transferInTransaction,
+        message: "Transfer completed successfully"
+      });
+    } catch (error) {
+      console.error("Transfer error:", error);
+      res.status(500).json({ message: "Transfer failed", error: error instanceof Error ? error.message : String(error) });
+    }
+  });
+
+  // Get users eligible for transfers
+  app.get("/api/users/transfer-eligible", async (req, res) => {
+    if (!req.isAuthenticated()) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    try {
+      const allUsers = await storage.getAllUsers();
+      
+      // Filter out self and get approved users
+      const eligibleUsers = allUsers.filter(user => 
+        user.id !== req.user.id && 
+        user.isApproved &&
+        user.role !== "super_admin"
+      );
+
+      res.json(eligibleUsers);
+    } catch (error) {
+      console.error("Error fetching eligible users:", error);
+      res.status(500).json({ message: "Failed to fetch eligible users" });
+    }
+  });
+
   // Notification routes
   app.get("/api/notifications", async (req, res) => {
     if (!req.isAuthenticated()) {
