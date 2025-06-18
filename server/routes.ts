@@ -404,14 +404,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Transaction routes
-  app.post("/api/transactions", async (req, res) => {
+  // Transaction routes with file upload support
+  app.post("/api/transactions", handleReceiptUpload, async (req, res) => {
     if (!req.isAuthenticated()) {
       return res.status(401).json({ message: "Unauthorized" });
     }
     
     try {
-      const transactionData = insertTransactionSchema.parse(req.body);
+      // Handle both JSON and FormData submissions
+      let transactionData;
+      
+      if (req.file || Object.keys(req.body).length > 0) {
+        // FormData submission (with or without file)
+        transactionData = {
+          type: req.body.type,
+          amount: req.body.amount,
+          paymentMethod: req.body.paymentMethod,
+          bankAccountId: req.body.bankAccountId ? parseInt(req.body.bankAccountId) : undefined,
+          notes: req.body.notes || undefined,
+        };
+      } else {
+        // JSON submission
+        transactionData = req.body;
+      }
+      
+      // Validate the transaction data
+      transactionData = insertTransactionSchema.parse(transactionData);
       
       // Set user ID from authenticated user if not an admin
       if (req.user.role !== "admin" && req.user.role !== "loader") {
@@ -456,6 +474,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
             });
           }
         }
+      }
+      
+      // Add receipt image URL if file was uploaded
+      if (req.file) {
+        transactionData.receiptImageUrl = `/uploads/${req.file.filename}`;
       }
       
       const transaction = await storage.createTransaction(transactionData);

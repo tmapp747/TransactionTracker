@@ -77,6 +77,44 @@ export default function DashboardPage() {
 
   const pendingTransactions = transactions.filter(t => t.status === "pending").length;
 
+  // Real-time notification effect for admin users
+  useEffect(() => {
+    if (user?.role === "admin" && transactions.length > 0) {
+      // Check if there are new transactions since last count
+      if (previousTransactionCount > 0 && transactions.length > previousTransactionCount) {
+        const newTransactions = transactions.slice(0, transactions.length - previousTransactionCount);
+        const newPlayerTransactions = newTransactions.filter(t => {
+          const transactionUser = users.find(u => u.id === t.userId);
+          return transactionUser && transactionUser.role === "player";
+        });
+
+        if (newPlayerTransactions.length > 0) {
+          // Show notification for new player transactions
+          newPlayerTransactions.forEach(transaction => {
+            const transactionUser = users.find(u => u.id === transaction.userId);
+            toast({
+              title: "New Transaction Request",
+              description: `${transactionUser?.fullname || 'A player'} submitted a ${transaction.type} request for ₱${parseFloat(transaction.amount.toString()).toLocaleString()}`,
+              duration: 8000,
+            });
+          });
+
+          // Play notification sound (optional)
+          try {
+            const audio = new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DvvWo+BjOD1fPVfzAHL2+9+LmmOgYk');
+            audio.volume = 0.3;
+            audio.play().catch(() => {}); // Ignore audio errors
+          } catch (error) {
+            // Ignore audio errors
+          }
+        }
+      }
+      
+      // Update the previous count
+      setPreviousTransactionCount(transactions.length);
+    }
+  }, [transactions, previousTransactionCount, user, users, toast]);
+
   // Filter transactions based on the selected filter
   const filteredTransactions = transactions.filter(transaction => {
     if (transactionFilter === "all") return true;
