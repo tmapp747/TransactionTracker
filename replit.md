@@ -13,6 +13,47 @@ TMPay Transaction Manager is a comprehensive financial management system for a m
 
 ## Recent Changes
 
+### June 18, 2025 - Advanced Balance Management & Analytics
+**Major Enhancement: Complete Balance Ecosystem with Analytics & Transfers**
+
+✅ **Real-time Admin Notifications**
+- 5-second polling for admin dashboards
+- Instant alerts for new player transactions
+- Sound notifications with toast messages
+- Automatic transaction count tracking
+
+✅ **Enhanced File Upload System**
+- Fixed transaction receipt upload functionality
+- FormData handling in transaction API
+- Proper file storage with receipt URL tracking
+- Support for both manual and enhanced transaction forms
+
+✅ **Advanced Balance Analytics**
+- `BalanceAnalytics` component with comprehensive insights
+- Weekly activity trends with deposit/withdrawal tracking
+- Transaction status breakdown with approval rates
+- Risk assessment with withdrawal ratio analysis
+- Monthly summaries and net flow calculations
+
+✅ **Balance Transfer System**
+- `BalanceTransferModal` for peer-to-peer transfers
+- `/api/balance/transfer` - Secure balance transfers between users
+- `/api/users/transfer-eligible` - Get approved transfer recipients
+- Real-time notifications for both sender and recipient
+- Complete audit trail with transaction records
+
+✅ **Enhanced Balance Overview Page**
+- Four-tab interface: Overview, Analytics, Transfer, Users
+- Quick action buttons for transfers and history
+- Comprehensive balance analytics dashboard
+- User management with search and filtering
+
+✅ **Database Schema Updates**
+- Balance transfer API routes implemented
+- Transaction records for internal transfers
+- Notification system for transfer confirmations
+- User eligibility filtering for transfers
+
 ### December 18, 2024 - Comprehensive Balance Management Implementation
 **Major Feature Addition: Complete Balance Management System**
 
@@ -27,29 +68,11 @@ TMPay Transaction Manager is a comprehensive financial management system for a m
 - `BalanceHistoryModal` - Transaction history with balance progression
 - `BalanceOverviewPage` - Admin dashboard for managing all user balances
 
-✅ **Balance Hook System**
-- `useBalance` - Real-time balance fetching
-- `useBalanceHistory` - Transaction history management
-- `useBalanceAdjustment` - Admin balance adjustment mutations
-- `useCurrentBalance` - Formatted balance utilities
-
 ✅ **Transaction Integration**
 - Pending amounts tracked when transactions created
 - Balance updates when transactions approved/rejected
 - Automatic pending amount adjustments
 - Real-time balance calculations with rebate processing
-
-✅ **Dashboard Integration**
-- Balance card added to main dashboard
-- Balance navigation item in sidebar
-- Admin balance management interface
-- User-specific balance views for non-admin users
-
-✅ **Database Schema**
-- `userBalances` table with comprehensive tracking
-- Current balance, pending deposits/withdrawals
-- Total deposited/withdrawn amounts
-- Automatic balance creation on first transaction
 
 ## Project Architecture
 

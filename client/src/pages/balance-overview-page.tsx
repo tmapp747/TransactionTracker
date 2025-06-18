@@ -339,12 +339,14 @@ export default function BalanceOverviewPage() {
           />
         )}
         {/* Modals */}
-        <BalanceAdjustmentModal
-          isOpen={showAdjustmentModal}
-          onClose={() => setShowAdjustmentModal(false)}
-          user={selectedUser}
-          currentBalance={currentUserBalance}
-        />
+        {selectedUser && (
+          <BalanceAdjustmentModal
+            isOpen={showAdjustmentModal}
+            onClose={() => setShowAdjustmentModal(false)}
+            user={selectedUser}
+            currentBalance={currentUserBalance}
+          />
+        )}
 
         <BalanceHistoryModal
           open={showHistoryModal}
