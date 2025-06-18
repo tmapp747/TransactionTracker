@@ -42,6 +42,14 @@ import {
   AlertDescription,
   AlertTitle,
 } from "@/components/ui/alert";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { 
   CheckCircle2,
   AlertCircle,
@@ -50,7 +58,9 @@ import {
   UserCheck,
   Network,
   ChevronRight,
-  ChevronLeft
+  ChevronLeft,
+  Key,
+  Copy
 } from "lucide-react";
 import { Logo } from "@/components/ui/logo";
 
@@ -68,6 +78,7 @@ export default function AuthPage() {
   const [, navigate] = useLocation();
   const { toast } = useToast();
   const [registrationStep, setRegistrationStep] = useState<"info" | "verify" | "complete">("info");
+  const [credentialsModalOpen, setCredentialsModalOpen] = useState(false);
 
   // Redirect if already logged in
   useEffect(() => {
@@ -87,6 +98,48 @@ export default function AuthPage() {
 
   const onLoginSubmit = (data: LoginFormValues) => {
     loginMutation.mutate(data);
+  };
+
+  // Sample credentials data
+  const sampleCredentials = [
+    {
+      role: "Admin",
+      username: "admin",
+      password: "password",
+      description: "System administrator with full access"
+    },
+    {
+      role: "Test User",
+      username: "testuser",
+      password: "testpass123",
+      description: "Player account for testing"
+    }
+  ];
+
+  const copyToClipboard = async (text: string, type: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast({
+        title: "Copied!",
+        description: `${type} copied to clipboard`,
+      });
+    } catch (err) {
+      toast({
+        title: "Copy failed",
+        description: "Unable to copy to clipboard",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const fillCredentials = (username: string, password: string) => {
+    loginForm.setValue("username", username);
+    loginForm.setValue("password", password);
+    setCredentialsModalOpen(false);
+    toast({
+      title: "Credentials filled",
+      description: "Login form has been populated with the selected credentials",
+    });
   };
 
   // Registration form
@@ -509,20 +562,106 @@ export default function AuthPage() {
                         </FormItem>
                       )}
                     />
-                    <Button
-                      type="submit"
-                      className="w-full h-11 mt-2"
-                      disabled={loginMutation.isPending}
-                    >
-                      {loginMutation.isPending ? (
-                        <>
-                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                          Signing in...
-                        </>
-                      ) : (
-                        "Sign in"
-                      )}
-                    </Button>
+                    <div className="flex gap-2 mt-2">
+                      <Button
+                        type="submit"
+                        className="flex-1 h-11"
+                        disabled={loginMutation.isPending}
+                      >
+                        {loginMutation.isPending ? (
+                          <>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            Signing in...
+                          </>
+                        ) : (
+                          "Sign in"
+                        )}
+                      </Button>
+                      
+                      <Dialog open={credentialsModalOpen} onOpenChange={setCredentialsModalOpen}>
+                        <DialogTrigger asChild>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            className="h-11 px-3"
+                            disabled={loginMutation.isPending}
+                          >
+                            <Key className="h-4 w-4" />
+                          </Button>
+                        </DialogTrigger>
+                        <DialogContent className="sm:max-w-md">
+                          <DialogHeader>
+                            <DialogTitle className="flex items-center gap-2">
+                              <Key className="h-5 w-5" />
+                              Sample Credentials
+                            </DialogTitle>
+                            <DialogDescription>
+                              Use these test accounts to explore the TMPay system features
+                            </DialogDescription>
+                          </DialogHeader>
+                          
+                          <div className="space-y-4 mt-4">
+                            {sampleCredentials.map((cred, index) => (
+                              <div key={index} className="border rounded-lg p-4 space-y-3">
+                                <div className="flex items-center justify-between">
+                                  <h4 className="font-medium text-sm">{cred.role}</h4>
+                                  <Button
+                                    size="sm"
+                                    onClick={() => fillCredentials(cred.username, cred.password)}
+                                    className="h-8"
+                                  >
+                                    Use Account
+                                  </Button>
+                                </div>
+                                
+                                <p className="text-xs text-muted-foreground">
+                                  {cred.description}
+                                </p>
+                                
+                                <div className="space-y-2">
+                                  <div className="flex items-center justify-between">
+                                    <span className="text-xs font-medium text-muted-foreground">Username:</span>
+                                    <div className="flex items-center gap-1">
+                                      <code className="text-xs bg-muted px-2 py-1 rounded">{cred.username}</code>
+                                      <Button
+                                        size="sm"
+                                        variant="ghost"
+                                        onClick={() => copyToClipboard(cred.username, "Username")}
+                                        className="h-6 w-6 p-0"
+                                      >
+                                        <Copy className="h-3 w-3" />
+                                      </Button>
+                                    </div>
+                                  </div>
+                                  
+                                  <div className="flex items-center justify-between">
+                                    <span className="text-xs font-medium text-muted-foreground">Password:</span>
+                                    <div className="flex items-center gap-1">
+                                      <code className="text-xs bg-muted px-2 py-1 rounded">{cred.password}</code>
+                                      <Button
+                                        size="sm"
+                                        variant="ghost"
+                                        onClick={() => copyToClipboard(cred.password, "Password")}
+                                        className="h-6 w-6 p-0"
+                                      >
+                                        <Copy className="h-3 w-3" />
+                                      </Button>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                          
+                          <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                            <p className="text-xs text-blue-700">
+                              <strong>Note:</strong> These are test accounts for development and demonstration purposes. 
+                              In production, use your actual casino system credentials.
+                            </p>
+                          </div>
+                        </DialogContent>
+                      </Dialog>
+                    </div>
                   </form>
                 </Form>
                 
