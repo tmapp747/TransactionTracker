@@ -5,13 +5,15 @@ import { Layout } from "@/components/layout";
 import { BalanceCard } from "@/components/balance/balance-card";
 import { BalanceAdjustmentModal } from "@/components/balance/balance-adjustment-modal";
 import { BalanceHistoryModal } from "@/components/balance/balance-history-modal";
+import { BalanceAnalytics } from "@/components/balance/balance-analytics";
+import { BalanceTransferModal } from "@/components/balance/balance-transfer-modal";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Search, Users, TrendingUp, TrendingDown, DollarSign, Settings } from "lucide-react";
+import { Search, Users, TrendingUp, TrendingDown, DollarSign, Settings, Send, BarChart3 } from "lucide-react";
 import { User, UserBalance } from "@shared/schema";
 
 export default function BalanceOverviewPage() {
@@ -21,6 +23,7 @@ export default function BalanceOverviewPage() {
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [showAdjustmentModal, setShowAdjustmentModal] = useState(false);
   const [showHistoryModal, setShowHistoryModal] = useState(false);
+  const [showTransferModal, setShowTransferModal] = useState(false);
   const [currentUserBalance, setCurrentUserBalance] = useState(0);
 
   // Check if user has admin privileges
@@ -156,18 +159,85 @@ export default function BalanceOverviewPage() {
         </div>
 
         <Tabs defaultValue="overview" className="space-y-4">
-          <TabsList>
-            <TabsTrigger value="overview">Balance Overview</TabsTrigger>
-            <TabsTrigger value="users">User Management</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-4">
+            <TabsTrigger value="overview">Overview</TabsTrigger>
+            <TabsTrigger value="analytics">Analytics</TabsTrigger>
+            <TabsTrigger value="transfer">Transfer</TabsTrigger>
+            <TabsTrigger value="users">Users</TabsTrigger>
           </TabsList>
 
           <TabsContent value="overview" className="space-y-4">
-            {/* My Balance */}
-            <div className="max-w-lg">
-              <h2 className="text-lg font-semibold mb-4">Your Balance</h2>
-              <BalanceCard
-                onViewHistory={() => setShowHistoryModal(true)}
-              />
+            {/* Personal Balance Section */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div>
+                <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                  <DollarSign className="h-5 w-5" />
+                  Your Balance
+                </h2>
+                <BalanceCard
+                  showActions={true}
+                  onViewHistory={() => setShowHistoryModal(true)}
+                />
+              </div>
+              
+              <div>
+                <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                  <Send className="h-5 w-5" />
+                  Quick Actions
+                </h2>
+                <div className="space-y-3">
+                  <Button 
+                    onClick={() => setShowTransferModal(true)}
+                    className="w-full justify-start"
+                    variant="outline"
+                  >
+                    <Send className="h-4 w-4 mr-2" />
+                    Transfer Balance
+                  </Button>
+                  <Button 
+                    onClick={() => setShowHistoryModal(true)}
+                    className="w-full justify-start"
+                    variant="outline"
+                  >
+                    <BarChart3 className="h-4 w-4 mr-2" />
+                    View History
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="analytics" className="space-y-4">
+            <div>
+              <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                <BarChart3 className="h-5 w-5" />
+                Balance Analytics
+              </h2>
+              <BalanceAnalytics />
+            </div>
+          </TabsContent>
+
+          <TabsContent value="transfer" className="space-y-4">
+            <div className="max-w-2xl">
+              <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                <Send className="h-5 w-5" />
+                Balance Transfer
+              </h2>
+              <Card>
+                <CardHeader>
+                  <CardTitle>Transfer Balance to Other Users</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-muted-foreground mb-4">
+                    Transfer your balance to other approved users in the network. 
+                    All transfers are recorded and both parties will be notified.
+                  </p>
+                  <Button onClick={() => setShowTransferModal(true)}>
+                    <Send className="h-4 w-4 mr-2" />
+                    Start Transfer
+                  </Button>
+                </CardContent>
+              </Card>
             </div>
           </TabsContent>
 
@@ -268,6 +338,25 @@ export default function BalanceOverviewPage() {
             userName={currentUser?.fullname}
           />
         )}
+        {/* Modals */}
+        <BalanceAdjustmentModal
+          isOpen={showAdjustmentModal}
+          onClose={() => setShowAdjustmentModal(false)}
+          user={selectedUser}
+          currentBalance={currentUserBalance}
+        />
+
+        <BalanceHistoryModal
+          open={showHistoryModal}
+          onOpenChange={setShowHistoryModal}
+          userName={selectedUser?.fullname}
+          userId={selectedUser?.id}
+        />
+
+        <BalanceTransferModal
+          isOpen={showTransferModal}
+          onClose={() => setShowTransferModal(false)}
+        />
       </div>
     </Layout>
   );

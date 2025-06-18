@@ -1372,9 +1372,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         amount: amount.toString(),
         status: "approved",
         paymentMethod: "internal_transfer",
-        adminNotes: `Transfer to ${recipient.fullname} (${recipient.username}) - ${reason}${notes ? ': ' + notes : ''}`,
-        adminId: senderId,
-        processedAt: new Date()
+        adminNotes: `Transfer to ${recipient.fullname} (${recipient.username}) - ${reason}${notes ? ': ' + notes : ''}`
       });
 
       const transferInTransaction = await storage.createTransaction({
@@ -1383,9 +1381,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         amount: amount.toString(),
         status: "approved",
         paymentMethod: "internal_transfer",
-        adminNotes: `Transfer from ${req.user.fullname} (${req.user.username}) - ${reason}${notes ? ': ' + notes : ''}`,
-        adminId: senderId,
-        processedAt: new Date()
+        adminNotes: `Transfer from ${req.user.fullname} (${req.user.username}) - ${reason}${notes ? ': ' + notes : ''}`
       });
 
       // Notify recipient
