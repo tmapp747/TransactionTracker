@@ -1442,6 +1442,130 @@ export async function registerRoutes(app: Express): Promise<Server> {
     const commissions = await storage.getAllCommissions();
     res.json(commissions);
   });
+
+  // Balance routes
+  app.get("/api/user-balance", async (req, res) => {
+    if (!req.isAuthenticated()) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+    
+    try {
+      const userId = req.query.userId ? parseInt(req.query.userId as string) : req.user.id;
+      
+      // Only users can view their own balance, admins can view any balance
+      if (req.user.role !== "admin" && req.user.role !== "loader" && req.user.role !== "super_admin" && userId !== req.user.id) {
+        return res.status(403).json({ message: "Unauthorized" });
+      }
+      
+      let balance = await storage.getUserBalance(userId);
+      
+      // If no balance exists, create one with zero values
+      if (!balance) {
+        balance = await storage.createUserBalance({
+          userId,
+          currentBalance: "0",
+          pendingDeposits: "0",
+          pendingWithdrawals: "0",
+          totalDeposited: "0",
+          totalWithdrawn: "0"
+        });
+      }
+      
+      res.json(balance);
+    } catch (error) {
+      console.error("Error fetching user balance:", error);
+      res.status(500).json({ message: "Failed to fetch balance" });
+    }
+  });
+  
+  app.post("/api/user-balance/adjust", async (req, res) => {
+    // Only admin, loader, or super_admin can adjust balances
+    if (!req.isAuthenticated() || (req.user.role !== "admin" && req.user.role !== "loader" && req.user.role !== "super_admin")) {
+      return res.status(403).json({ message: "Unauthorized" });
+    }
+    
+    try {
+      const { userId, amount, reason, type } = req.body;
+      
+      if (!userId || amount === undefined || !reason || !type) {
+        return res.status(400).json({ message: "Missing required fields: userId, amount, reason, type" });
+      }
+      
+      const adjustmentAmount = parseFloat(amount);
+      
+      if (isNaN(adjustmentAmount)) {
+        return res.status(400).json({ message: "Invalid amount" });
+      }
+      
+      // Check if user exists
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      // Adjust the balance
+      const updatedBalance = type === 'credit' 
+        ? await storage.incrementUserBalance(userId, adjustmentAmount)
+        : await storage.decrementUserBalance(userId, adjustmentAmount);
+      
+      // Create a notification for the user
+      await storage.createNotification({
+        userId,
+        message: `Balance ${type === 'credit' ? 'credited' : 'debited'} with ₱${Math.abs(adjustmentAmount).toLocaleString()}. Reason: ${reason}`
+      });
+      
+      res.json({
+        message: "Balance adjusted successfully",
+        balance: updatedBalance
+      });
+    } catch (error) {
+      console.error("Error adjusting balance:", error);
+      res.status(500).json({ message: "Failed to adjust balance" });
+    }
+  });
+  
+  app.get("/api/balance-history", async (req, res) => {
+    if (!req.isAuthenticated()) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+    
+    try {
+      const userId = req.query.userId ? parseInt(req.query.userId as string) : req.user.id;
+      
+      // Only users can view their own history, admins can view any history
+      if (req.user.role !== "admin" && req.user.role !== "loader" && req.user.role !== "super_admin" && userId !== req.user.id) {
+        return res.status(403).json({ message: "Unauthorized" });
+      }
+      
+      // Get transaction history for balance tracking
+      const transactions = await storage.getUserTransactions(userId);
+      
+      // Calculate balance history based on transactions
+      const balanceHistory = [];
+      let runningBalance = 0;
+      
+      for (const transaction of transactions.reverse()) {
+        if (transaction.status === 'approved') {
+          if (transaction.type === 'deposit') {
+            runningBalance += parseFloat(transaction.amount.toString());
+          } else if (transaction.type === 'withdrawal') {
+            runningBalance -= parseFloat(transaction.amount.toString());
+          }
+          
+          balanceHistory.push({
+            date: transaction.processedAt || transaction.requestedAt,
+            balance: runningBalance,
+            transaction: transaction
+          });
+        }
+      }
+      
+      res.json(balanceHistory.reverse());
+    } catch (error) {
+      console.error("Error fetching balance history:", error);
+      res.status(500).json({ message: "Failed to fetch balance history" });
+    }
+  });
   
   // Hierarchy verification endpoint
   app.post("/api/verify-hierarchy", async (req, res) => {
