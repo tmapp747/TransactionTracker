@@ -264,7 +264,7 @@ export default function DashboardPage() {
         />
       </div>
 
-      {/* Transactions and activity */}
+      {/* Balance and Transactions */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2">
           <RecentTransactions
@@ -281,6 +281,10 @@ export default function DashboardPage() {
         </div>
 
         <div className="space-y-6">
+          <BalanceCard
+            onViewHistory={() => setShowBalanceHistory(true)}
+          />
+          
           <TransactionDistribution
             data={transactionDistributionData}
             total={`₱${(totalDeposits + totalWithdrawals).toLocaleString()}`}
@@ -368,6 +372,13 @@ export default function DashboardPage() {
           }}
         />
       )}
+
+      {/* Balance History Modal */}
+      <BalanceHistoryModal
+        open={showBalanceHistory}
+        onOpenChange={setShowBalanceHistory}
+        userName={user?.fullname}
+      />
     </Layout>
   );
 }

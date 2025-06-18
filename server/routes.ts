@@ -460,6 +460,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const transaction = await storage.createTransaction(transactionData);
       
+      // Update pending amounts in user balance when transaction is created
+      const amount = typeof transactionData.amount === 'string' 
+        ? parseFloat(transactionData.amount) 
+        : transactionData.amount;
+      
+      let balance = await storage.getUserBalance(transactionData.userId);
+      
+      // Create balance record if it doesn't exist
+      if (!balance) {
+        balance = await storage.createUserBalance({
+          userId: transactionData.userId,
+          currentBalance: "0",
+          pendingDeposits: "0",
+          pendingWithdrawals: "0",
+          totalDeposited: "0",
+          totalWithdrawn: "0"
+        });
+      }
+      
+      // Update pending amounts based on transaction type
+      if (transaction.type === "deposit") {
+        const currentPending = parseFloat(balance.pendingDeposits.toString()) + amount;
+        await storage.updateUserBalance(transactionData.userId, {
+          pendingDeposits: currentPending.toString()
+        });
+      } else if (transaction.type === "withdrawal") {
+        const currentPending = parseFloat(balance.pendingWithdrawals.toString()) + amount;
+        await storage.updateUserBalance(transactionData.userId, {
+          pendingWithdrawals: currentPending.toString()
+        });
+      }
+      
       // Notify admin about new transaction
       if (req.user.role !== "admin") {
         const admins = (await storage.getAllUsers()).filter(user => user.role === "admin");
@@ -843,6 +875,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       }
       
+      // Handle pending amount updates when transaction status changes
+      if (updateData.status && updateData.status !== transaction.status) {
+        const amount = parseFloat(transaction.amount.toString());
+        const balance = await storage.getUserBalance(transaction.userId);
+        
+        if (balance) {
+          if (updateData.status === "rejected") {
+            // Remove from pending amounts when rejected
+            if (transaction.type === "deposit") {
+              const currentPending = Math.max(0, parseFloat(balance.pendingDeposits.toString()) - amount);
+              await storage.updateUserBalance(transaction.userId, {
+                pendingDeposits: currentPending.toString()
+              });
+            } else if (transaction.type === "withdrawal") {
+              const currentPending = Math.max(0, parseFloat(balance.pendingWithdrawals.toString()) - amount);
+              await storage.updateUserBalance(transaction.userId, {
+                pendingWithdrawals: currentPending.toString()
+              });
+            }
+          } else if (updateData.status === "approved") {
+            // Remove from pending amounts when approved (actual balance changes happen above)
+            if (transaction.type === "deposit") {
+              const currentPending = Math.max(0, parseFloat(balance.pendingDeposits.toString()) - amount);
+              await storage.updateUserBalance(transaction.userId, {
+                pendingDeposits: currentPending.toString()
+              });
+            } else if (transaction.type === "withdrawal") {
+              const currentPending = Math.max(0, parseFloat(balance.pendingWithdrawals.toString()) - amount);
+              await storage.updateUserBalance(transaction.userId, {
+                pendingWithdrawals: currentPending.toString()
+              });
+            }
+          }
+        }
+      }
+
       // Use our fullUpdateData variable that already has adminId
       const updatedTransaction = await storage.updateTransaction(id, fullUpdateData);
       
