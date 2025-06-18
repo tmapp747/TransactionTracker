@@ -63,6 +63,7 @@ export function Sidebar() {
   const navItems = [
     { path: "/", label: "Dashboard", icon: <LayoutDashboard className="mr-3 h-5 w-5" /> },
     { path: "/transactions", label: "Transactions", icon: <RefreshCcw className="mr-3 h-5 w-5" /> },
+    { path: "/balance", label: "Balance", icon: <Wallet className="mr-3 h-5 w-5" /> },
     { path: "/users", label: "Users", icon: <Users className="mr-3 h-5 w-5" /> },
     { path: "/bank-accounts", label: "Bank Accounts", icon: <CreditCard className="mr-3 h-5 w-5" /> },
     { path: "/rebates", label: "Rebates", icon: <Percent className="mr-3 h-5 w-5" /> },

@@ -10,6 +10,8 @@ import { RebatesSummary } from "@/components/rebates/rebates-summary";
 import { BankAccountCard } from "@/components/banking/bank-account-card";
 import { TransactionModal } from "@/components/transactions/transaction-modal";
 import { TransactionForm } from "@/components/transactions/transaction-form";
+import { BalanceCard } from "@/components/balance/balance-card";
+import { BalanceHistoryModal } from "@/components/balance/balance-history-modal";
 import { Button } from "@/components/ui/button";
 import { 
   ArrowDownCircle, 
@@ -32,6 +34,7 @@ export default function DashboardPage() {
   const [currentTransactionPage, setCurrentTransactionPage] = useState(1);
   const [transactionFilter, setTransactionFilter] = useState("all");
   const [selectedTransaction, setSelectedTransaction] = useState<Transaction | null>(null);
+  const [showBalanceHistory, setShowBalanceHistory] = useState(false);
   const transactionPageSize = 5;
 
   // Fetch transactions
