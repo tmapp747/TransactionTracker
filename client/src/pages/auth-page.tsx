@@ -497,14 +497,14 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-slate-400 via-purple-400 to-slate-600 p-4">
+    <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-slate-800 via-purple-900 to-slate-900 p-4">
       <div className="w-full max-w-md">
         {/* Logo and header - centered at the top */}
-        <div className="flex flex-col items-center justify-center mb-8">
-          <div className="mb-4">
+        <div className="flex flex-col items-center justify-center mb-4">
+          <div className="mb-2">
             <Logo height={80} width={240} />
           </div>
-          <p className="text-white mt-2 text-center max-w-xs text-lg font-medium neon-text">
+          <p className="text-white mt-1 text-center max-w-xs text-lg font-medium neon-text">
             Transaction Management System
           </p>
         </div>

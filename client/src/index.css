@@ -94,7 +94,7 @@
 
   body {
     @apply font-sans antialiased bg-background text-foreground;
-    background: linear-gradient(135deg, #64748b 0%, #8b5cf6 50%, #475569 100%);
+    background: linear-gradient(135deg, #1e293b 0%, #581c87 50%, #0f172a 100%);
     min-height: 100vh;
   }
 

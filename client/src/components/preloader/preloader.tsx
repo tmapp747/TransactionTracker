@@ -223,7 +223,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
   }, [onComplete]);
 
   return (
-    <div className="fixed inset-0 z-[100] bg-gradient-to-br from-slate-400 via-purple-400 to-slate-600">
+    <div className="fixed inset-0 z-[100] bg-gradient-to-br from-slate-800 via-purple-900 to-slate-900">
       {/* Three.js Canvas */}
       <div ref={mountRef} className="absolute inset-0" />
       
