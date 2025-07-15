@@ -5,43 +5,45 @@
 @tailwind utilities;
 
 :root {
-  /* Enhanced Neon Effects for Dark Theme */
-  --neon-blue: #7c9df7;
-  --neon-green: #4ade80;
-  --neon-yellow: #facc15;
-  --neon-red: #ef4444;
-  --neon-purple: #a855f7;
+  /* Sophisticated Neon Palette */
+  --neon-blue: #00d4ff;
+  --neon-purple: #8b5cf6;
   --neon-cyan: #06b6d4;
+  --neon-pink: #ec4899;
+  --neon-green: #10b981;
+  --neon-yellow: #f59e0b;
   
-  /* Professional Glass Morphism Variables */
-  --glass-bg: hsla(220, 13%, 12%, 0.8);
-  --glass-border: hsla(220, 13%, 22%, 0.8);
-  --glass-shadow: 0 8px 32px 0 hsla(220, 13%, 9%, 0.6);
-  --glass-backdrop: blur(20px);
+  /* Premium Glassmorphism Variables */
+  --glass-bg: hsla(220, 15%, 8%, 0.75);
+  --glass-border: hsla(220, 20%, 25%, 0.3);
+  --glass-shadow: 0 8px 32px 0 hsla(220, 15%, 5%, 0.8);
+  --glass-backdrop: blur(24px);
+  --glass-highlight: hsla(220, 20%, 35%, 0.2);
+  --glass-glow: 0 0 20px hsla(var(--primary), 0.15);
 }
 
 :root {
-  /* Professional Dark Theme - Based on Material Design 3 */
-  --background: 220 13% 9%;          /* #161820 - Warm dark gray instead of pure black */
-  --foreground: 220 9% 88%;          /* #e0e1e4 - Soft white, not harsh */
-  --muted: 220 13% 15%;              /* #262832 - Elevated surface */
-  --muted-foreground: 220 9% 65%;    /* #a1a2a6 - Medium contrast text */
-  --accent: 220 13% 18%;             /* #2d303c - Subtle accent surface */
-  --accent-foreground: 220 9% 88%;   /* #e0e1e4 - Readable on accent */
-  --popover: 220 13% 12%;            /* #1e2028 - Slightly elevated */
-  --popover-foreground: 220 9% 88%;  /* #e0e1e4 - Clear text */
-  --border: 220 13% 22%;             /* #383b47 - Visible but subtle borders */
-  --input: 220 13% 15%;              /* #262832 - Input background */
-  --card: 220 13% 12%;               /* #1e2028 - Card elevation */
-  --card-foreground: 220 9% 88%;     /* #e0e1e4 - Card text */
-  --primary: 217 92% 76%;            /* #7c9df7 - Desaturated blue for better dark contrast */
-  --primary-foreground: 220 13% 9%;  /* #161820 - Dark text on primary */
-  --secondary: 220 13% 18%;          /* #2d303c - Secondary surface */
-  --secondary-foreground: 220 9% 88%; /* #e0e1e4 - Text on secondary */
-  --destructive: 0 84% 60%;          /* #e64d47 - Softer red for dark mode */
-  --destructive-foreground: 220 9% 88%; /* #e0e1e4 - Text on destructive */
-  --ring: 217 92% 76%;               /* #7c9df7 - Focus ring color */
-  --radius: 0.5rem;
+  /* Premium Dark Theme - Deep Gradient Foundation */
+  --background: 220 20% 6%;          /* #0f1114 - Deep charcoal base */
+  --foreground: 220 15% 92%;         /* #e8eaed - Crisp white text */
+  --muted: 220 18% 12%;              /* #1c1f24 - Elevated glass surface */
+  --muted-foreground: 220 12% 68%;   /* #a8abb0 - Refined medium text */
+  --accent: 220 18% 15%;             /* #242831 - Glass accent surface */
+  --accent-foreground: 220 15% 92%;  /* #e8eaed - Clear accent text */
+  --popover: 220 20% 10%;            /* #181b20 - Floating glass panel */
+  --popover-foreground: 220 15% 92%; /* #e8eaed - Popover text */
+  --border: 220 25% 20%;             /* #2d3542 - Refined glass borders */
+  --input: 220 18% 12%;              /* #1c1f24 - Glass input background */
+  --card: 220 20% 10%;               /* #181b20 - Premium card elevation */
+  --card-foreground: 220 15% 92%;    /* #e8eaed - Card text */
+  --primary: 200 100% 50%;           /* #00d4ff - Electric neon blue */
+  --primary-foreground: 220 20% 6%;  /* #0f1114 - Dark on primary */
+  --secondary: 220 18% 15%;          /* #242831 - Secondary glass */
+  --secondary-foreground: 220 15% 92%; /* #e8eaed - Secondary text */
+  --destructive: 0 84% 65%;          /* #e85d75 - Neon red accent */
+  --destructive-foreground: 220 15% 92%; /* #e8eaed - Destructive text */
+  --ring: 200 100% 50%;              /* #00d4ff - Electric focus ring */
+  --radius: 0.75rem;
 }
 
 .light {
@@ -66,29 +68,7 @@
   --ring: 215 20.2% 65.1%;
 }
 
-.dark {
-  /* Professional Dark Theme - Material Design 3 based */
-  --background: 220 13% 9%;
-  --foreground: 220 9% 88%;
-  --muted: 220 13% 15%;
-  --muted-foreground: 220 9% 65%;
-  --accent: 220 13% 18%;
-  --accent-foreground: 220 9% 88%;
-  --popover: 220 13% 12%;
-  --popover-foreground: 220 9% 88%;
-  --border: 220 13% 22%;
-  --input: 220 13% 15%;
-  --card: 220 13% 12%;
-  --card-foreground: 220 9% 88%;
-  --primary: 217 92% 76%;
-  --primary-foreground: 220 13% 9%;
-  --secondary: 220 13% 18%;
-  --secondary-foreground: 220 9% 88%;
-  --destructive: 0 84% 60%;
-  --destructive-foreground: 220 9% 88%;
-  --ring: 217 92% 76%;
-  --radius: 0.5rem;
-}
+
 
 @layer base {
   * {
@@ -97,8 +77,18 @@
 
   body {
     @apply font-sans antialiased bg-background text-foreground;
-    background: linear-gradient(135deg, hsl(220, 13%, 9%) 0%, hsl(220, 13%, 12%) 50%, hsl(220, 13%, 8%) 100%);
+    background: 
+      radial-gradient(circle at 20% 20%, hsla(260, 60%, 25%, 0.3) 0%, transparent 50%),
+      radial-gradient(circle at 80% 80%, hsla(200, 60%, 25%, 0.3) 0%, transparent 50%),
+      linear-gradient(135deg, 
+        hsl(220, 25%, 4%) 0%, 
+        hsl(220, 20%, 6%) 25%, 
+        hsl(220, 18%, 8%) 50%, 
+        hsl(220, 20%, 6%) 75%, 
+        hsl(220, 25%, 4%) 100%
+      );
     min-height: 100vh;
+    background-attachment: fixed;
   }
 
   html {
@@ -119,43 +109,78 @@
   }
 
   .glass-card {
-    @apply glass rounded-xl p-6 transition-all duration-300;
+    @apply rounded-xl p-6 transition-all duration-500 ease-out;
     background: var(--glass-bg) !important;
     border: 1px solid var(--glass-border);
     backdrop-filter: var(--glass-backdrop);
     -webkit-backdrop-filter: var(--glass-backdrop);
-    box-shadow: var(--glass-shadow), 
-                0 0 0 1px hsla(var(--primary), 0.1),
-                inset 0 1px 0 hsla(220, 13%, 22%, 0.8);
+    box-shadow: 
+      var(--glass-shadow),
+      0 0 0 1px hsla(var(--primary), 0.08),
+      inset 0 1px 0 var(--glass-highlight),
+      inset 0 -1px 0 hsla(220, 15%, 5%, 0.3);
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .glass-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, 
+      transparent 0%, 
+      hsla(var(--primary), 0.6) 50%, 
+      transparent 100%
+    );
+    opacity: 0;
+    transition: opacity 0.3s ease;
   }
 
   .glass-card:hover {
-    background: hsla(220, 13%, 15%, 0.9) !important;
-    transform: translateY(-2px);
-    box-shadow: var(--glass-shadow),
-                0 0 20px hsla(var(--primary), 0.3),
-                0 0 0 1px hsla(var(--primary), 0.2),
-                inset 0 1px 0 hsla(220, 13%, 25%, 0.8);
+    background: hsla(220, 18%, 12%, 0.9) !important;
+    transform: translateY(-4px) scale(1.005);
+    box-shadow: 
+      0 20px 60px 0 hsla(220, 20%, 3%, 0.8),
+      var(--glass-glow),
+      0 0 0 1px hsla(var(--primary), 0.25),
+      inset 0 1px 0 var(--glass-highlight),
+      inset 0 -1px 0 hsla(220, 15%, 5%, 0.5);
+  }
+  
+  .glass-card:hover::before {
+    opacity: 1;
   }
 
-  /* Professional Dark Theme Input Fields with Glass Morphism */
+  /* Premium Glass Input Fields */
   input, textarea, select {
     background: var(--glass-bg) !important;
     border: 1px solid var(--glass-border) !important;
     color: hsl(var(--foreground)) !important;
     backdrop-filter: var(--glass-backdrop);
     -webkit-backdrop-filter: var(--glass-backdrop);
+    box-shadow: 
+      inset 0 1px 0 var(--glass-highlight),
+      inset 0 -1px 0 hsla(220, 20%, 3%, 0.2);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   input::placeholder, textarea::placeholder {
     color: hsl(var(--muted-foreground)) !important;
+    opacity: 0.8;
   }
 
   input:focus, textarea:focus, select:focus {
-    background: hsla(220, 13%, 15%, 0.9) !important;
+    background: hsla(220, 18%, 12%, 0.95) !important;
     border-color: hsl(var(--ring)) !important;
-    box-shadow: 0 0 0 3px hsl(var(--ring), 0.2),
-                0 0 20px hsla(var(--ring), 0.1) !important;
+    box-shadow: 
+      0 0 0 2px hsla(var(--ring), 0.3),
+      0 0 20px hsla(var(--ring), 0.2),
+      inset 0 1px 0 var(--glass-highlight),
+      inset 0 -1px 0 hsla(220, 20%, 3%, 0.3) !important;
+    transform: translateY(-1px);
   }
 
   /* Enhanced button styling for dark theme */
@@ -172,13 +197,18 @@
     box-shadow: 0 0 20px hsla(var(--primary), 0.2);
   }
 
-  /* Tab states with glass morphism and neon effects */
+  /* Premium Tab States */
   [data-state="active"] {
-    background: hsla(var(--primary), 0.8) !important;
-    color: hsl(var(--primary-foreground)) !important;
-    box-shadow: 0 0 20px hsla(var(--primary), 0.3),
-                inset 0 1px 0 hsla(var(--primary), 0.2);
-    backdrop-filter: blur(10px);
+    background: linear-gradient(135deg, hsla(var(--primary), 0.3), hsla(var(--primary), 0.15)) !important;
+    color: hsl(var(--foreground)) !important;
+    box-shadow: 
+      0 4px 20px hsla(var(--primary), 0.4),
+      0 0 0 1px hsla(var(--primary), 0.6),
+      inset 0 1px 0 hsla(var(--primary), 0.2),
+      inset 0 -1px 0 hsla(220, 20%, 3%, 0.3);
+    backdrop-filter: blur(12px);
+    text-shadow: 0 0 8px hsla(var(--primary), 0.6);
+    transform: translateY(-1px);
   }
 
   [data-state="inactive"] {
@@ -186,47 +216,88 @@
     color: hsl(var(--muted-foreground)) !important;
     backdrop-filter: var(--glass-backdrop);
     border: 1px solid var(--glass-border);
-  }
-
-  [data-state="inactive"]:hover {
-    background: hsla(220, 13%, 18%, 0.8) !important;
-    box-shadow: 0 0 10px hsla(var(--primary), 0.1);
-  }
-
-  /* Enhanced Neon Button Styles */
-  .neon-blue {
-    background: hsla(var(--primary), 0.2);
-    color: hsl(var(--primary));
-    border: 1px solid hsla(var(--primary), 0.5);
-    box-shadow: 0 0 20px hsla(var(--primary), 0.3),
-                inset 0 1px 0 hsla(var(--primary), 0.1);
-    backdrop-filter: blur(10px);
+    box-shadow: inset 0 1px 0 var(--glass-highlight);
     transition: all 0.3s ease;
   }
 
+  [data-state="inactive"]:hover {
+    background: hsla(220, 18%, 15%, 0.8) !important;
+    color: hsl(var(--foreground)) !important;
+    box-shadow: 
+      0 0 15px hsla(var(--primary), 0.1),
+      inset 0 1px 0 var(--glass-highlight);
+    border-color: hsla(var(--primary), 0.2);
+  }
+
+  /* Premium Neon Button Styles */
+  .neon-blue {
+    background: linear-gradient(135deg, hsla(var(--primary), 0.15), hsla(var(--primary), 0.05));
+    color: hsl(var(--foreground));
+    border: 1px solid hsla(var(--primary), 0.4);
+    box-shadow: 
+      0 4px 20px hsla(var(--primary), 0.2),
+      inset 0 1px 0 hsla(var(--primary), 0.1),
+      inset 0 -1px 0 hsla(220, 20%, 3%, 0.3);
+    backdrop-filter: blur(12px);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .neon-blue::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, 
+      transparent, 
+      hsla(var(--primary), 0.2), 
+      transparent
+    );
+    transition: left 0.6s ease;
+  }
+
   .neon-blue:hover {
-    background: hsla(var(--primary), 0.3);
-    box-shadow: 0 0 30px hsla(var(--primary), 0.5),
-                0 0 10px hsla(var(--primary), 0.8),
-                inset 0 1px 0 hsla(var(--primary), 0.2);
-    text-shadow: 0 0 10px hsla(var(--primary), 0.8);
-    transform: translateY(-1px);
+    background: linear-gradient(135deg, hsla(var(--primary), 0.25), hsla(var(--primary), 0.15));
+    box-shadow: 
+      0 8px 40px hsla(var(--primary), 0.4),
+      0 0 20px hsla(var(--primary), 0.6),
+      inset 0 1px 0 hsla(var(--primary), 0.2),
+      inset 0 -1px 0 hsla(220, 20%, 3%, 0.5);
+    text-shadow: 0 0 12px hsla(var(--primary), 0.8);
+    transform: translateY(-2px) scale(1.02);
+    border-color: hsla(var(--primary), 0.8);
+  }
+
+  .neon-blue:hover::before {
+    left: 100%;
   }
 
   .neon-green {
-    background: hsla(142, 76%, 36%, 0.2);
-    color: var(--neon-green);
-    border: 1px solid hsla(142, 76%, 36%, 0.5);
-    box-shadow: 0 0 20px hsla(142, 76%, 36%, 0.3);
-    backdrop-filter: blur(10px);
+    background: linear-gradient(135deg, hsla(160, 84%, 39%, 0.15), hsla(160, 84%, 39%, 0.05));
+    color: hsl(var(--foreground));
+    border: 1px solid hsla(160, 84%, 39%, 0.4);
+    box-shadow: 
+      0 4px 20px hsla(160, 84%, 39%, 0.2),
+      inset 0 1px 0 hsla(160, 84%, 39%, 0.1),
+      inset 0 -1px 0 hsla(220, 20%, 3%, 0.3);
+    backdrop-filter: blur(12px);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
   }
 
   .neon-green:hover {
-    background: hsla(142, 76%, 36%, 0.3);
-    box-shadow: 0 0 30px hsla(142, 76%, 36%, 0.5),
-                0 0 10px hsla(142, 76%, 36%, 0.8);
-    text-shadow: 0 0 10px hsla(142, 76%, 36%, 0.8);
-    transform: translateY(-1px);
+    background: linear-gradient(135deg, hsla(160, 84%, 39%, 0.25), hsla(160, 84%, 39%, 0.15));
+    box-shadow: 
+      0 8px 40px hsla(160, 84%, 39%, 0.4),
+      0 0 20px hsla(160, 84%, 39%, 0.6),
+      inset 0 1px 0 hsla(160, 84%, 39%, 0.2);
+    text-shadow: 0 0 12px hsla(160, 84%, 39%, 0.8);
+    transform: translateY(-2px) scale(1.02);
+    border-color: hsla(160, 84%, 39%, 0.8);
   }
 
   .neon-yellow {
@@ -245,26 +316,78 @@
     transform: translateY(-1px);
   }
 
-  /* Neon text effects */
+  /* Sophisticated Neon Text Effects */
   .neon-text {
-    color: hsl(var(--primary));
-    text-shadow: 0 0 10px hsla(var(--primary), 0.5),
-                 0 0 20px hsla(var(--primary), 0.3),
-                 0 0 30px hsla(var(--primary), 0.2);
-    animation: neon-glow 2s ease-in-out infinite alternate;
+    color: hsl(var(--foreground));
+    text-shadow: 
+      0 0 5px hsla(var(--primary), 0.8),
+      0 0 10px hsla(var(--primary), 0.6),
+      0 0 15px hsla(var(--primary), 0.4),
+      0 0 20px hsla(var(--primary), 0.2);
+    animation: neon-pulse 3s ease-in-out infinite;
+    font-weight: 500;
+    letter-spacing: 0.05em;
   }
 
-  @keyframes neon-glow {
-    from {
-      text-shadow: 0 0 10px hsla(var(--primary), 0.5),
-                   0 0 20px hsla(var(--primary), 0.3),
-                   0 0 30px hsla(var(--primary), 0.2);
+  @keyframes neon-pulse {
+    0%, 100% {
+      text-shadow: 
+        0 0 5px hsla(var(--primary), 0.8),
+        0 0 10px hsla(var(--primary), 0.6),
+        0 0 15px hsla(var(--primary), 0.4),
+        0 0 20px hsla(var(--primary), 0.2);
+      filter: brightness(1);
     }
-    to {
-      text-shadow: 0 0 15px hsla(var(--primary), 0.7),
-                   0 0 25px hsla(var(--primary), 0.5),
-                   0 0 35px hsla(var(--primary), 0.3);
+    50% {
+      text-shadow: 
+        0 0 8px hsla(var(--primary), 1),
+        0 0 15px hsla(var(--primary), 0.8),
+        0 0 25px hsla(var(--primary), 0.6),
+        0 0 35px hsla(var(--primary), 0.4);
+      filter: brightness(1.1);
     }
+  }
+
+  /* Subtle glow for key UI elements */
+  .glow-accent {
+    box-shadow: 0 0 20px hsla(var(--primary), 0.1);
+    transition: box-shadow 0.3s ease;
+  }
+
+  .glow-accent:hover {
+    box-shadow: 0 0 30px hsla(var(--primary), 0.2);
+  }
+
+  /* Minimalist glass modals and dialogs */
+  .glass-modal {
+    background: var(--glass-bg) !important;
+    backdrop-filter: var(--glass-backdrop);
+    border: 1px solid var(--glass-border);
+    box-shadow: 
+      0 25px 50px -12px hsla(220, 20%, 3%, 0.9),
+      0 0 0 1px hsla(var(--primary), 0.1),
+      inset 0 1px 0 var(--glass-highlight);
+  }
+
+  /* Clean, minimalist scrollbars */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: hsla(220, 20%, 10%, 0.5);
+    border-radius: 4px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: hsla(var(--primary), 0.3);
+    border-radius: 4px;
+    border: 1px solid hsla(220, 20%, 15%, 0.8);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsla(var(--primary), 0.5);
   }
 
   .neon-yellow:hover {

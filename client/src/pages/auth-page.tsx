@@ -497,7 +497,7 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-slate-800 via-purple-900 to-slate-900 p-4">
+    <div className="min-h-screen flex flex-col items-center justify-center p-4">
       <div className="w-full max-w-md">
         {/* Logo and header - centered at the top */}
         <div className="flex flex-col items-center justify-center mb-4">
@@ -510,7 +510,7 @@ export default function AuthPage() {
         </div>
         
         {/* Main card */}
-        <Card className="w-full shadow-xl glass-card">
+        <Card className="w-full glass-card glow-accent">
           <CardContent className="bg-transparent">
             <Tabs defaultValue="login" value={activeTab} onValueChange={setActiveTab} className="w-full">
               <TabsList className="grid w-full grid-cols-2 mb-6 bg-muted border-border">
