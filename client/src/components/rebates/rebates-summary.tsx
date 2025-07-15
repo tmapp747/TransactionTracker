@@ -46,30 +46,30 @@ export function RebatesSummary({
   };
 
   return (
-    <Card className="bg-white">
-      <CardHeader className="p-4 border-b border-secondary-100">
-        <CardTitle className="font-semibold text-lg text-secondary-900">Rebates Summary</CardTitle>
+    <Card className="glass-card">
+      <CardHeader className="p-4 border-b border-white/20">
+        <CardTitle className="font-semibold text-lg text-white">Rebates Summary</CardTitle>
       </CardHeader>
       
       <CardContent className="p-4">
         {/* Quick Overview */}
         <div className="grid grid-cols-2 gap-4 mb-6">
-          <div className="bg-secondary-50 rounded-lg p-3">
-            <div className="text-xs text-secondary-500 mb-1">Total Rebates Given</div>
+          <div className="bg-white/10 rounded-lg p-3">
+            <div className="text-xs text-yellow-300 mb-1">Total Rebates Given</div>
             {isLoading ? (
               <Skeleton className="h-6 w-24" />
             ) : (
-              <div className="text-lg font-semibold text-secondary-900">
+              <div className="text-lg font-semibold text-white">
                 {formatCurrency(rebatesData.reduce((sum, data) => sum + (data.rebatesGiven || 0), 0))}
               </div>
             )}
           </div>
-          <div className="bg-secondary-50 rounded-lg p-3">
-            <div className="text-xs text-secondary-500 mb-1">Total Rebates Taken</div>
+          <div className="bg-white/10 rounded-lg p-3">
+            <div className="text-xs text-yellow-300 mb-1">Total Rebates Taken</div>
             {isLoading ? (
               <Skeleton className="h-6 w-24" />
             ) : (
-              <div className="text-lg font-semibold text-secondary-900">
+              <div className="text-lg font-semibold text-white">
                 {formatCurrency(rebatesData.reduce((sum, data) => sum + (data.rebatesTaken || 0), 0))}
               </div>
             )}
@@ -78,7 +78,7 @@ export function RebatesSummary({
         
         {/* Top Agents by Rebates */}
         <div>
-          <h3 className="text-sm font-medium text-secondary-700 mb-3">Top Agents by Rebates</h3>
+          <h3 className="text-sm font-medium text-yellow-300 mb-3">Top Agents by Rebates</h3>
           
           {isLoading ? (
             <div className="space-y-4">
@@ -94,20 +94,20 @@ export function RebatesSummary({
             </div>
           ) : (
             <>
-              <div className="overflow-hidden rounded-lg border border-secondary-200">
-                <table className="min-w-full divide-y divide-secondary-200">
-                  <thead className="bg-secondary-50">
+              <div className="overflow-hidden rounded-lg border border-white/20">
+                <table className="min-w-full divide-y divide-white/20">
+                  <thead className="bg-white/10">
                     <tr>
-                      <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-secondary-500 uppercase tracking-wider">Agent</th>
-                      <th scope="col" className="px-4 py-3 text-right text-xs font-medium text-secondary-500 uppercase tracking-wider">Given</th>
-                      <th scope="col" className="px-4 py-3 text-right text-xs font-medium text-secondary-500 uppercase tracking-wider">Taken</th>
-                      <th scope="col" className="px-4 py-3 text-right text-xs font-medium text-secondary-500 uppercase tracking-wider">Balance</th>
+                      <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-yellow-300 uppercase tracking-wider">Agent</th>
+                      <th scope="col" className="px-4 py-3 text-right text-xs font-medium text-yellow-300 uppercase tracking-wider">Given</th>
+                      <th scope="col" className="px-4 py-3 text-right text-xs font-medium text-yellow-300 uppercase tracking-wider">Taken</th>
+                      <th scope="col" className="px-4 py-3 text-right text-xs font-medium text-yellow-300 uppercase tracking-wider">Balance</th>
                     </tr>
                   </thead>
-                  <tbody className="bg-white divide-y divide-secondary-200">
+                  <tbody className="divide-y divide-white/20">
                     {rebatesData.length === 0 ? (
                       <tr>
-                        <td colSpan={4} className="px-4 py-6 text-center text-sm text-secondary-500">
+                        <td colSpan={4} className="px-4 py-6 text-center text-sm text-yellow-300">
                           No rebate data available
                         </td>
                       </tr>
@@ -124,13 +124,13 @@ export function RebatesSummary({
                                     {getInitials(userName)}
                                   </AvatarFallback>
                                 </Avatar>
-                                <div className="ml-2 text-sm font-medium text-secondary-900">{userName}</div>
+                                <div className="ml-2 text-sm font-medium text-white">{userName}</div>
                               </div>
                             </td>
-                            <td className="px-4 py-3 whitespace-nowrap text-sm text-right text-secondary-900">
+                            <td className="px-4 py-3 whitespace-nowrap text-sm text-right text-white">
                               {formatCurrency(data.rebatesGiven || 0)}
                             </td>
-                            <td className="px-4 py-3 whitespace-nowrap text-sm text-right text-secondary-900">
+                            <td className="px-4 py-3 whitespace-nowrap text-sm text-right text-white">
                               {formatCurrency(data.rebatesTaken || 0)}
                             </td>
                             <td className="px-4 py-3 whitespace-nowrap text-sm text-right font-medium text-success">

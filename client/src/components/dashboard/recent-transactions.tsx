@@ -196,10 +196,10 @@ export function RecentTransactions({
                 </th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-secondary-200">
+            <tbody className="divide-y divide-white/20">
               {transactions.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-6 py-8 text-center text-sm text-secondary-500">
+                  <td colSpan={6} className="px-6 py-8 text-center text-sm text-yellow-300">
                     {loading ? "Loading transactions..." : "No transactions found"}
                   </td>
                 </tr>
@@ -216,10 +216,10 @@ export function RecentTransactions({
                             </AvatarFallback>
                           </Avatar>
                           <div className="ml-3">
-                            <div className="text-sm font-medium text-secondary-900">
+                            <div className="text-sm font-medium text-white">
                               {user.fullname}
                             </div>
-                            <div className="text-xs text-secondary-500">
+                            <div className="text-xs text-yellow-300">
                               {user.role.charAt(0).toUpperCase() + user.role.slice(1)}
                             </div>
                           </div>
@@ -232,12 +232,12 @@ export function RecentTransactions({
                           ) : (
                             <ArrowUpCircle className="text-accent-600 mr-1 h-4 w-4" />
                           )}
-                          <span className="text-sm text-secondary-900">
+                          <span className="text-sm text-white">
                             {transaction.type.charAt(0).toUpperCase() + transaction.type.slice(1)}
                           </span>
                         </div>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-secondary-900">
+                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-white">
                         ₱{typeof transaction.amount === 'string' 
                           ? parseFloat(transaction.amount).toFixed(0) 
                           : transaction.amount.toFixed(0)}
@@ -245,7 +245,7 @@ export function RecentTransactions({
                       <td className="px-6 py-4 whitespace-nowrap">
                         {getStatusBadge(transaction.status)}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-yellow-300">
                         {formatDate(transaction.requestedAt)}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-right text-sm">
@@ -267,9 +267,9 @@ export function RecentTransactions({
           </table>
         </div>
         
-        <CardFooter className="px-4 py-3 border-t border-secondary-100 flex items-center justify-between">
+        <CardFooter className="px-4 py-3 border-t border-white/20 flex items-center justify-between">
           <div className="flex-1 hidden sm:block">
-            <p className="text-sm text-secondary-700">
+            <p className="text-sm text-yellow-300">
               Showing <span className="font-medium">{Math.min((currentPage - 1) * pageSize + 1, totalCount)}</span> to{" "}
               <span className="font-medium">{Math.min(currentPage * pageSize, totalCount)}</span> of{" "}
               <span className="font-medium">{totalCount}</span> results
@@ -277,7 +277,7 @@ export function RecentTransactions({
           </div>
           <div className="flex justify-between w-full sm:justify-end">
             <div className="sm:hidden flex-1">
-              <p className="text-sm text-secondary-700">
+              <p className="text-sm text-yellow-300">
                 Page {currentPage} of {totalPages}
               </p>
             </div>
