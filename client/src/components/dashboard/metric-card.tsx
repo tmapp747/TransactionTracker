@@ -26,7 +26,7 @@ export function MetricCard({
   chartComponent,
 }: MetricCardProps) {
   return (
-    <Card className="glass-card">
+    <Card className="neon-container">
       <CardContent className="p-4">
         <div className="flex items-center justify-between mb-3">
           <h3 className="font-medium text-yellow-300">{title}</h3>

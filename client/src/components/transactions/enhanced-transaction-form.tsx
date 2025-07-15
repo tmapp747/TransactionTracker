@@ -513,7 +513,7 @@ export function EnhancedTransactionForm({ type, onSuccess, onCancel }: Transacti
                 <p className="text-sm mb-4 text-green-700">
                   Your payment has been initiated. Click the button below to proceed to the payment gateway:
                 </p>
-                <div className="bg-white p-3 rounded-md text-xs font-mono break-all mb-4 border border-green-200">
+                <div className="glass-card text-xs font-mono break-all mb-4 border-green-400/30 text-green-300">
                   {redirectUrl}
                 </div>
                 <Button 

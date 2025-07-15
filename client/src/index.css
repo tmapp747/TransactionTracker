@@ -15,11 +15,15 @@
   
   /* Premium Glassmorphism Variables */
   --glass-bg: hsla(220, 15%, 8%, 0.75);
-  --glass-border: hsla(220, 20%, 25%, 0.3);
+  --glass-border: hsla(220, 20%, 25%, 0.4);
+  --glass-border-neon: hsla(var(--primary), 0.3);
   --glass-shadow: 0 8px 32px 0 hsla(220, 15%, 5%, 0.8);
   --glass-backdrop: blur(24px);
   --glass-highlight: hsla(220, 20%, 35%, 0.2);
   --glass-glow: 0 0 20px hsla(var(--primary), 0.15);
+  --neon-glow-subtle: 0 0 10px hsla(var(--primary), 0.2);
+  --neon-glow-medium: 0 0 15px hsla(var(--primary), 0.3);
+  --neon-glow-strong: 0 0 25px hsla(var(--primary), 0.4);
 }
 
 :root {
@@ -116,6 +120,7 @@
     -webkit-backdrop-filter: var(--glass-backdrop);
     box-shadow: 
       var(--glass-shadow),
+      var(--neon-glow-subtle),
       0 0 0 1px hsla(var(--primary), 0.08),
       inset 0 1px 0 var(--glass-highlight),
       inset 0 -1px 0 hsla(220, 15%, 5%, 0.3);
@@ -142,10 +147,11 @@
   .glass-card:hover {
     background: hsla(220, 18%, 12%, 0.9) !important;
     transform: translateY(-4px) scale(1.005);
+    border-color: var(--glass-border-neon);
     box-shadow: 
       0 20px 60px 0 hsla(220, 20%, 3%, 0.8),
-      var(--glass-glow),
-      0 0 0 1px hsla(var(--primary), 0.25),
+      var(--neon-glow-medium),
+      0 0 0 1px hsla(var(--primary), 0.4),
       inset 0 1px 0 var(--glass-highlight),
       inset 0 -1px 0 hsla(220, 15%, 5%, 0.5);
   }
@@ -162,6 +168,7 @@
     backdrop-filter: var(--glass-backdrop);
     -webkit-backdrop-filter: var(--glass-backdrop);
     box-shadow: 
+      var(--neon-glow-subtle),
       inset 0 1px 0 var(--glass-highlight),
       inset 0 -1px 0 hsla(220, 20%, 3%, 0.2);
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -174,10 +181,10 @@
 
   input:focus, textarea:focus, select:focus {
     background: hsla(220, 18%, 12%, 0.95) !important;
-    border-color: hsl(var(--ring)) !important;
+    border-color: var(--glass-border-neon) !important;
     box-shadow: 
-      0 0 0 2px hsla(var(--ring), 0.3),
-      0 0 20px hsla(var(--ring), 0.2),
+      0 0 0 2px hsla(var(--ring), 0.4),
+      var(--neon-glow-medium),
       inset 0 1px 0 var(--glass-highlight),
       inset 0 -1px 0 hsla(220, 20%, 3%, 0.3) !important;
     transform: translateY(-1px);
@@ -187,14 +194,18 @@
   .btn-dark, button[data-variant="outline"] {
     background: var(--glass-bg) !important;
     color: hsl(var(--foreground)) !important;
-    border: 1px solid var(--glass-border) !important;
+    border: 1px solid var(--glass-border-neon) !important;
     backdrop-filter: var(--glass-backdrop);
-    box-shadow: 0 0 10px hsla(var(--primary), 0.1);
+    box-shadow: var(--neon-glow-subtle);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   .btn-dark:hover, button[data-variant="outline"]:hover {
-    background: hsl(var(--accent)) !important;
-    box-shadow: 0 0 20px hsla(var(--primary), 0.2);
+    background: hsla(220, 18%, 12%, 0.9) !important;
+    color: hsl(var(--foreground)) !important;
+    border-color: hsla(var(--primary), 0.6) !important;
+    box-shadow: var(--neon-glow-medium);
+    transform: translateY(-1px);
   }
 
   /* Premium Tab States */
@@ -232,7 +243,7 @@
   /* Premium Neon Button Styles */
   .neon-blue {
     background: linear-gradient(135deg, hsla(var(--primary), 0.15), hsla(var(--primary), 0.05));
-    color: hsl(var(--foreground));
+    color: hsl(var(--foreground)) !important;
     border: 1px solid hsla(var(--primary), 0.4);
     box-shadow: 
       0 4px 20px hsla(var(--primary), 0.2),
@@ -260,13 +271,14 @@
   }
 
   .neon-blue:hover {
-    background: linear-gradient(135deg, hsla(var(--primary), 0.25), hsla(var(--primary), 0.15));
+    background: linear-gradient(135deg, hsla(var(--primary), 0.25), hsla(var(--primary), 0.15)) !important;
+    color: hsl(var(--foreground)) !important;
     box-shadow: 
       0 8px 40px hsla(var(--primary), 0.4),
       0 0 20px hsla(var(--primary), 0.6),
       inset 0 1px 0 hsla(var(--primary), 0.2),
       inset 0 -1px 0 hsla(220, 20%, 3%, 0.5);
-    text-shadow: 0 0 12px hsla(var(--primary), 0.8);
+    text-shadow: 0 0 8px hsla(var(--primary), 0.6);
     transform: translateY(-2px) scale(1.02);
     border-color: hsla(var(--primary), 0.8);
   }
@@ -277,7 +289,7 @@
 
   .neon-green {
     background: linear-gradient(135deg, hsla(160, 84%, 39%, 0.15), hsla(160, 84%, 39%, 0.05));
-    color: hsl(var(--foreground));
+    color: hsl(var(--foreground)) !important;
     border: 1px solid hsla(160, 84%, 39%, 0.4);
     box-shadow: 
       0 4px 20px hsla(160, 84%, 39%, 0.2),
@@ -290,12 +302,13 @@
   }
 
   .neon-green:hover {
-    background: linear-gradient(135deg, hsla(160, 84%, 39%, 0.25), hsla(160, 84%, 39%, 0.15));
+    background: linear-gradient(135deg, hsla(160, 84%, 39%, 0.25), hsla(160, 84%, 39%, 0.15)) !important;
+    color: hsl(var(--foreground)) !important;
     box-shadow: 
       0 8px 40px hsla(160, 84%, 39%, 0.4),
       0 0 20px hsla(160, 84%, 39%, 0.6),
       inset 0 1px 0 hsla(160, 84%, 39%, 0.2);
-    text-shadow: 0 0 12px hsla(160, 84%, 39%, 0.8);
+    text-shadow: 0 0 8px hsla(160, 84%, 39%, 0.6);
     transform: translateY(-2px) scale(1.02);
     border-color: hsla(160, 84%, 39%, 0.8);
   }
@@ -350,22 +363,186 @@
 
   /* Subtle glow for key UI elements */
   .glow-accent {
-    box-shadow: 0 0 20px hsla(var(--primary), 0.1);
-    transition: box-shadow 0.3s ease;
+    box-shadow: var(--neon-glow-subtle);
+    border: 1px solid var(--glass-border-neon);
+    transition: all 0.3s ease;
   }
 
   .glow-accent:hover {
-    box-shadow: 0 0 30px hsla(var(--primary), 0.2);
+    box-shadow: var(--neon-glow-strong);
+    border-color: hsla(var(--primary), 0.6);
+  }
+  
+  /* Enhanced neon form containers */
+  .neon-form {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border-neon);
+    backdrop-filter: var(--glass-backdrop);
+    box-shadow: 
+      var(--neon-glow-subtle),
+      inset 0 1px 0 var(--glass-highlight);
+    border-radius: 0.75rem;
+    transition: all 0.3s ease;
+  }
+  
+  .neon-form:hover {
+    border-color: hsla(var(--primary), 0.5);
+    box-shadow: var(--neon-glow-medium);
+  }
+  
+  /* Enhanced neon containers */
+  .neon-container {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border-neon);
+    backdrop-filter: var(--glass-backdrop);
+    box-shadow: var(--neon-glow-subtle);
+    transition: all 0.3s ease;
+  }
+  
+  .neon-container:hover {
+    border-color: hsla(var(--primary), 0.4);
+    box-shadow: var(--neon-glow-medium);
+  }
+
+  /* Universal button styling for visibility and neon effects */
+  button, .btn, [role="button"] {
+    color: hsl(var(--foreground)) !important;
+    border: 1px solid var(--glass-border) !important;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    background: var(--glass-bg) !important;
+    backdrop-filter: var(--glass-backdrop);
+    box-shadow: var(--neon-glow-subtle);
+  }
+
+  button:hover, .btn:hover, [role="button"]:hover {
+    transform: translateY(-1px) !important;
+    border-color: var(--glass-border-neon) !important;
+    box-shadow: var(--neon-glow-medium) !important;
+    color: hsl(var(--foreground)) !important;
+    background: hsla(220, 18%, 12%, 0.9) !important;
+  }
+
+  button:focus, .btn:focus, [role="button"]:focus {
+    color: hsl(var(--foreground)) !important;
+    border-color: var(--glass-border-neon) !important;
+    outline: none !important;
+  }
+
+  /* Primary button variations */
+  button[data-variant="default"], .btn-primary {
+    background: linear-gradient(135deg, hsla(var(--primary), 0.2), hsla(var(--primary), 0.1)) !important;
+    border-color: hsla(var(--primary), 0.5) !important;
+    color: hsl(var(--foreground)) !important;
+  }
+
+  button[data-variant="default"]:hover, .btn-primary:hover {
+    background: linear-gradient(135deg, hsla(var(--primary), 0.3), hsla(var(--primary), 0.2)) !important;
+    border-color: hsla(var(--primary), 0.7) !important;
+    color: hsl(var(--foreground)) !important;
+  }
+
+  /* Secondary button variations */  
+  button[data-variant="secondary"], .btn-secondary {
+    background: var(--glass-bg) !important;
+    border-color: var(--glass-border) !important;
+    color: hsl(var(--muted-foreground)) !important;
+  }
+
+  button[data-variant="secondary"]:hover, .btn-secondary:hover {
+    color: hsl(var(--foreground)) !important;
+    border-color: var(--glass-border-neon) !important;
+    background: hsla(220, 18%, 12%, 0.9) !important;
+  }
+
+  /* Ghost button styling */
+  button[data-variant="ghost"], .btn-ghost {
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    color: hsl(var(--muted-foreground)) !important;
+  }
+
+  button[data-variant="ghost"]:hover, .btn-ghost:hover {
+    background: var(--glass-bg) !important;
+    border-color: var(--glass-border-neon) !important;
+    color: hsl(var(--foreground)) !important;
+  }
+
+  /* Comprehensive dark background enforcement */
+  .bg-white, .bg-gray-50, .bg-slate-50, .bg-background, .bg-card, .bg-popover, .bg-muted,
+  .bg-gray-100, .bg-slate-100, .bg-zinc-100, .bg-neutral-100 {
+    background: var(--glass-bg) !important;
+    backdrop-filter: var(--glass-backdrop);
+    border: 1px solid var(--glass-border);
+  }
+  
+  /* Override any light backgrounds with class patterns */
+  [class*="bg-white"], [class*="bg-gray-"], [class*="bg-slate-"], [class*="bg-zinc-"] {
+    background: var(--glass-bg) !important;
+  }
+  
+  /* Prevent any dark/black text elements */
+  .text-gray-900, .text-slate-900, .text-zinc-900, .text-black, .text-gray-800, .text-slate-800, 
+  .text-zinc-800, .text-neutral-900, .text-neutral-800, .text-stone-900, .text-stone-800 {
+    color: hsl(var(--foreground)) !important;
+  }
+  
+  /* Ensure all text patterns stay light */
+  [class*="text-gray-9"], [class*="text-slate-9"], [class*="text-zinc-9"], 
+  [class*="text-gray-8"], [class*="text-slate-8"], [class*="text-zinc-8"],
+  [class*="text-black"], [class*="text-neutral-9"], [class*="text-stone-9"] {
+    color: hsl(var(--foreground)) !important;
+  }
+  
+  /* Force light text inheritance and prevent dark text */
+  body, html {
+    color: hsl(var(--foreground)) !important;
+  }
+  
+  * {
+    color: inherit !important;
+  }
+  
+  /* Override any dark text utilities */
+  .dark\:text-gray-900, .dark\:text-slate-900, .dark\:text-black {
+    color: hsl(var(--foreground)) !important;
+  }
+  
+  /* Specific overrides for common dark text classes */
+  .text-primary {
+    color: hsl(var(--primary)) !important;
+  }
+  
+  .text-secondary {
+    color: hsl(var(--muted-foreground)) !important;
+  }
+  
+  /* Comprehensive text color enforcement */
+  h1, h2, h3, h4, h5, h6, p, span, div, a, label, 
+  .font-semibold, .font-medium, .font-bold, .text-lg, .text-xl, .text-2xl {
+    color: hsl(var(--foreground)) !important;
+  }
+  
+  /* Exception for specifically muted elements */
+  .text-muted, .text-muted-foreground, .text-secondary {
+    color: hsl(var(--muted-foreground)) !important;
+  }
+  
+  /* Ensure cards and containers maintain dark glass effect */
+  .card, .container, .panel, .modal, .dropdown, .popover {
+    background: var(--glass-bg) !important;
+    border: 1px solid var(--glass-border);
+    backdrop-filter: var(--glass-backdrop);
   }
 
   /* Minimalist glass modals and dialogs */
   .glass-modal {
     background: var(--glass-bg) !important;
     backdrop-filter: var(--glass-backdrop);
-    border: 1px solid var(--glass-border);
+    border: 1px solid var(--glass-border-neon);
     box-shadow: 
       0 25px 50px -12px hsla(220, 20%, 3%, 0.9),
-      0 0 0 1px hsla(var(--primary), 0.1),
+      var(--neon-glow-medium),
+      0 0 0 1px hsla(var(--primary), 0.2),
       inset 0 1px 0 var(--glass-highlight);
   }
 

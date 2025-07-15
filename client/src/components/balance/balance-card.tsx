@@ -46,7 +46,7 @@ export function BalanceCard({
 
   if (isLoading) {
     return (
-      <Card className="glass-card">
+      <Card className="neon-container">
         <CardHeader>
           <div className="flex justify-between items-center">
             <CardTitle className="text-lg text-yellow-300">Account Balance</CardTitle>
@@ -55,7 +55,7 @@ export function BalanceCard({
         </CardHeader>
         <CardContent>
           <div className="animate-pulse space-y-4">
-            <div className="h-8 bg-white/20 rounded w-32"></div>
+            <div className="h-8 glass-card rounded w-32"></div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <div className="h-4 bg-white/20 rounded w-20"></div>

@@ -450,7 +450,7 @@ export default function AuthPage() {
                 </AlertDescription>
               </Alert>
               
-              <div className="p-4 border border-slate-600 rounded-md glass-card">
+              <div className="p-4 neon-container rounded-md">
                 <div className="mb-3">
                   <h4 className="font-medium text-sm text-muted-foreground">Manager Level:</h4>
                   <p className="text-sm">{hierarchyData.role_level}</p>
@@ -510,10 +510,10 @@ export default function AuthPage() {
         </div>
         
         {/* Main card */}
-        <Card className="w-full glass-card glow-accent">
+        <Card className="w-full neon-form glow-accent">
           <CardContent className="bg-transparent">
             <Tabs defaultValue="login" value={activeTab} onValueChange={setActiveTab} className="w-full">
-              <TabsList className="grid w-full grid-cols-2 mb-6 bg-muted border-border">
+              <TabsList className="grid w-full grid-cols-2 mb-6 neon-container">
                 <TabsTrigger value="login" className="text-sm data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=inactive]:text-muted-foreground">Login</TabsTrigger>
                 <TabsTrigger value="register" className="text-sm data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=inactive]:text-muted-foreground">Register</TabsTrigger>
               </TabsList>

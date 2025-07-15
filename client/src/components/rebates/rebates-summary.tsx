@@ -46,7 +46,7 @@ export function RebatesSummary({
   };
 
   return (
-    <Card className="glass-card">
+    <Card className="neon-container">
       <CardHeader className="p-4 border-b border-white/20">
         <CardTitle className="font-semibold text-lg text-white">Rebates Summary</CardTitle>
       </CardHeader>
@@ -54,7 +54,7 @@ export function RebatesSummary({
       <CardContent className="p-4">
         {/* Quick Overview */}
         <div className="grid grid-cols-2 gap-4 mb-6">
-          <div className="bg-white/10 rounded-lg p-3">
+          <div className="glass-card rounded-lg p-3">
             <div className="text-xs text-yellow-300 mb-1">Total Rebates Given</div>
             {isLoading ? (
               <Skeleton className="h-6 w-24" />
@@ -64,7 +64,7 @@ export function RebatesSummary({
               </div>
             )}
           </div>
-          <div className="bg-white/10 rounded-lg p-3">
+          <div className="glass-card rounded-lg p-3">
             <div className="text-xs text-yellow-300 mb-1">Total Rebates Taken</div>
             {isLoading ? (
               <Skeleton className="h-6 w-24" />
@@ -96,7 +96,7 @@ export function RebatesSummary({
             <>
               <div className="overflow-hidden rounded-lg border border-white/20">
                 <table className="min-w-full divide-y divide-white/20">
-                  <thead className="bg-white/10">
+                  <thead className="glass-card border-b border-glass-border">
                     <tr>
                       <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-yellow-300 uppercase tracking-wider">Agent</th>
                       <th scope="col" className="px-4 py-3 text-right text-xs font-medium text-yellow-300 uppercase tracking-wider">Given</th>

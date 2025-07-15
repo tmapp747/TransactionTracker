@@ -143,7 +143,7 @@ export function RecentTransactions({
 
   return (
     <>
-      <Card className="glass-card">
+      <Card className="neon-container">
         <CardHeader className="p-4 border-b border-white/20 flex flex-col sm:flex-row justify-between">
           <CardTitle className="font-semibold text-lg text-white mb-3 sm:mb-0">
             Recent Transaction Requests
@@ -174,7 +174,7 @@ export function RecentTransactions({
         
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-white/20">
-            <thead className="bg-white/10">
+            <thead className="neon-container border-b border-glass-border">
               <tr>
                 <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-yellow-300 uppercase tracking-wider">
                   User

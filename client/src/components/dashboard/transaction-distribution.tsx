@@ -13,7 +13,7 @@ interface TransactionDistributionProps {
 
 export function TransactionDistribution({ data, total }: TransactionDistributionProps) {
   return (
-    <Card className="glass-card">
+    <Card className="neon-container">
       <CardHeader className="p-4 border-b border-white/20">
         <CardTitle className="font-semibold text-lg text-yellow-300">Transaction Distribution</CardTitle>
       </CardHeader>

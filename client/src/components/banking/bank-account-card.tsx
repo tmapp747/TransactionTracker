@@ -22,7 +22,7 @@ export function BankAccountCard({
   };
 
   return (
-    <div className={`relative glass-card border ${account.isDefault ? 'border-primary' : 'border-secondary-600/30'} rounded-lg p-4 hover:shadow-md transition`}>
+    <div className={`relative neon-container ${account.isDefault ? 'border-primary/50' : 'border-glass-border'} rounded-lg p-4 hover:shadow-md transition`}>
       {account.isDefault && (
         <div className="absolute top-3 right-3">
           <span className="inline-flex items-center px-2 py-1 text-xs rounded bg-primary-900/50 text-primary-300 border border-primary-600/30">

@@ -63,7 +63,7 @@ export function BalanceHistoryModal({
     };
     
     return (
-      <Badge variant="outline" className={colors[status as keyof typeof colors] || 'bg-gray-100 text-gray-800'}>
+      <Badge variant="outline" className={colors[status as keyof typeof colors] || 'neon-container text-foreground'}>
         {status.replace('_', ' ')}
       </Badge>
     );
