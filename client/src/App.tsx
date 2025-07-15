@@ -30,6 +30,7 @@ import AgentDashboard from "@/pages/agent-dashboard";
 import PlayerDashboard from "@/pages/player-dashboard";
 import { AuthProvider, useAuth } from "@/hooks/use-auth";
 import { ProtectedRoute } from "@/lib/protected-route";
+import { InstallPrompt } from "@/components/install-prompt";
 
 function Router() {
   const { user } = useAuth();
@@ -103,6 +104,7 @@ function App() {
             <TooltipProvider>
               <Toaster />
               <Router />
+              <InstallPrompt />
             </TooltipProvider>
           </ThemeProvider>
         </AuthProvider>
