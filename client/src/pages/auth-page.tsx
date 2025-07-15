@@ -212,11 +212,11 @@ export default function AuthPage() {
                 name="fullname"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Full Name</FormLabel>
+                    <FormLabel className="text-white font-medium">Full Name</FormLabel>
                     <FormControl>
-                      <Input placeholder="Enter your full name" {...field} className="h-11" />
+                      <Input placeholder="Enter your full name" {...field} className="h-11 auth-input" />
                     </FormControl>
-                    <FormMessage />
+                    <FormMessage className="text-red-300" />
                   </FormItem>
                 )}
               />
@@ -225,14 +225,14 @@ export default function AuthPage() {
                 name="username"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Username <span className="text-destructive">*</span></FormLabel>
+                    <FormLabel className="text-white font-medium">Username <span className="text-red-300">*</span></FormLabel>
                     <FormControl>
-                      <Input placeholder="Casino username (required)" {...field} className="h-11" />
+                      <Input placeholder="Casino username (required)" {...field} className="h-11 auth-input" />
                     </FormControl>
-                    <FormDescription>
+                    <FormDescription className="text-white/70 text-sm">
                       Your casino system username
                     </FormDescription>
-                    <FormMessage />
+                    <FormMessage className="text-red-300" />
                   </FormItem>
                 )}
               />
@@ -242,16 +242,16 @@ export default function AuthPage() {
                 name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Email</FormLabel>
+                    <FormLabel className="text-white font-medium">Email</FormLabel>
                     <FormControl>
                       <Input 
                         type="email" 
                         placeholder="Enter your email" 
                         {...field} 
-                        className="h-11"
+                        className="h-11 auth-input"
                       />
                     </FormControl>
-                    <FormMessage />
+                    <FormMessage className="text-red-300" />
                   </FormItem>
                 )}
               />
@@ -260,15 +260,15 @@ export default function AuthPage() {
                 name="contactNumber"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Contact Number</FormLabel>
+                    <FormLabel className="text-white font-medium">Contact Number</FormLabel>
                     <FormControl>
                       <Input 
                         placeholder="Enter your contact number" 
                         {...field} 
-                        className="h-11"
+                        className="h-11 auth-input"
                       />
                     </FormControl>
-                    <FormMessage />
+                    <FormMessage className="text-red-300" />
                   </FormItem>
                 )}
               />
@@ -280,16 +280,16 @@ export default function AuthPage() {
                 name="teamName"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Team Name</FormLabel>
+                    <FormLabel className="text-white font-medium">Team Name</FormLabel>
                     <FormControl>
                       <Input 
                         placeholder="Optional: Enter your team name" 
                         {...field} 
                         value={field.value || ""}
-                        className="h-11"
+                        className="h-11 auth-input"
                       />
                     </FormControl>
-                    <FormMessage />
+                    <FormMessage className="text-red-300" />
                   </FormItem>
                 )}
               />
@@ -298,29 +298,29 @@ export default function AuthPage() {
                 name="role"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Role</FormLabel>
+                    <FormLabel className="text-white font-medium">Role</FormLabel>
                     <Select 
                       onValueChange={field.onChange} 
                       defaultValue={field.value}
                     >
                       <FormControl>
-                        <SelectTrigger className="h-11">
+                        <SelectTrigger className="h-11 auth-input">
                           <SelectValue placeholder="Select your role" />
                         </SelectTrigger>
                       </FormControl>
-                      <SelectContent>
-                        <SelectItem value="player">Player</SelectItem>
-                        <SelectItem value="agent">Agent</SelectItem>
-                        <SelectItem value="area_manager">Area Manager</SelectItem>
-                        <SelectItem value="city_manager">City Manager</SelectItem>
-                        <SelectItem value="regional_manager">Regional Manager</SelectItem>
-                        <SelectItem value="country_manager">Country Manager</SelectItem>
+                      <SelectContent className="bg-slate-900 border-slate-700">
+                        <SelectItem value="player" className="text-white">Player</SelectItem>
+                        <SelectItem value="agent" className="text-white">Agent</SelectItem>
+                        <SelectItem value="area_manager" className="text-white">Area Manager</SelectItem>
+                        <SelectItem value="city_manager" className="text-white">City Manager</SelectItem>
+                        <SelectItem value="regional_manager" className="text-white">Regional Manager</SelectItem>
+                        <SelectItem value="country_manager" className="text-white">Country Manager</SelectItem>
                       </SelectContent>
                     </Select>
-                    <FormDescription>
+                    <FormDescription className="text-white/70 text-sm">
                       Select your role in the hierarchy
                     </FormDescription>
-                    <FormMessage />
+                    <FormMessage className="text-red-300" />
                   </FormItem>
                 )}
               />
@@ -332,16 +332,16 @@ export default function AuthPage() {
                 name="password"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Password</FormLabel>
+                    <FormLabel className="text-white font-medium">Password</FormLabel>
                     <FormControl>
                       <Input
                         type="password"
                         placeholder="Create a password"
                         {...field}
-                        className="h-11"
+                        className="h-11 auth-input"
                       />
                     </FormControl>
-                    <FormMessage />
+                    <FormMessage className="text-red-300" />
                   </FormItem>
                 )}
               />
@@ -350,16 +350,16 @@ export default function AuthPage() {
                 name="confirmPassword"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Confirm Password</FormLabel>
+                    <FormLabel className="text-white font-medium">Confirm Password</FormLabel>
                     <FormControl>
                       <Input
                         type="password"
                         placeholder="Confirm your password"
                         {...field}
-                        className="h-11"
+                        className="h-11 auth-input"
                       />
                     </FormControl>
-                    <FormMessage />
+                    <FormMessage className="text-red-300" />
                   </FormItem>
                 )}
               />
@@ -510,12 +510,12 @@ export default function AuthPage() {
         </div>
         
         {/* Main card */}
-        <Card className="w-full neon-form glow-accent">
-          <CardContent className="bg-transparent">
+        <Card className="w-full auth-form-card">
+          <CardContent className="p-6">
             <Tabs defaultValue="login" value={activeTab} onValueChange={setActiveTab} className="w-full">
-              <TabsList className="grid w-full grid-cols-2 mb-6 neon-container">
-                <TabsTrigger value="login" className="text-sm data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=inactive]:text-muted-foreground">Login</TabsTrigger>
-                <TabsTrigger value="register" className="text-sm data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=inactive]:text-muted-foreground">Register</TabsTrigger>
+              <TabsList className="grid w-full grid-cols-2 mb-6 auth-tabs-list">
+                <TabsTrigger value="login" className="text-sm font-medium text-white data-[state=active]:bg-white/20 data-[state=active]:text-white data-[state=inactive]:text-white/70">Login</TabsTrigger>
+                <TabsTrigger value="register" className="text-sm font-medium text-white data-[state=active]:bg-white/20 data-[state=active]:text-white data-[state=inactive]:text-white/70">Register</TabsTrigger>
               </TabsList>
             
               <TabsContent value="login" className="mt-0">
@@ -529,15 +529,15 @@ export default function AuthPage() {
                       name="username"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Username</FormLabel>
+                          <FormLabel className="text-white font-medium">Username</FormLabel>
                           <FormControl>
                             <Input 
                               placeholder="Enter your username" 
                               {...field} 
-                              className="h-11"
+                              className="h-11 auth-input"
                             />
                           </FormControl>
-                          <FormMessage />
+                          <FormMessage className="text-red-300" />
                         </FormItem>
                       )}
                     />
@@ -546,16 +546,16 @@ export default function AuthPage() {
                       name="password"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Password</FormLabel>
+                          <FormLabel className="text-white font-medium">Password</FormLabel>
                           <FormControl>
                             <Input
                               type="password"
                               placeholder="Enter your password"
                               {...field}
-                              className="h-11"
+                              className="h-11 auth-input"
                             />
                           </FormControl>
-                          <FormMessage />
+                          <FormMessage className="text-red-300" />
                         </FormItem>
                       )}
                     />
@@ -663,11 +663,11 @@ export default function AuthPage() {
                 </Form>
                 
                 <div className="mt-6 text-center">
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-sm text-white/70">
                     Don't have an account?{" "}
                     <Button
                       variant="link"
-                      className="p-0 h-auto"
+                      className="p-0 h-auto text-white hover:text-white/80 underline"
                       onClick={() => setActiveTab("register")}
                     >
                       Register here
@@ -679,8 +679,8 @@ export default function AuthPage() {
               <TabsContent value="register" className="mt-0">
                 {registrationStep === "info" && (
                   <div className="mb-4">
-                    <h3 className="text-lg font-medium">Create your account</h3>
-                    <p className="text-sm text-muted-foreground">
+                    <h3 className="text-lg font-medium text-white">Create your account</h3>
+                    <p className="text-sm text-white/70">
                       Please provide your information to get started
                     </p>
                   </div>
@@ -688,8 +688,8 @@ export default function AuthPage() {
                 
                 {registrationStep === "verify" && (
                   <div className="mb-4">
-                    <h3 className="text-lg font-medium">Verify your account</h3>
-                    <p className="text-sm text-muted-foreground">
+                    <h3 className="text-lg font-medium text-white">Verify your account</h3>
+                    <p className="text-sm text-white/70">
                       Let's verify your membership in the network
                     </p>
                   </div>
@@ -697,8 +697,8 @@ export default function AuthPage() {
                 
                 {registrationStep === "complete" && (
                   <div className="mb-4">
-                    <h3 className="text-lg font-medium">Complete registration</h3>
-                    <p className="text-sm text-muted-foreground">
+                    <h3 className="text-lg font-medium text-white">Complete registration</h3>
+                    <p className="text-sm text-white/70">
                       You're almost there!
                     </p>
                   </div>
@@ -708,11 +708,11 @@ export default function AuthPage() {
                 
                 {registrationStep === "info" && (
                   <div className="mt-6 text-center">
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-sm text-white/70">
                       Already have an account?{" "}
                       <Button
                         variant="link"
-                        className="p-0 h-auto"
+                        className="p-0 h-auto text-white hover:text-white/80 underline"
                         onClick={() => setActiveTab("login")}
                       >
                         Login here
