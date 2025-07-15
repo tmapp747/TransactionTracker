@@ -26,10 +26,10 @@ export function MetricCard({
   chartComponent,
 }: MetricCardProps) {
   return (
-    <Card className="bg-white">
+    <Card className="glass-card">
       <CardContent className="p-4">
         <div className="flex items-center justify-between mb-3">
-          <h3 className="font-medium text-secondary-500">{title}</h3>
+          <h3 className="font-medium text-yellow-300">{title}</h3>
           <div className={`${iconBgColor} rounded-full p-2`}>
             <div className={`${iconColor}`}>
               {icon}
@@ -38,7 +38,7 @@ export function MetricCard({
         </div>
         <div className="flex items-end justify-between">
           <div>
-            <p className="text-2xl font-semibold text-secondary-900">{value}</p>
+            <p className="text-2xl font-semibold text-white">{value}</p>
             {changeValue && changeDirection && changeText && (
               <p 
                 className={`text-sm flex items-center mt-1 ${

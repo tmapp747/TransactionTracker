@@ -40,9 +40,9 @@ export function RecentActivity({ activities }: RecentActivityProps) {
   };
 
   return (
-    <Card className="bg-white">
-      <CardHeader className="p-4 border-b border-secondary-100">
-        <CardTitle className="font-semibold text-lg text-secondary-900">Recent Activity</CardTitle>
+    <Card className="glass-card">
+      <CardHeader className="p-4 border-b border-white/20">
+        <CardTitle className="font-semibold text-lg text-white">Recent Activity</CardTitle>
       </CardHeader>
       <CardContent className="p-4">
         <div className="flow-root">
@@ -52,7 +52,7 @@ export function RecentActivity({ activities }: RecentActivityProps) {
                 <div className="relative pb-8">
                   {index < activities.length - 1 && (
                     <span
-                      className="absolute top-4 left-4 -ml-px h-full w-0.5 bg-secondary-200"
+                      className="absolute top-4 left-4 -ml-px h-full w-0.5 bg-white/20"
                       aria-hidden="true"
                     />
                   )}
@@ -61,7 +61,7 @@ export function RecentActivity({ activities }: RecentActivityProps) {
                       <span
                         className={`h-8 w-8 rounded-full ${getIconBgColor(
                           activity.type
-                        )} flex items-center justify-center ring-8 ring-white`}
+                        )} flex items-center justify-center ring-8 ring-white/10`}
                       >
                         {getIcon(activity.type)}
                       </span>
@@ -69,11 +69,11 @@ export function RecentActivity({ activities }: RecentActivityProps) {
                     <div className="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
                       <div>
                         <p
-                          className="text-sm text-secondary-900"
+                          className="text-sm text-white"
                           dangerouslySetInnerHTML={{ __html: activity.message }}
                         />
                       </div>
-                      <div className="text-right text-xs text-secondary-500">
+                      <div className="text-right text-xs text-yellow-300">
                         <span>{activity.time}</span>
                       </div>
                     </div>

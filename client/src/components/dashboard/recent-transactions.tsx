@@ -143,9 +143,9 @@ export function RecentTransactions({
 
   return (
     <>
-      <Card className="bg-white">
-        <CardHeader className="p-4 border-b border-secondary-100 flex flex-col sm:flex-row justify-between">
-          <CardTitle className="font-semibold text-lg text-secondary-900 mb-3 sm:mb-0">
+      <Card className="glass-card">
+        <CardHeader className="p-4 border-b border-white/20 flex flex-col sm:flex-row justify-between">
+          <CardTitle className="font-semibold text-lg text-white mb-3 sm:mb-0">
             Recent Transaction Requests
           </CardTitle>
           <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-2">
@@ -173,25 +173,25 @@ export function RecentTransactions({
         </CardHeader>
         
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-secondary-200">
-            <thead className="bg-secondary-50">
+          <table className="min-w-full divide-y divide-white/20">
+            <thead className="bg-white/10">
               <tr>
-                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-secondary-500 uppercase tracking-wider">
+                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-yellow-300 uppercase tracking-wider">
                   User
                 </th>
-                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-secondary-500 uppercase tracking-wider">
+                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-yellow-300 uppercase tracking-wider">
                   Type
                 </th>
-                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-secondary-500 uppercase tracking-wider">
+                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-yellow-300 uppercase tracking-wider">
                   Amount
                 </th>
-                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-secondary-500 uppercase tracking-wider">
+                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-yellow-300 uppercase tracking-wider">
                   Status
                 </th>
-                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-secondary-500 uppercase tracking-wider">
+                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-yellow-300 uppercase tracking-wider">
                   Date
                 </th>
-                <th scope="col" className="px-6 py-3 text-right text-xs font-medium text-secondary-500 uppercase tracking-wider">
+                <th scope="col" className="px-6 py-3 text-right text-xs font-medium text-yellow-300 uppercase tracking-wider">
                   Action
                 </th>
               </tr>

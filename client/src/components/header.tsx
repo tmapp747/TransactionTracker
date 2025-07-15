@@ -60,9 +60,8 @@ export function Header({ title }: HeaderProps) {
     <header className="glass-header sticky top-0 z-50">
       <div className="flex items-center justify-between p-4">
         <div className="flex items-center space-x-3">
-          <Logo height={50} width={50} />
+          <Logo height={60} width={180} />
           <div className="flex flex-col">
-            <h1 className="text-2xl font-bold gradient-text">TMpay</h1>
             <p className="text-sm text-yellow-300">{title}</p>
           </div>
         </div>

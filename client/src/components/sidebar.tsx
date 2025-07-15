@@ -88,21 +88,28 @@ export function Sidebar() {
           variant="ghost"
           size="icon"
           onClick={toggleSidebar}
-          className="md:hidden fixed top-4 left-4 z-50"
+          className="md:hidden fixed top-4 left-4 z-[9999] glass-card hover:shadow-neon-blue text-white"
         >
           <Menu className="h-5 w-5" />
         </Button>
       )}
       
+      {/* Mobile backdrop overlay */}
+      {isMobile && isOpen && (
+        <div 
+          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[9997]"
+          onClick={closeSidebar}
+        />
+      )}
+      
       <aside 
         className={`glass-sidebar w-full md:w-64 md:min-h-screen ${
           isOpen ? "translate-x-0" : "-translate-x-full"
-        } md:translate-x-0 fixed md:relative z-30 transition-transform duration-300 ease-in-out h-full overflow-y-auto`}
+        } md:translate-x-0 fixed md:relative z-[9998] transition-transform duration-300 ease-in-out h-full overflow-y-auto`}
       >
         <div className="p-4 flex justify-between items-center border-b border-white/20">
           <div className="flex items-center space-x-3">
-            <Logo height={40} width={40} />
-            <span className="font-semibold text-xl gradient-text">TMPay</span>
+            <Logo height={40} width={120} />
           </div>
           {isMobile && (
             <Button variant="ghost" size="icon" onClick={toggleSidebar} className="glass-card hover:shadow-neon-red">

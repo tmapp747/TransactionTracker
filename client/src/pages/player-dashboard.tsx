@@ -266,8 +266,7 @@ export default function PlayerDashboard() {
         <div className="container py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <Logo height={50} width={50} className="bg-white p-1 rounded-lg" />
-              <h1 className="font-semibold text-2xl">TMpay</h1>
+              <Logo height={50} width={150} />
             </div>
             <div className="flex items-center gap-3">
               <DropdownMenu>
@@ -282,9 +281,9 @@ export default function PlayerDashboard() {
                   {notificationsData.slice(0, 3).map((notification) => (
                     <DropdownMenuItem key={notification.id} className="p-3 cursor-default">
                       <div className={`p-2 rounded-full mr-2 flex-shrink-0 ${
-                        notification.type === 'success' ? 'bg-green-100' : 
-                        notification.type === 'error' ? 'bg-red-100' : 
-                        notification.type === 'warning' ? 'bg-yellow-100' : 'bg-blue-100'
+                        notification.type === 'success' ? 'bg-green-500/20' : 
+                        notification.type === 'error' ? 'bg-red-500/20' : 
+                        notification.type === 'warning' ? 'bg-yellow-500/20' : 'bg-blue-500/20'
                       }`}>
                         {notification.type === 'success' ? (
                           <CheckCircle className="h-4 w-4 text-green-600" />
@@ -336,10 +335,10 @@ export default function PlayerDashboard() {
             </div>
           </div>
           
-          <div className="mt-4 p-4 bg-white text-primary rounded-xl shadow-lg border border-primary/10">
+          <div className="mt-4 p-4 glass-card text-white rounded-xl shadow-lg border border-white/20">
             <div className="flex justify-between items-center">
               <div>
-                <p className="text-sm text-muted-foreground font-medium">Available Balance</p>
+                <p className="text-sm text-yellow-300 font-medium">Available Balance</p>
                 <div className="flex items-center gap-2">
                   <h2 className="text-2xl font-bold">
                     {balanceVisible ? formatCurrency(125000) : "••••••"}
@@ -382,7 +381,7 @@ export default function PlayerDashboard() {
               <Button 
                 variant="ghost" 
                 size="sm" 
-                className="text-xs text-muted-foreground flex-1 h-8"
+                className="text-xs text-yellow-300 flex-1 h-8"
                 onClick={handleCopyReferralCode}
               >
                 <Share2 className="h-3 w-3 mr-1" /> Share referral code
@@ -390,7 +389,7 @@ export default function PlayerDashboard() {
               <Button 
                 variant="ghost" 
                 size="sm" 
-                className="text-xs text-muted-foreground flex-1 h-8"
+                className="text-xs text-yellow-300 flex-1 h-8"
                 onClick={() => setActiveTab("transactions")}
               >
                 <History className="h-3 w-3 mr-1" /> Transaction history

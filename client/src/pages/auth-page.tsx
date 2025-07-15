@@ -497,18 +497,15 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-r from-primary-50 to-primary-100 p-4">
+    <div className="min-h-screen flex flex-col items-center justify-center bg-background p-4">
       <div className="w-full max-w-md">
         {/* Logo and header - centered at the top */}
         <div className="flex flex-col items-center justify-center mb-8">
-          <div className="bg-white p-4 rounded-full shadow-lg mb-4">
-            <Logo height={70} width={70} />
+          <div className="mb-4">
+            <Logo height={80} width={240} />
           </div>
-          <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary-600 to-primary-800">
-            TMPay
-          </h1>
-          <p className="text-primary-700 mt-2 text-center max-w-xs">
-            Transaction management system for casino networks
+          <p className="text-white mt-2 text-center max-w-xs text-lg font-medium">
+            Transaction Management System
           </p>
         </div>
         
