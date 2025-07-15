@@ -599,7 +599,7 @@ export default function AuthPage() {
                           
                           <div className="space-y-4 mt-4">
                             {sampleCredentials.map((cred, index) => (
-                              <div key={index} className="border rounded-lg p-4 space-y-3">
+                              <div key={index} className="neon-container rounded-lg p-4 space-y-3">
                                 <div className="flex items-center justify-between">
                                   <h4 className="font-medium text-sm">{cred.role}</h4>
                                   <Button
@@ -619,7 +619,7 @@ export default function AuthPage() {
                                   <div className="flex items-center justify-between">
                                     <span className="text-xs font-medium text-muted-foreground">Username:</span>
                                     <div className="flex items-center gap-1">
-                                      <code className="text-xs bg-muted px-2 py-1 rounded">{cred.username}</code>
+                                      <code className="text-xs neon-container px-2 py-1 rounded text-foreground">{cred.username}</code>
                                       <Button
                                         size="sm"
                                         variant="ghost"
@@ -634,7 +634,7 @@ export default function AuthPage() {
                                   <div className="flex items-center justify-between">
                                     <span className="text-xs font-medium text-muted-foreground">Password:</span>
                                     <div className="flex items-center gap-1">
-                                      <code className="text-xs bg-muted px-2 py-1 rounded">{cred.password}</code>
+                                      <code className="text-xs neon-container px-2 py-1 rounded text-foreground">{cred.password}</code>
                                       <Button
                                         size="sm"
                                         variant="ghost"
@@ -650,8 +650,8 @@ export default function AuthPage() {
                             ))}
                           </div>
                           
-                          <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                            <p className="text-xs text-blue-700">
+                          <div className="mt-4 p-3 neon-container rounded-lg">
+                            <p className="text-xs text-foreground">
                               <strong>Note:</strong> These are test accounts for development and demonstration purposes. 
                               In production, use your actual casino system credentials.
                             </p>
