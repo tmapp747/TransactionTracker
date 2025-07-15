@@ -13,6 +13,30 @@ TMPay Transaction Manager is a comprehensive financial management system for a m
 
 ## Recent Changes
 
+### July 15, 2025 - Premium Preloader & Complete Dark Theme Implementation
+**Major Enhancement: 3D Animated Preloader with Three.js & Final Dark Theme Polish**
+
+✅ **Advanced 3D Preloader**
+- Created sophisticated preloader with 747Live logo and Three.js casino elements
+- Animated dice, poker chips, and playing cards floating in 3D space
+- Dynamic lighting with point lights and directional lighting
+- 7-second loading experience with progress bar and contextual messages
+- Logo glow animations with neon effects and rotation
+- Session-based display (shows only on first visit)
+
+✅ **Complete Dark Theme Implementation**
+- Updated all remaining white background components to dark theme
+- Fixed Rebates Summary tables with proper dark colors
+- Updated Recent Transactions table with white/yellow text on dark backgrounds
+- Enhanced pagination text colors to match theme
+- Applied glass morphism effects consistently across all cards
+
+✅ **Enhanced CSS Animations**
+- Added custom keyframe animations for logo glow effects
+- Implemented neon text pulsing animations
+- Created smooth fade-in transitions for preloader elements
+- Enhanced Three.js camera orbital movements
+
 ### July 15, 2025 - Critical Bug Fixes & Reliability Improvements
 **Major Update: Enhanced Error Handling & Data Validation**
 

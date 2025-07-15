@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { Switch, Route } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -5,6 +6,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/components/theme-provider";
 import ErrorBoundary from "@/components/error-boundary";
+import { Preloader } from "@/components/preloader/preloader";
 import NotFound from "@/pages/not-found";
 import AuthPage from "@/pages/auth-page";
 import DashboardPage from "@/pages/dashboard-page";
@@ -32,6 +34,25 @@ import { ProtectedRoute } from "@/lib/protected-route";
 function Router() {
   const { user } = useAuth();
   const role = user?.role;
+  const [preloaderComplete, setPreloaderComplete] = useState(false);
+
+  // Show preloader only on first visit
+  useEffect(() => {
+    const hasSeenPreloader = sessionStorage.getItem('preloader_seen');
+    if (hasSeenPreloader) {
+      setPreloaderComplete(true);
+    }
+  }, []);
+
+  const handlePreloaderComplete = () => {
+    sessionStorage.setItem('preloader_seen', 'true');
+    setPreloaderComplete(true);
+  };
+
+  // Show preloader if not completed and not seen before
+  if (!preloaderComplete) {
+    return <Preloader onComplete={handlePreloaderComplete} />;
+  }
 
   // Role-specific dashboard for the home route
   const HomeDashboard = () => {

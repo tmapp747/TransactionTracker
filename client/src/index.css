@@ -1,57 +1,82 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  /* Dark theme by default - TMPay Casino Theme */
-  --background: 220 15% 8%;
-  --foreground: 45 100% 85%;
-  --muted: 220 15% 15%;
-  --muted-foreground: 45 50% 70%;
-  --popover: 220 15% 12%;
-  --popover-foreground: 45 100% 85%;
-  --card: 220 15% 10%;
-  --card-foreground: 45 100% 85%;
-  --border: 220 15% 20%;
-  --input: 220 15% 15%;
-  --primary: 210 100% 60%;
-  --primary-foreground: 0 0% 100%;
-  --secondary: 120 60% 50%;
-  --secondary-foreground: 0 0% 100%;
-  --accent: 45 100% 60%;
-  --accent-foreground: 220 15% 8%;
-  --destructive: 0 85% 60%;
-  --destructive-foreground: 0 0% 100%;
-  --ring: 210 100% 60%;
-  --radius: 0.75rem;
+  /* Custom CSS Variables for Neon Effects */
+  --neon-blue: #00d4ff;
+  --neon-green: #00ff88;
+  --neon-yellow: #ffff00;
+  --neon-red: #ff0055;
   
   /* Glass morphism variables */
   --glass-bg: rgba(255, 255, 255, 0.1);
   --glass-border: rgba(255, 255, 255, 0.2);
   --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
-  
-  /* Neon glow colors */
-  --neon-blue: #00d4ff;
-  --neon-green: #00ff88;
-  --neon-yellow: #ffff00;
-  --neon-red: #ff0055;
-  --neon-purple: #cc00ff;
+}
+
+:root {
+  --background: 222 84% 5%;
+  --foreground: 213 31% 91%;
+  --muted: 223 47% 11%;
+  --muted-foreground: 215.4 16.3% 56.9%;
+  --accent: 216 34% 17%;
+  --accent-foreground: 210 40% 98%;
+  --popover: 224 71% 4%;
+  --popover-foreground: 215 20.2% 65.1%;
+  --border: 216 34% 17%;
+  --input: 216 34% 17%;
+  --card: 224 71% 4%;
+  --card-foreground: 213 31% 91%;
+  --primary: 210 40% 98%;
+  --primary-foreground: 222.2 47.4% 1.2%;
+  --secondary: 222.2 84% 4.9%;
+  --secondary-foreground: 210 40% 98%;
+  --destructive: 0 63% 31%;
+  --destructive-foreground: 210 40% 98%;
+  --ring: 216 34% 17%;
+  --radius: 0.5rem;
+}
+
+.light {
+  --background: 0 0% 100%;
+  --foreground: 222.2 47.4% 11.2%;
+  --muted: 210 40% 96%;
+  --muted-foreground: 215.4 16.3% 46.9%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 222.2 47.4% 11.2%;
+  --border: 214.3 31.8% 91.4%;
+  --input: 214.3 31.8% 91.4%;
+  --card: 0 0% 100%;
+  --card-foreground: 222.2 47.4% 11.2%;
+  --primary: 222.2 47.4% 11.2%;
+  --primary-foreground: 210 40% 98%;
+  --secondary: 210 40% 96%;
+  --secondary-foreground: 222.2 47.4% 11.2%;
+  --accent: 210 40% 96%;
+  --accent-foreground: 222.2 47.4% 11.2%;
+  --destructive: 0 100% 50%;
+  --destructive-foreground: 210 40% 98%;
+  --ring: 215 20.2% 65.1%;
 }
 
 .dark {
-  /* Keep same dark theme for consistency */
-  --background: 220 15% 8%;
-  --foreground: 45 100% 85%;
-  --muted: 220 15% 15%;
-  --muted-foreground: 45 50% 70%;
-  --popover: 220 15% 12%;
-  --popover-foreground: 45 100% 85%;
-  --card: 220 15% 10%;
-  --card-foreground: 45 100% 85%;
-  --border: 220 15% 20%;
-  --input: 220 15% 15%;
-  --primary: 210 100% 60%;
-  --primary-foreground: 0 0% 100%;
+  --background: 224 71% 4%;
+  --foreground: 213 31% 91%;
+  --muted: 223 47% 11%;
+  --muted-foreground: 215.4 16.3% 56.9%;
+  --accent: 216 34% 17%;
+  --accent-foreground: 210 40% 98%;
+  --popover: 224 71% 4%;
+  --popover-foreground: 215 20.2% 65.1%;
+  --border: 216 34% 17%;
+  --input: 216 34% 17%;
+  --card: 224 71% 4%;
+  --card-foreground: 213 31% 91%;
+  --primary: 210 40% 98%;
+  --primary-foreground: 222.2 47.4% 1.2%;
   --secondary: 120 60% 50%;
   --secondary-foreground: 0 0% 100%;
   --accent: 45 100% 60%;
@@ -145,6 +170,63 @@
     text-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
   }
 
+  /* Preloader animations */
+  @keyframes logoGlow {
+    0% {
+      filter: drop-shadow(0 0 10px rgba(255, 193, 7, 0.5));
+      transform: scale(1) rotate(0deg);
+    }
+    50% {
+      transform: scale(1.05) rotate(180deg);
+    }
+    100% {
+      filter: drop-shadow(0 0 30px rgba(255, 193, 7, 0.8)) drop-shadow(0 0 40px rgba(255, 152, 0, 0.6));
+      transform: scale(1) rotate(360deg);
+    }
+  }
+
+  @keyframes neonPulse {
+    0%, 100% {
+      text-shadow: 
+        0 0 5px rgba(255, 193, 7, 0.8),
+        0 0 10px rgba(255, 193, 7, 0.8),
+        0 0 15px rgba(255, 193, 7, 0.8),
+        0 0 20px rgba(255, 193, 7, 0.8);
+    }
+    50% {
+      text-shadow: 
+        0 0 2px rgba(255, 193, 7, 0.8),
+        0 0 5px rgba(255, 193, 7, 0.8),
+        0 0 8px rgba(255, 193, 7, 0.8),
+        0 0 12px rgba(255, 193, 7, 0.8),
+        0 0 20px rgba(255, 152, 0, 0.8),
+        0 0 35px rgba(255, 152, 0, 0.8);
+    }
+  }
+
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .neon-text {
+    animation: neonPulse 2s ease-in-out infinite;
+  }
+
+  .logo-glow {
+    animation: logoGlow 4s ease-in-out infinite;
+  }
+
+  .fade-in-up {
+    animation: fadeInUp 0.8s ease-out;
+  }
+
   /* Neon text effects */
   .neon-text-blue {
     color: var(--neon-blue);
@@ -182,8 +264,9 @@
   /* Card with enhanced glass effect */
   .enhanced-glass-card {
     @apply glass-card;
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
-    border: 1px solid rgba(255, 255, 255, 0.15);
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(25px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
   }
 
   /* Sidebar glass effect */
