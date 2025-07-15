@@ -57,7 +57,7 @@ export function InstallPrompt() {
   }
 
   return (
-    <Card className="fixed bottom-4 left-4 right-4 md:left-auto md:right-4 md:w-80 z-50 glass-card border-primary/30 bg-slate-900/80">
+    <Card className="fixed bottom-4 left-4 right-4 md:left-auto md:right-4 md:w-80 z-50 glass-card border-primary/30">
       <CardContent className="p-4 bg-transparent">
         <div className="flex items-start gap-3">
           <div className="flex-1">

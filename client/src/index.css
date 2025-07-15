@@ -18,25 +18,26 @@
 }
 
 :root {
-  --background: 222 84% 5%;
-  --foreground: 213 31% 91%;
-  --muted: 223 47% 11%;
-  --muted-foreground: 215.4 16.3% 56.9%;
-  --accent: 216 34% 17%;
-  --accent-foreground: 210 40% 98%;
-  --popover: 224 71% 4%;
-  --popover-foreground: 215 20.2% 65.1%;
-  --border: 216 34% 17%;
-  --input: 216 34% 17%;
-  --card: 224 71% 4%;
-  --card-foreground: 213 31% 91%;
-  --primary: 210 40% 98%;
-  --primary-foreground: 222.2 47.4% 1.2%;
-  --secondary: 222.2 84% 4.9%;
-  --secondary-foreground: 210 40% 98%;
-  --destructive: 0 63% 31%;
-  --destructive-foreground: 210 40% 98%;
-  --ring: 216 34% 17%;
+  /* Professional Dark Theme - Based on Material Design 3 */
+  --background: 220 13% 9%;          /* #161820 - Warm dark gray instead of pure black */
+  --foreground: 220 9% 88%;          /* #e0e1e4 - Soft white, not harsh */
+  --muted: 220 13% 15%;              /* #262832 - Elevated surface */
+  --muted-foreground: 220 9% 65%;    /* #a1a2a6 - Medium contrast text */
+  --accent: 220 13% 18%;             /* #2d303c - Subtle accent surface */
+  --accent-foreground: 220 9% 88%;   /* #e0e1e4 - Readable on accent */
+  --popover: 220 13% 12%;            /* #1e2028 - Slightly elevated */
+  --popover-foreground: 220 9% 88%;  /* #e0e1e4 - Clear text */
+  --border: 220 13% 22%;             /* #383b47 - Visible but subtle borders */
+  --input: 220 13% 15%;              /* #262832 - Input background */
+  --card: 220 13% 12%;               /* #1e2028 - Card elevation */
+  --card-foreground: 220 9% 88%;     /* #e0e1e4 - Card text */
+  --primary: 217 92% 76%;            /* #7c9df7 - Desaturated blue for better dark contrast */
+  --primary-foreground: 220 13% 9%;  /* #161820 - Dark text on primary */
+  --secondary: 220 13% 18%;          /* #2d303c - Secondary surface */
+  --secondary-foreground: 220 9% 88%; /* #e0e1e4 - Text on secondary */
+  --destructive: 0 84% 60%;          /* #e64d47 - Softer red for dark mode */
+  --destructive-foreground: 220 9% 88%; /* #e0e1e4 - Text on destructive */
+  --ring: 217 92% 76%;               /* #7c9df7 - Focus ring color */
   --radius: 0.5rem;
 }
 
@@ -63,28 +64,27 @@
 }
 
 .dark {
-  --background: 224 71% 4%;
-  --foreground: 213 31% 91%;
-  --muted: 223 47% 11%;
-  --muted-foreground: 215.4 16.3% 56.9%;
-  --accent: 216 34% 17%;
-  --accent-foreground: 210 40% 98%;
-  --popover: 224 71% 4%;
-  --popover-foreground: 215 20.2% 65.1%;
-  --border: 216 34% 17%;
-  --input: 216 34% 17%;
-  --card: 224 71% 4%;
-  --card-foreground: 213 31% 91%;
-  --primary: 210 40% 98%;
-  --primary-foreground: 222.2 47.4% 1.2%;
-  --secondary: 120 60% 50%;
-  --secondary-foreground: 0 0% 100%;
-  --accent: 45 100% 60%;
-  --accent-foreground: 220 15% 8%;
-  --destructive: 0 85% 60%;
-  --destructive-foreground: 0 0% 100%;
-  --ring: 210 100% 60%;
-  --radius: 0.75rem;
+  /* Professional Dark Theme - Material Design 3 based */
+  --background: 220 13% 9%;
+  --foreground: 220 9% 88%;
+  --muted: 220 13% 15%;
+  --muted-foreground: 220 9% 65%;
+  --accent: 220 13% 18%;
+  --accent-foreground: 220 9% 88%;
+  --popover: 220 13% 12%;
+  --popover-foreground: 220 9% 88%;
+  --border: 220 13% 22%;
+  --input: 220 13% 15%;
+  --card: 220 13% 12%;
+  --card-foreground: 220 9% 88%;
+  --primary: 217 92% 76%;
+  --primary-foreground: 220 13% 9%;
+  --secondary: 220 13% 18%;
+  --secondary-foreground: 220 9% 88%;
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 220 9% 88%;
+  --ring: 217 92% 76%;
+  --radius: 0.5rem;
 }
 
 @layer base {
@@ -94,7 +94,7 @@
 
   body {
     @apply font-sans antialiased bg-background text-foreground;
-    background: linear-gradient(135deg, #1e293b 0%, #581c87 50%, #0f172a 100%);
+    background: linear-gradient(135deg, hsl(220, 13%, 9%) 0%, hsl(220, 13%, 12%) 50%, hsl(220, 13%, 8%) 100%);
     min-height: 100vh;
   }
 
@@ -115,54 +115,54 @@
 
   .glass-card {
     @apply glass rounded-xl p-6 transition-all duration-300;
-    background: rgba(15, 23, 42, 0.8) !important;
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: hsl(220, 13%, 12%, 0.8) !important;
+    border: 1px solid hsl(220, 13%, 22%);
     backdrop-filter: blur(20px);
   }
 
   .glass-card:hover {
-    background: rgba(15, 23, 42, 0.9) !important;
+    background: hsl(220, 13%, 15%, 0.9) !important;
     transform: translateY(-2px);
-    box-shadow: 0 12px 40px 0 rgba(31, 38, 135, 0.5);
+    box-shadow: 0 12px 40px 0 hsl(220, 13%, 22%, 0.5);
   }
 
-  /* Dark theme input fields */
+  /* Professional Dark Theme Input Fields */
   input, textarea, select {
-    background: rgba(15, 23, 42, 0.8) !important;
-    border: 1px solid rgba(255, 255, 255, 0.12) !important;
-    color: #e2e8f0 !important;
+    background: hsl(var(--input)) !important;
+    border: 1px solid hsl(var(--border)) !important;
+    color: hsl(var(--foreground)) !important;
   }
 
   input::placeholder, textarea::placeholder {
-    color: rgba(226, 232, 240, 0.6) !important;
+    color: hsl(var(--muted-foreground)) !important;
   }
 
   input:focus, textarea:focus, select:focus {
-    background: rgba(15, 23, 42, 0.9) !important;
-    border-color: rgba(59, 130, 246, 0.5) !important;
-    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1) !important;
+    background: hsl(var(--muted)) !important;
+    border-color: hsl(var(--ring)) !important;
+    box-shadow: 0 0 0 3px hsl(var(--ring), 0.2) !important;
   }
 
-  /* Dark theme buttons */
-  .btn-dark {
-    background: rgba(15, 23, 42, 0.8) !important;
-    color: #e2e8f0 !important;
-    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  /* Enhanced button styling for dark theme */
+  .btn-dark, button[variant="outline"] {
+    background: hsl(var(--secondary)) !important;
+    color: hsl(var(--secondary-foreground)) !important;
+    border: 1px solid hsl(var(--border)) !important;
   }
 
-  .btn-dark:hover {
-    background: rgba(15, 23, 42, 0.9) !important;
+  .btn-dark:hover, button[variant="outline"]:hover {
+    background: hsl(var(--accent)) !important;
   }
 
-  /* Tab list styling */
+  /* Tab states using semantic variables */
   [data-state="active"] {
-    background: rgba(59, 130, 246, 0.8) !important;
-    color: white !important;
+    background: hsl(var(--primary)) !important;
+    color: hsl(var(--primary-foreground)) !important;
   }
 
   [data-state="inactive"] {
-    background: rgba(15, 23, 42, 0.6) !important;
-    color: rgba(226, 232, 240, 0.8) !important;
+    background: hsl(var(--secondary)) !important;
+    color: hsl(var(--muted-foreground)) !important;
   }
 
   /* Neon button styles */
