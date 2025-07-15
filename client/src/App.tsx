@@ -36,20 +36,17 @@ function Router() {
   const role = user?.role;
   const [preloaderComplete, setPreloaderComplete] = useState(false);
 
-  // Show preloader only on first visit
+  // Show preloader on every page load for demo purposes
   useEffect(() => {
-    const hasSeenPreloader = sessionStorage.getItem('preloader_seen');
-    if (hasSeenPreloader) {
-      setPreloaderComplete(true);
-    }
+    // Always show preloader initially, regardless of session storage
+    setPreloaderComplete(false);
   }, []);
 
   const handlePreloaderComplete = () => {
-    sessionStorage.setItem('preloader_seen', 'true');
     setPreloaderComplete(true);
   };
 
-  // Show preloader if not completed and not seen before
+  // Show preloader if not completed
   if (!preloaderComplete) {
     return <Preloader onComplete={handlePreloaderComplete} />;
   }

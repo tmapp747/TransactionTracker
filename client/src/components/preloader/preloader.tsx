@@ -14,14 +14,24 @@ export function Preloader({ onComplete }: PreloaderProps) {
   useEffect(() => {
     if (!mountRef.current) return;
 
-    // Three.js setup
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
-    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-    
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setClearColor(0x000000, 0);
-    mountRef.current.appendChild(renderer.domElement);
+    let scene: THREE.Scene;
+    let camera: THREE.PerspectiveCamera;
+    let renderer: THREE.WebGLRenderer;
+
+    try {
+      // Three.js setup
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+      
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setClearColor(0x000000, 0);
+      mountRef.current.appendChild(renderer.domElement);
+    } catch (error) {
+      console.error("Three.js initialization failed:", error);
+      // Fallback to simple animated preloader
+      return;
+    }
 
     // Create casino elements
     const createCasinoElements = () => {
@@ -201,10 +211,14 @@ export function Preloader({ onComplete }: PreloaderProps) {
       if (animationId) {
         cancelAnimationFrame(animationId);
       }
-      if (mountRef.current && renderer.domElement) {
-        mountRef.current.removeChild(renderer.domElement);
+      if (mountRef.current && renderer && renderer.domElement) {
+        try {
+          mountRef.current.removeChild(renderer.domElement);
+          renderer.dispose();
+        } catch (error) {
+          console.warn("Cleanup warning:", error);
+        }
       }
-      renderer.dispose();
     };
   }, [onComplete]);
 
@@ -216,12 +230,13 @@ export function Preloader({ onComplete }: PreloaderProps) {
       {/* Overlay Content */}
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         {/* Logo */}
-        <div className="relative mb-8 animate-pulse">
-          <div className="absolute inset-0 bg-gradient-to-r from-yellow-400 to-orange-500 rounded-full blur-xl opacity-50 animate-ping"></div>
+        <div className="relative mb-8">
+          <div className="absolute inset-0 bg-gradient-to-r from-yellow-400 to-orange-500 rounded-full blur-xl opacity-50 animate-breathing"></div>
+          <div className="absolute inset-0 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full blur-2xl opacity-30 animate-breathing-reverse"></div>
           <img 
             src={logo747Path} 
             alt="747Live Logo" 
-            className="relative w-32 h-32 md:w-48 md:h-48 object-contain filter drop-shadow-2xl logo-glow"
+            className="relative w-32 h-32 md:w-48 md:h-48 object-contain filter drop-shadow-2xl logo-glow animate-float"
           />
         </div>
 

@@ -215,6 +215,43 @@
     }
   }
 
+  @keyframes breathing {
+    0%, 100% { 
+      transform: scale(1) rotate(0deg); 
+      opacity: 0.3; 
+    }
+    50% { 
+      transform: scale(1.1) rotate(2deg); 
+      opacity: 0.6; 
+    }
+  }
+
+  @keyframes breathing-reverse {
+    0%, 100% { 
+      transform: scale(1.2) rotate(0deg); 
+      opacity: 0.2; 
+    }
+    50% { 
+      transform: scale(0.9) rotate(-2deg); 
+      opacity: 0.4; 
+    }
+  }
+
+  @keyframes float {
+    0%, 100% { 
+      transform: translateY(0px) scale(1); 
+    }
+    25% { 
+      transform: translateY(-10px) scale(1.02); 
+    }
+    50% { 
+      transform: translateY(-5px) scale(1.01); 
+    }
+    75% { 
+      transform: translateY(-15px) scale(1.03); 
+    }
+  }
+
   .neon-text {
     animation: neonPulse 2s ease-in-out infinite;
   }
@@ -225,6 +262,18 @@
 
   .fade-in-up {
     animation: fadeInUp 0.8s ease-out;
+  }
+
+  .animate-breathing {
+    animation: breathing 3s ease-in-out infinite;
+  }
+
+  .animate-breathing-reverse {
+    animation: breathing-reverse 4s ease-in-out infinite;
+  }
+
+  .animate-float {
+    animation: float 6s ease-in-out infinite;
   }
 
   /* Neon text effects */
