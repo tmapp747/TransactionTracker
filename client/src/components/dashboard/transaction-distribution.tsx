@@ -13,9 +13,9 @@ interface TransactionDistributionProps {
 
 export function TransactionDistribution({ data, total }: TransactionDistributionProps) {
   return (
-    <Card className="bg-white">
-      <CardHeader className="p-4 border-b border-secondary-100">
-        <CardTitle className="font-semibold text-lg text-secondary-900">Transaction Distribution</CardTitle>
+    <Card className="glass-card">
+      <CardHeader className="p-4 border-b border-white/20">
+        <CardTitle className="font-semibold text-lg text-yellow-300">Transaction Distribution</CardTitle>
       </CardHeader>
       <CardContent className="p-4">
         <div className="flex items-center justify-center py-4">
@@ -37,15 +37,21 @@ export function TransactionDistribution({ data, total }: TransactionDistribution
                 </Pie>
                 <Tooltip 
                   formatter={(value, name) => [`${value}%`, name]}
-                  contentStyle={{ borderRadius: '0.5rem', border: 'none', boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)' }}
+                  contentStyle={{ 
+                    borderRadius: '0.5rem', 
+                    border: 'none', 
+                    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)', 
+                    backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                    color: 'white'
+                  }}
                 />
               </PieChart>
             </ResponsiveContainer>
             
             <div className="absolute inset-0 flex items-center justify-center">
               <div className="text-center">
-                <div className="text-xs text-secondary-500">Total</div>
-                <div className="text-lg font-semibold text-secondary-900">{total}</div>
+                <div className="text-xs text-yellow-300">Total</div>
+                <div className="text-lg font-semibold text-white">{total}</div>
               </div>
             </div>
           </div>
@@ -56,8 +62,8 @@ export function TransactionDistribution({ data, total }: TransactionDistribution
             <div key={index} className="flex items-center">
               <div className="w-3 h-3 rounded-full mr-2" style={{ backgroundColor: item.color }} />
               <div>
-                <div className="text-sm font-medium text-secondary-900">{item.name}</div>
-                <div className="text-xs text-secondary-500">{item.value}% ({item.amount})</div>
+                <div className="text-sm font-medium text-white">{item.name}</div>
+                <div className="text-xs text-yellow-300">{item.value}% ({item.amount})</div>
               </div>
             </div>
           ))}

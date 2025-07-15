@@ -11,6 +11,14 @@ export default {
         sm: "calc(var(--radius) - 4px)",
       },
       colors: {
+        // Neon colors for casino theme
+        neon: {
+          blue: "#00d4ff",
+          green: "#00ff88",
+          yellow: "#ffff00",
+          red: "#ff0055",
+          purple: "#cc00ff",
+        },
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
         card: {
@@ -83,6 +91,19 @@ export default {
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
+        "gradient-shift": "gradient-shift 3s ease-in-out infinite",
+        "pulse-glow": "pulse-glow 2s ease-in-out infinite alternate",
+        "float": "float 3s ease-in-out infinite",
+      },
+      backdropBlur: {
+        xs: "2px",
+      },
+      boxShadow: {
+        'glass': '0 8px 32px 0 rgba(31, 38, 135, 0.37)',
+        'neon-blue': '0 0 20px rgba(0, 212, 255, 0.5)',
+        'neon-green': '0 0 20px rgba(0, 255, 136, 0.5)',
+        'neon-yellow': '0 0 20px rgba(255, 255, 0, 0.5)',
+        'neon-red': '0 0 20px rgba(255, 0, 85, 0.5)',
       },
     },
   },

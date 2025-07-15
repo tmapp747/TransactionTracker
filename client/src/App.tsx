@@ -81,7 +81,7 @@ function App() {
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
-          <ThemeProvider defaultTheme="light" storageKey="tmpay-theme">
+          <ThemeProvider defaultTheme="dark" storageKey="tmpay-theme">
             <TooltipProvider>
               <Toaster />
               <Router />

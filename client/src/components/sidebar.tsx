@@ -95,24 +95,24 @@ export function Sidebar() {
       )}
       
       <aside 
-        className={`bg-white w-full md:w-64 md:min-h-screen shadow-md ${
+        className={`glass-sidebar w-full md:w-64 md:min-h-screen ${
           isOpen ? "translate-x-0" : "-translate-x-full"
         } md:translate-x-0 fixed md:relative z-30 transition-transform duration-300 ease-in-out h-full overflow-y-auto`}
       >
-        <div className="p-4 flex justify-between items-center border-b border-secondary-100">
+        <div className="p-4 flex justify-between items-center border-b border-white/20">
           <div className="flex items-center space-x-3">
             <Logo height={40} width={40} />
-            <span className="font-semibold text-xl text-secondary-900">TMPay</span>
+            <span className="font-semibold text-xl gradient-text">TMPay</span>
           </div>
           {isMobile && (
-            <Button variant="ghost" size="icon" onClick={toggleSidebar}>
-              <X className="h-5 w-5" />
+            <Button variant="ghost" size="icon" onClick={toggleSidebar} className="glass-card hover:shadow-neon-red">
+              <X className="h-5 w-5 text-red-400" />
             </Button>
           )}
         </div>
         
         <div className="py-4">
-          <div className="px-4 text-xs font-semibold text-secondary-400 uppercase tracking-wider mb-2">
+          <div className="px-4 text-xs font-semibold text-yellow-300 uppercase tracking-wider mb-2">
             Main Menu
           </div>
           
@@ -123,10 +123,10 @@ export function Sidebar() {
                 closeSidebar();
                 window.location.href = item.path;
               }}
-              className={`flex items-center px-4 py-3 cursor-pointer ${
+              className={`flex items-center px-4 py-3 mx-2 rounded-lg cursor-pointer transition-all duration-300 ${
                 location === item.path
-                  ? "text-secondary-900 bg-secondary-50 border-l-4 border-primary"
-                  : "text-secondary-600 hover:bg-secondary-50 hover:text-secondary-900 border-l-4 border-transparent"
+                  ? "glass-card shadow-neon-blue text-white"
+                  : "text-yellow-300 hover:glass-card hover:shadow-neon-green hover:text-white"
               }`}
             >
               {item.icon}
@@ -134,14 +134,14 @@ export function Sidebar() {
               
               {/* Show badge for pending user approvals */}
               {item.path === "/user-approval" && pendingCount > 0 && (
-                <Badge variant="destructive" className="ml-2">
+                <Badge variant="destructive" className="ml-auto bg-red-500 text-white shadow-neon-red">
                   {pendingCount}
                 </Badge>
               )}
             </div>
           ))}
           
-          <div className="px-4 mt-6 text-xs font-semibold text-secondary-400 uppercase tracking-wider mb-2">
+          <div className="px-4 mt-6 text-xs font-semibold text-yellow-300 uppercase tracking-wider mb-2">
             Settings
           </div>
           
@@ -152,10 +152,10 @@ export function Sidebar() {
                 closeSidebar();
                 window.location.href = item.path;
               }}
-              className={`flex items-center px-4 py-3 cursor-pointer ${
+              className={`flex items-center px-4 py-3 mx-2 rounded-lg cursor-pointer transition-all duration-300 ${
                 location === item.path
-                  ? "text-secondary-900 bg-secondary-50 border-l-4 border-primary"
-                  : "text-secondary-600 hover:bg-secondary-50 hover:text-secondary-900 border-l-4 border-transparent"
+                  ? "glass-card shadow-neon-blue text-white"
+                  : "text-yellow-300 hover:glass-card hover:shadow-neon-green hover:text-white"
               }`}
             >
               {item.icon}
@@ -165,7 +165,7 @@ export function Sidebar() {
           
           <button
             onClick={handleLogout}
-            className="flex items-center px-4 py-3 w-full text-left text-secondary-600 hover:bg-secondary-50 hover:text-destructive border-l-4 border-transparent"
+            className="flex items-center px-4 py-3 mx-2 rounded-lg w-full text-left text-red-400 hover:glass-card hover:shadow-neon-red hover:text-white transition-all duration-300"
           >
             <LogOut className="mr-3 h-5 w-5" />
             <span>Logout</span>

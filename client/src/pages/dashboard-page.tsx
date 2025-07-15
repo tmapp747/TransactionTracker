@@ -230,81 +230,54 @@ export default function DashboardPage() {
   return (
     <Layout title="Transaction Dashboard">
       {/* Dashboard metrics */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <MetricCard
-          title="Total Deposits"
-          value={`₱${totalDeposits.toLocaleString()}`}
-          icon={<ArrowDownCircle className="h-5 w-5" />}
-          iconBgColor="bg-primary-50"
-          iconColor="text-primary"
-          changeValue="12.5%"
-          changeDirection="up"
-          changeText="from last week"
-          chartComponent={
-            <div className="h-12 w-24 bg-primary-50 rounded-md flex items-center justify-center">
-              <div className="w-16 h-6 bg-primary-100 rounded relative overflow-hidden">
-                <div className="absolute bottom-0 left-0 h-5 w-full bg-primary rounded-sm"></div>
-              </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div className="enhanced-glass-card p-6 hover:shadow-neon-blue">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm text-yellow-300 font-medium">Total Deposits</p>
+              <p className="text-2xl font-bold text-white neon-text-blue">{`₱${totalDeposits.toLocaleString()}`}</p>
             </div>
-          }
-        />
+            <div className="p-3 bg-blue-600 rounded-full shadow-neon-blue">
+              <ArrowDownCircle className="h-6 w-6 text-white" />
+            </div>
+          </div>
+        </div>
 
-        <MetricCard
-          title="Total Withdrawals"
-          value={`₱${totalWithdrawals.toLocaleString()}`}
-          icon={<ArrowUpCircle className="h-5 w-5" />}
-          iconBgColor="bg-accent-400 bg-opacity-20"
-          iconColor="text-accent-600"
-          changeValue="8.3%"
-          changeDirection="down"
-          changeText="from last week"
-          chartComponent={
-            <div className="h-12 w-24 bg-accent-400 bg-opacity-10 rounded-md flex items-center justify-center">
-              <div className="w-16 h-6 bg-accent-400 bg-opacity-20 rounded relative overflow-hidden">
-                <div className="absolute bottom-0 left-0 h-4 w-full bg-accent-600 rounded-sm"></div>
-              </div>
+        <div className="enhanced-glass-card p-6 hover:shadow-neon-green">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm text-yellow-300 font-medium">Total Withdrawals</p>
+              <p className="text-2xl font-bold text-white neon-text-green">{`₱${totalWithdrawals.toLocaleString()}`}</p>
             </div>
-          }
-        />
+            <div className="p-3 bg-green-600 rounded-full shadow-neon-green">
+              <ArrowUpCircle className="h-6 w-6 text-white" />
+            </div>
+          </div>
+        </div>
 
-        <MetricCard
-          title="Pending Transactions"
-          value={pendingTransactions.toString()}
-          icon={<Clock className="h-5 w-5" />}
-          iconBgColor="bg-warning bg-opacity-20"
-          iconColor="text-warning"
-          changeValue="5"
-          changeDirection="up"
-          changeText="new in last hour"
-          chartComponent={
-            <div className="h-12 w-24 bg-warning bg-opacity-10 rounded-md flex items-center justify-center">
-              <div className="w-16 h-6 bg-warning bg-opacity-20 rounded relative overflow-hidden">
-                <div className="absolute bottom-0 left-0 h-3 w-full bg-warning rounded-sm"></div>
-              </div>
+        <div className="enhanced-glass-card p-6 hover:shadow-neon-yellow">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm text-yellow-300 font-medium">Pending Transactions</p>
+              <p className="text-2xl font-bold text-white neon-text-yellow">{pendingTransactions.toString()}</p>
             </div>
-          }
-        />
+            <div className="p-3 bg-yellow-600 rounded-full shadow-neon-yellow">
+              <Clock className="h-6 w-6 text-black" />
+            </div>
+          </div>
+        </div>
 
-        <MetricCard
-          title="Total Users"
-          value={users.length.toString()}
-          icon={<Users className="h-5 w-5" />}
-          iconBgColor="bg-success bg-opacity-20"
-          iconColor="text-success"
-          changeValue="24"
-          changeDirection="up"
-          changeText="new this week"
-          chartComponent={
-            <div className="h-12 w-24 bg-success bg-opacity-10 rounded-md flex items-center justify-center">
-              <div className="grid grid-cols-2 gap-1">
-                <div className="h-2 w-2 rounded-full bg-success"></div>
-                <div className="h-2 w-2 rounded-full bg-success"></div>
-                <div className="h-2 w-2 rounded-full bg-success"></div>
-                <div className="h-2 w-2 rounded-full bg-success bg-opacity-50"></div>
-              </div>
+        <div className="enhanced-glass-card p-6 hover:shadow-neon-red">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm text-yellow-300 font-medium">Total Users</p>
+              <p className="text-2xl font-bold text-white neon-text-red">{users.length.toString()}</p>
             </div>
-          }
-        />
+            <div className="p-3 bg-red-600 rounded-full shadow-neon-red">
+              <Users className="h-6 w-6 text-white" />
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* Balance and Transactions */}
@@ -340,10 +313,10 @@ export default function DashboardPage() {
       {/* Transaction Management (Bank Accounts & Rebates) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-6">
         {/* Bank Accounts */}
-        <div className="lg:col-span-7 bg-white rounded-lg shadow">
-          <div className="p-4 border-b border-secondary-100 flex justify-between items-center">
-            <h2 className="font-semibold text-lg text-secondary-900">Payment Methods</h2>
-            <Button size="sm" onClick={() => {}}>
+        <div className="lg:col-span-7 glass-card">
+          <div className="p-4 border-b border-white/20 flex justify-between items-center">
+            <h2 className="font-semibold text-lg text-yellow-300">Payment Methods</h2>
+            <Button size="sm" onClick={() => {}} className="btn-blue">
               <Plus className="mr-1 h-4 w-4" /> Add New
             </Button>
           </div>
@@ -351,7 +324,7 @@ export default function DashboardPage() {
           <div className="p-4">
             {/* Bank Accounts */}
             <div className="mb-6">
-              <h3 className="text-sm font-medium text-secondary-700 mb-3">Bank Accounts</h3>
+              <h3 className="text-sm font-medium text-yellow-300 mb-3">Bank Accounts</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {bankAccounts
                   .filter(account => account.accountType === "bank")
@@ -369,7 +342,7 @@ export default function DashboardPage() {
 
             {/* E-Wallets */}
             <div>
-              <h3 className="text-sm font-medium text-secondary-700 mb-3">E-Wallets</h3>
+              <h3 className="text-sm font-medium text-yellow-300 mb-3">E-Wallets</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {bankAccounts
                   .filter(account => account.accountType === "ewallet")
@@ -396,9 +369,9 @@ export default function DashboardPage() {
 
       {/* Transaction Form Dialog */}
       <Dialog open={showTransactionForm} onOpenChange={setShowTransactionForm}>
-        <DialogContent className="sm:max-w-[550px]">
+        <DialogContent className="sm:max-w-[550px] glass-card">
           <DialogHeader>
-            <DialogTitle>New Transaction</DialogTitle>
+            <DialogTitle className="text-yellow-300">New Transaction</DialogTitle>
           </DialogHeader>
           <TransactionForm onSuccess={handleTransactionFormClose} />
         </DialogContent>
