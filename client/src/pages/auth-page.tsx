@@ -475,7 +475,7 @@ export default function AuthPage() {
                 >
                   <Button
                     type="submit"
-                    className="w-full h-11"
+                    className="w-full h-11 neon-green"
                     disabled={registerMutation.isPending}
                   >
                     {registerMutation.isPending ? (
@@ -562,7 +562,7 @@ export default function AuthPage() {
                     <div className="flex gap-2 mt-2">
                       <Button
                         type="submit"
-                        className="flex-1 h-11"
+                        className="flex-1 h-11 neon-blue"
                         disabled={loginMutation.isPending}
                       >
                         {loginMutation.isPending ? (

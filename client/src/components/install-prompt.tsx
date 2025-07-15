@@ -61,7 +61,7 @@ export function InstallPrompt() {
       <CardContent className="p-4 bg-transparent">
         <div className="flex items-start gap-3">
           <div className="flex-1">
-            <h3 className="font-semibold text-white mb-1">Install 747Live TMPay</h3>
+            <h3 className="font-semibold text-white mb-1 neon-text">Install 747Live TMPay</h3>
             <p className="text-sm text-white/80 mb-3">
               {isIOS() 
                 ? "Add to Home Screen for the best experience. Tap Share → Add to Home Screen"
@@ -73,7 +73,7 @@ export function InstallPrompt() {
                 <Button 
                   size="sm" 
                   onClick={handleInstall}
-                  className="bg-primary hover:bg-primary/90"
+                  className="bg-primary hover:bg-primary/90 neon-blue"
                 >
                   <Download className="h-4 w-4 mr-1" />
                   Install
