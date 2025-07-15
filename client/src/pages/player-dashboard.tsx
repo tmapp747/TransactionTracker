@@ -310,7 +310,7 @@ export default function PlayerDashboard() {
               
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" className="text-primary-foreground rounded-full h-8 w-8 bg-white/10">
+                  <Button variant="ghost" size="icon" className="text-primary-foreground rounded-full h-8 w-8 bg-black/20 hover:bg-black/30">
                     <User className="h-4 w-4" />
                   </Button>
                 </DropdownMenuTrigger>
@@ -438,10 +438,10 @@ export default function PlayerDashboard() {
                       Earn up to 5% commission on all your referrals' deposits
                     </p>
                     <div className="flex items-center gap-2">
-                      <div className="flex-1 h-7 bg-white/20 rounded px-2 flex items-center">
+                      <div className="flex-1 h-7 bg-black/20 rounded px-2 flex items-center border border-primary-600/30">
                         <span className="font-mono text-xs">PLAY5501</span>
                       </div>
-                      <Button size="sm" variant="secondary" className="h-7 px-2 bg-white/10 border-0 hover:bg-white/20" onClick={handleCopyReferralCode}>
+                      <Button size="sm" variant="secondary" className="h-7 px-2 bg-black/20 border-0 hover:bg-black/30" onClick={handleCopyReferralCode}>
                         <Copy className="h-3 w-3 mr-1" /> Copy
                       </Button>
                     </div>
@@ -460,13 +460,13 @@ export default function PlayerDashboard() {
                       Claim your ₱250 bonus today!
                     </p>
                     <div className="mb-2">
-                      <Progress value={35} className="h-2 bg-white/20" />
+                      <Progress value={35} className="h-2 bg-slate-700/50" />
                       <div className="flex justify-between mt-1">
                         <span className="text-xs text-white/80">7h left</span>
                         <span className="text-xs text-white/80">35/100 points</span>
                       </div>
                     </div>
-                    <Button size="sm" className="w-full bg-white/10 hover:bg-white/20 border-0">
+                    <Button size="sm" className="w-full bg-black/20 hover:bg-black/30 border-0">
                       <Zap className="h-3 w-3 mr-1" /> Claim Reward
                     </Button>
                   </CardContent>
@@ -653,8 +653,8 @@ export default function PlayerDashboard() {
                     className="h-auto py-3 flex flex-col gap-1 border-gray-200 hover:border-primary hover:bg-primary/5"
                     onClick={() => setActiveTab("profile")}
                   >
-                    <div className="p-2 rounded-full bg-gray-100">
-                      <User className="h-4 w-4 text-gray-600" />
+                    <div className="p-2 rounded-full bg-slate-700/50 border border-slate-600/30">
+                      <User className="h-4 w-4 text-slate-300" />
                     </div>
                     <span className="text-xs font-medium">Profile</span>
                   </Button>

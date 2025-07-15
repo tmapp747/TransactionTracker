@@ -432,8 +432,8 @@ export default function AgentDashboard() {
                             player.status === 'Pending' ? 'secondary' : 'default'
                           }
                           className={
-                            player.status === 'Active' ? 'text-green-500' : 
-                            player.status === 'Pending' ? 'text-yellow-500' : 'text-gray-500'
+                            player.status === 'Active' ? 'text-green-400' : 
+                            player.status === 'Pending' ? 'text-yellow-400' : 'text-slate-400'
                           }
                         >
                           {player.status}
@@ -469,8 +469,8 @@ export default function AgentDashboard() {
                                       player.status === 'Pending' ? 'secondary' : 'default'
                                     }
                                     className={
-                                      player.status === 'Active' ? 'text-green-500' : 
-                                      player.status === 'Pending' ? 'text-yellow-500' : 'text-gray-500'
+                                      player.status === 'Active' ? 'text-green-400' : 
+                                      player.status === 'Pending' ? 'text-yellow-400' : 'text-slate-400'
                                     }
                                   >
                                     {player.status}

@@ -379,16 +379,16 @@ export default function AuthPage() {
       // Step 2: Verify user exists in casino system
       return (
         <div className="space-y-4">
-          <Alert className="bg-yellow-50 border-yellow-200">
-            <AlertCircle className="h-4 w-4 text-yellow-600" />
-            <AlertTitle className="text-yellow-700">Verification Required</AlertTitle>
-            <AlertDescription className="text-yellow-700">
+          <Alert className="glass-card border-yellow-400/30 bg-yellow-950/20">
+            <AlertCircle className="h-4 w-4 text-yellow-400" />
+            <AlertTitle className="text-yellow-300">Verification Required</AlertTitle>
+            <AlertDescription className="text-yellow-200">
               Before you can register, we need to verify your account with our casino system.
               This ensures you're part of our network.
             </AlertDescription>
           </Alert>
           
-          <div className="p-4 border rounded-md bg-slate-50">
+          <div className="p-4 border border-slate-600 rounded-md glass-card">
             <div className="flex justify-between items-center mb-4">
               <div>
                 <p className="font-medium">Username:</p>
@@ -442,15 +442,15 @@ export default function AuthPage() {
         <div className="space-y-4">
           {hierarchyData && (
             <>
-              <Alert className="bg-green-50 border-green-200">
-                <CheckCircle2 className="h-4 w-4 text-green-600" />
-                <AlertTitle className="text-green-700">Verification Successful!</AlertTitle>
-                <AlertDescription className="text-green-700">
+              <Alert className="glass-card border-green-400/30 bg-green-950/20">
+                <CheckCircle2 className="h-4 w-4 text-green-400" />
+                <AlertTitle className="text-green-300">Verification Successful!</AlertTitle>
+                <AlertDescription className="text-green-200">
                   Your account has been verified in the system.
                 </AlertDescription>
               </Alert>
               
-              <div className="p-4 border rounded-md bg-slate-50">
+              <div className="p-4 border border-slate-600 rounded-md glass-card">
                 <div className="mb-3">
                   <h4 className="font-medium text-sm text-muted-foreground">Manager Level:</h4>
                   <p className="text-sm">{hierarchyData.role_level}</p>
@@ -460,7 +460,7 @@ export default function AuthPage() {
                   <h4 className="font-medium text-sm text-muted-foreground">Available Roles:</h4>
                   <div className="flex flex-wrap gap-1 mt-1">
                     {hierarchyData.valid_roles.map(role => (
-                      <span key={role} className="px-2 py-1 bg-primary-100 text-primary-800 rounded text-xs">
+                      <span key={role} className="px-2 py-1 bg-primary-900/50 text-primary-300 rounded text-xs border border-primary-600/30">
                         {role.replace('_', ' ')}
                       </span>
                     ))}

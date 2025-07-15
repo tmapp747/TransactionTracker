@@ -22,33 +22,33 @@ export function BankAccountCard({
   };
 
   return (
-    <div className={`relative border ${account.isDefault ? 'border-primary' : 'border-secondary-200'} rounded-lg p-4 hover:shadow-md transition`}>
+    <div className={`relative glass-card border ${account.isDefault ? 'border-primary' : 'border-secondary-600/30'} rounded-lg p-4 hover:shadow-md transition`}>
       {account.isDefault && (
         <div className="absolute top-3 right-3">
-          <span className="inline-flex items-center px-2 py-1 text-xs rounded bg-primary-50 text-primary-700">
+          <span className="inline-flex items-center px-2 py-1 text-xs rounded bg-primary-900/50 text-primary-300 border border-primary-600/30">
             <Check className="mr-1 h-3 w-3" /> Default
           </span>
         </div>
       )}
       
       <div className="flex items-start mb-3">
-        <div className={isEWallet ? "bg-accent-400 bg-opacity-20 rounded p-2 mr-3" : "bg-secondary-100 rounded p-2 mr-3"}>
+        <div className={isEWallet ? "bg-accent-400/20 rounded p-2 mr-3 border border-accent-600/30" : "bg-secondary-800/50 rounded p-2 mr-3 border border-secondary-600/30"}>
           {isEWallet ? (
             <Wallet className="text-xl text-accent-600 h-5 w-5" />
           ) : (
-            <CreditCard className="text-xl text-secondary-700 h-5 w-5" />
+            <CreditCard className="text-xl text-secondary-300 h-5 w-5" />
           )}
         </div>
         <div>
-          <h4 className="font-medium text-secondary-900">{account.bankName}</h4>
-          <p className="text-xs text-secondary-500 capitalize">
+          <h4 className="font-medium text-white">{account.bankName}</h4>
+          <p className="text-xs text-secondary-300 capitalize">
             {account.accountType === "bank" ? "Bank Account" : "E-Wallet"}
             {account.isAdmin && " (Admin)"}
           </p>
         </div>
       </div>
       
-      <div className="space-y-1 text-sm text-secondary-700">
+      <div className="space-y-1 text-sm text-yellow-300">
         <p>Account: {formatAccountNumber(account.accountNumber)}</p>
         <p>Holder: {account.accountHolder}</p>
       </div>

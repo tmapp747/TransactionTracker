@@ -547,13 +547,13 @@ export default function RebateAnalyticsPage() {
                         <div>
                           <span className="font-medium">{user.fullname}</span>
                           <span className="text-muted-foreground ml-2">@{user.username}</span>
-                          <span className="ml-2 px-2 py-0.5 bg-slate-100 text-slate-800 rounded-full text-xs">
+                          <span className="ml-2 px-2 py-0.5 bg-slate-700/50 text-slate-300 rounded-full text-xs border border-slate-600/30">
                             {user.role}
                           </span>
                         </div>
                         <div className="font-semibold text-green-600">₱{user.totalRebates.toLocaleString()}</div>
                       </div>
-                      <div className="w-full bg-slate-100 rounded-full h-2">
+                      <div className="w-full bg-slate-700/50 rounded-full h-2">
                         <div 
                           className="bg-primary h-2 rounded-full" 
                           style={{ 

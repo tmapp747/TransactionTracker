@@ -262,7 +262,7 @@ export default function DashboardPage() {
               <p className="text-2xl font-bold text-white neon-text-yellow">{pendingTransactions.toString()}</p>
             </div>
             <div className="p-3 bg-yellow-600 rounded-full shadow-neon-yellow">
-              <Clock className="h-6 w-6 text-black" />
+              <Clock className="h-6 w-6 text-white" />
             </div>
           </div>
         </div>

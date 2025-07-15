@@ -150,8 +150,8 @@ export default function BankAccountsPage() {
                   </div>
                   
                   {bankAccounts.length === 0 ? (
-                    <div className="bg-secondary-50 rounded-lg p-6 text-center">
-                      <p className="text-secondary-600 mb-4">You don't have any bank accounts yet.</p>
+                    <div className="glass-card rounded-lg p-6 text-center border border-secondary-600/30">
+                      <p className="text-yellow-300 mb-4">You don't have any bank accounts yet.</p>
                       <Button onClick={() => setShowAddAccountForm(true)}>
                         <PlusCircle className="mr-2 h-4 w-4" /> Add Your First Bank Account
                       </Button>
@@ -220,8 +220,8 @@ export default function BankAccountsPage() {
                     </div>
                     
                     {adminBankAccounts.length === 0 ? (
-                      <div className="bg-secondary-50 rounded-lg p-6 text-center">
-                        <p className="text-secondary-600 mb-4">No company bank accounts available yet.</p>
+                      <div className="glass-card rounded-lg p-6 text-center border border-secondary-600/30">
+                        <p className="text-yellow-300 mb-4">No company bank accounts available yet.</p>
                         <Button onClick={() => setShowAddAccountForm(true)}>
                           <PlusCircle className="mr-2 h-4 w-4" /> Add Company Bank Account
                         </Button>

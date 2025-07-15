@@ -189,7 +189,7 @@ export default function AdminShiftsPage() {
         
         {/* Active Shift Card (if applicable) */}
         {currentShift && (
-          <Card className="bg-white border-primary/10">
+          <Card className="glass-card border-primary/30">
             <CardHeader className="pb-3">
               <div className="flex items-center justify-between">
                 <div>
@@ -198,7 +198,7 @@ export default function AdminShiftsPage() {
                     Started at {new Date(currentShift.startTime).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})} on {new Date(currentShift.startTime).toLocaleDateString()}
                   </CardDescription>
                 </div>
-                <div className="flex items-center gap-2 bg-primary-50 text-primary-700 px-3 py-1 rounded-full">
+                <div className="flex items-center gap-2 bg-primary-900/50 text-primary-300 px-3 py-1 rounded-full border border-primary-600/30">
                   <Clock className="h-4 w-4" />
                   <span className="text-sm font-medium capitalize">{currentShift.shiftType} Shift</span>
                 </div>
@@ -206,15 +206,15 @@ export default function AdminShiftsPage() {
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-                <div className="bg-secondary-50 p-4 rounded-lg">
-                  <div className="text-xs text-secondary-500 mb-1">Opening Balance</div>
-                  <div className="text-lg font-semibold text-secondary-900">
+                <div className="glass-card p-4 rounded-lg border border-secondary-600/30">
+                  <div className="text-xs text-secondary-300 mb-1">Opening Balance</div>
+                  <div className="text-lg font-semibold text-white">
                     {formatCurrency(currentShift.openingBalance)}
                   </div>
                 </div>
-                <div className="sm:col-span-2 bg-secondary-50 p-4 rounded-lg">
-                  <div className="text-xs text-secondary-500 mb-1">Notes</div>
-                  <div className="text-sm text-secondary-700">
+                <div className="sm:col-span-2 glass-card p-4 rounded-lg border border-secondary-600/30">
+                  <div className="text-xs text-secondary-300 mb-1">Notes</div>
+                  <div className="text-sm text-yellow-300">
                     {currentShift.handoverNotes || "No handover notes provided."}
                   </div>
                 </div>

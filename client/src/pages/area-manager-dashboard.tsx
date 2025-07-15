@@ -656,7 +656,7 @@ export default function AreaManagerDashboard() {
                       <TableCell>
                         <Badge
                           variant={agent.status === 'active' ? 'outline' : 'secondary'}
-                          className={agent.status === 'active' ? 'text-green-500' : 'text-gray-500'}
+                          className={agent.status === 'active' ? 'text-green-400' : 'text-slate-400'}
                         >
                           {agent.status === 'active' ? 'Online' : 'Offline'}
                         </Badge>
