@@ -232,7 +232,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
         {/* Logo */}
         <div className="relative mb-8">
           <div className="absolute inset-0 bg-gradient-to-r from-yellow-400 to-orange-500 rounded-full blur-xl opacity-50 animate-breathing"></div>
-          <div className="absolute inset-0 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full blur-2xl opacity-30 animate-breathing-reverse"></div>
+          <div className="absolute inset-0 bg-gradient-to-r from-purple-800 to-pink-800 rounded-full blur-2xl opacity-30 animate-breathing-reverse"></div>
           <img 
             src={logo747Path} 
             alt="747Live Logo" 

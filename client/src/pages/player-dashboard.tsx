@@ -262,7 +262,7 @@ export default function PlayerDashboard() {
   return (
     <div className="flex flex-col min-h-screen bg-background">
       {/* Top App Bar with Balance */}
-      <header className="sticky top-0 z-10 bg-gradient-to-r from-primary to-primary-600 text-primary-foreground shadow-md">
+      <header className="sticky top-0 z-10 bg-gradient-to-r from-slate-800 to-slate-900 text-primary-foreground shadow-md">
         <div className="container py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -364,13 +364,13 @@ export default function PlayerDashboard() {
             
             <div className="grid grid-cols-2 gap-3 mt-4">
               <Button 
-                className="h-11 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700" 
+                className="h-11 bg-gradient-to-r from-green-700 to-emerald-800 hover:from-green-800 hover:to-emerald-900" 
                 onClick={() => setActiveTab("deposit")}
               >
                 <Upload className="mr-2 h-4 w-4" /> Deposit
               </Button>
               <Button 
-                className="h-11 bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700" 
+                className="h-11 bg-gradient-to-r from-blue-700 to-indigo-800 hover:from-blue-800 hover:to-indigo-900" 
                 onClick={() => setActiveTab("withdraw")}
               >
                 <Download className="mr-2 h-4 w-4" /> Withdraw
@@ -426,7 +426,7 @@ export default function PlayerDashboard() {
             {/* Special Promo Cards */}
             <div className="overflow-x-auto pb-2 -mx-4 px-4">
               <div className="flex gap-3 w-max pb-2">
-                <Card className="w-[280px] flex-shrink-0 border-0 shadow-lg bg-gradient-to-r from-purple-500 to-indigo-600 text-white">
+                <Card className="w-[280px] flex-shrink-0 border-0 shadow-lg bg-gradient-to-r from-purple-800 to-indigo-900 text-white">
                   <CardHeader className="pb-2">
                     <div className="flex justify-between items-start">
                       <CardTitle className="text-white text-base">Referral Bonus</CardTitle>
@@ -448,7 +448,7 @@ export default function PlayerDashboard() {
                   </CardContent>
                 </Card>
                 
-                <Card className="w-[280px] flex-shrink-0 border-0 shadow-lg bg-gradient-to-r from-amber-500 to-orange-600 text-white">
+                <Card className="w-[280px] flex-shrink-0 border-0 shadow-lg bg-gradient-to-r from-amber-700 to-orange-800 text-white">
                   <CardHeader className="pb-2">
                     <div className="flex justify-between items-start">
                       <CardTitle className="text-white text-base">Daily Reward</CardTitle>
