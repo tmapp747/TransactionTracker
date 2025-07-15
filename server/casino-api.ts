@@ -199,10 +199,24 @@ export const executeTransfer = async (params: TransferParams): Promise<TransferR
   } catch (error) {
     console.error("Casino API transfer error:", error);
     
-    // Format the error message
-    const errorMessage = error instanceof Error 
-      ? error.message 
-      : "Unknown error occurred during casino transfer";
+    // Format the error message with more specific handling
+    let errorMessage = "Unknown error occurred during casino transfer";
+    
+    if (error instanceof Error) {
+      if (error.message.includes('ECONNREFUSED') || error.message.includes('ENOTFOUND')) {
+        errorMessage = "Casino API server is unreachable. Please check your connection.";
+      } else if (error.message.includes('timeout')) {
+        errorMessage = "Casino API request timed out. Please try again.";
+      } else if (error.message.includes('unauthorized') || error.message.includes('401')) {
+        errorMessage = "Casino API authentication failed. Please check API credentials.";
+      } else if (error.message.includes('forbidden') || error.message.includes('403')) {
+        errorMessage = "Casino API access denied. Insufficient permissions.";
+      } else if (error.message.includes('400')) {
+        errorMessage = "Invalid casino API request. Please check transaction details.";
+      } else {
+        errorMessage = error.message;
+      }
+    }
     
     return {
       success: false,

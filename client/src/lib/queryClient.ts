@@ -48,10 +48,27 @@ export const queryClient = new QueryClient({
       refetchInterval: false,
       refetchOnWindowFocus: false,
       staleTime: Infinity,
-      retry: false,
+      retry: (failureCount, error) => {
+        // Don't retry on authentication errors
+        if (error?.message?.includes('401')) {
+          return false;
+        }
+        // Retry network errors up to 2 times
+        if (error?.message?.includes('fetch') && failureCount < 2) {
+          return true;
+        }
+        return false;
+      },
     },
     mutations: {
-      retry: false,
+      retry: (failureCount, error) => {
+        // Don't retry validation errors or authentication errors
+        if (error?.message?.includes('400') || error?.message?.includes('401') || error?.message?.includes('403')) {
+          return false;
+        }
+        // Retry network errors once
+        return failureCount < 1;
+      },
     },
   },
 });

@@ -13,6 +13,44 @@ TMPay Transaction Manager is a comprehensive financial management system for a m
 
 ## Recent Changes
 
+### July 15, 2025 - Critical Bug Fixes & Reliability Improvements
+**Major Update: Enhanced Error Handling & Data Validation**
+
+✅ **Authentication System Fixes**
+- Added proper error handling in Passport.js authentication strategy
+- Fixed user deserialization error handling with null checks
+- Improved session management with better error recovery
+
+✅ **Transaction Amount Type Safety**
+- Fixed inconsistent number/string handling in transaction calculations
+- Added NaN validation for all numeric operations
+- Implemented safeParseNumber utility for robust type conversion
+- Enhanced rebate calculation reliability
+
+✅ **Enhanced API Error Handling**
+- Replaced generic error catches with specific error type detection
+- Added detailed error messages for database constraint violations
+- Implemented proper HTTP status codes for different error scenarios
+- Enhanced casino API error handling with connection-specific messages
+
+✅ **Database Operation Improvements**
+- Added validation for balance operations with insufficient funds checks
+- Enhanced hasEnoughBalance method with proper error handling
+- Improved numeric validation in storage operations
+- Added database connection and timeout error handling
+
+✅ **Frontend Error Boundary**
+- Implemented React ErrorBoundary component for graceful error recovery
+- Added development vs production error display modes
+- Enhanced query retry logic for network and authentication errors
+- Improved user experience during error states
+
+✅ **Validation Utilities**
+- Created shared validation-utils.ts for consistent data validation
+- Added currency formatting and number parsing utilities
+- Implemented email and phone number validation
+- Enhanced input sanitization for security
+
 ### June 18, 2025 - Advanced Balance Management & Analytics
 **Major Enhancement: Complete Balance Ecosystem with Analytics & Transfers**
 

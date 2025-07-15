@@ -1584,14 +1584,32 @@ export class DatabaseStorage implements IStorage {
   }
   
   async hasEnoughBalance(userId: number, amount: number): Promise<boolean> {
-    const balance = await this.getUserBalance(userId);
-    
-    if (!balance) {
+    try {
+      const balance = await this.getUserBalance(userId);
+      
+      if (!balance) {
+        return false;
+      }
+      
+      const currentBalance = parseFloat(balance.currentBalance.toString());
+      
+      // Validate the amount is a valid number
+      if (isNaN(amount) || amount < 0) {
+        console.warn(`Invalid amount provided to hasEnoughBalance: ${amount}`);
+        return false;
+      }
+      
+      // Validate the current balance is a valid number
+      if (isNaN(currentBalance)) {
+        console.warn(`Invalid current balance for user ${userId}: ${balance.currentBalance}`);
+        return false;
+      }
+      
+      return currentBalance >= amount;
+    } catch (error) {
+      console.error(`Error checking balance for user ${userId}:`, error);
       return false;
     }
-    
-    const currentBalance = parseFloat(balance.currentBalance.toString());
-    return currentBalance >= amount;
   }
   
   async getUplineRebateImpact(

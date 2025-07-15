@@ -14,6 +14,7 @@ import {
   insertCommissionSchema,
   insertHierarchyInfoSchema
 } from "@shared/schema";
+import { safeParseNumber, parseRequiredNumber, validatePositiveNumber } from "@shared/validation-utils";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Set up authentication routes
@@ -54,12 +55,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const withdrawals = userTransactions.filter(t => t.type === "withdrawal");
       
       const totalDeposits = deposits.reduce(
-        (sum, t) => sum + (typeof t.amount === 'string' ? parseFloat(t.amount) : t.amount), 
+        (sum, t) => {
+          const amount = typeof t.amount === 'string' ? parseFloat(t.amount) : Number(t.amount);
+          return sum + (isNaN(amount) ? 0 : amount);
+        }, 
         0
       );
       
       const totalWithdrawals = withdrawals.reduce(
-        (sum, t) => sum + (typeof t.amount === 'string' ? parseFloat(t.amount) : t.amount), 
+        (sum, t) => {
+          const amount = typeof t.amount === 'string' ? parseFloat(t.amount) : Number(t.amount);
+          return sum + (isNaN(amount) ? 0 : amount);
+        }, 
         0
       );
       
@@ -76,7 +83,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Get rebate data
       const rebateTransactions = await storage.getUserRebateTransactionsReceived(userId);
       const totalRebatesReceived = rebateTransactions.reduce(
-        (sum, t) => sum + (typeof t.amount === 'string' ? parseFloat(t.amount) : t.amount), 
+        (sum, t) => {
+          const amount = typeof t.amount === 'string' ? parseFloat(t.amount) : Number(t.amount);
+          return sum + (isNaN(amount) ? 0 : amount);
+        }, 
         0
       );
       
@@ -146,6 +156,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     } catch (error) {
       console.error("Error fetching dashboard metrics:", error);
+      
+      if (error instanceof Error) {
+        if (error.message.includes('connection')) {
+          return res.status(503).json({ message: "Database connection error. Please try again." });
+        }
+        if (error.message.includes('timeout')) {
+          return res.status(504).json({ message: "Database query timed out. Please try again." });
+        }
+      }
+      
       res.status(500).json({ 
         message: "Failed to fetch dashboard metrics", 
         error: error instanceof Error ? error.message : String(error)
@@ -371,7 +391,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(approvedUser);
     } catch (error) {
       console.error("Error approving user:", error);
-      res.status(500).json({ message: "Failed to approve user" });
+      
+      if (error instanceof Error) {
+        if (error.message.includes('not found')) {
+          return res.status(404).json({ message: "User not found" });
+        }
+        if (error.message.includes('constraint')) {
+          return res.status(400).json({ message: "Database constraint violation" });
+        }
+      }
+      
+      res.status(500).json({ 
+        message: "Failed to approve user",
+        error: error instanceof Error ? error.message : String(error)
+      });
     }
   });
   
@@ -530,8 +563,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(201).json(transaction);
     } catch (error) {
       console.error("Error creating transaction:", error);
-      res.status(400).json({ 
-        message: "Invalid transaction data", 
+      
+      // Check for specific error types
+      if (error instanceof Error) {
+        if (error.message.includes('foreign key constraint')) {
+          return res.status(400).json({ 
+            message: "Invalid user or bank account reference",
+            error: "Referenced user or bank account does not exist"
+          });
+        }
+        if (error.message.includes('validation')) {
+          return res.status(400).json({ 
+            message: "Transaction validation failed",
+            error: error.message
+          });
+        }
+      }
+      
+      res.status(500).json({ 
+        message: "Failed to create transaction", 
         error: error instanceof Error ? error.message : String(error)
       });
     }
@@ -939,7 +989,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       res.json(updatedTransaction);
     } catch (error) {
-      res.status(400).json({ message: "Invalid update data", error });
+      console.error("Error updating transaction:", error);
+      
+      if (error instanceof Error) {
+        if (error.message.includes('not found')) {
+          return res.status(404).json({ message: "Transaction not found" });
+        }
+        if (error.message.includes('insufficient')) {
+          return res.status(400).json({ message: "Insufficient balance for this operation" });
+        }
+        if (error.message.includes('validation')) {
+          return res.status(400).json({ message: "Invalid transaction data", error: error.message });
+        }
+      }
+      
+      res.status(500).json({ 
+        message: "Failed to update transaction", 
+        error: error instanceof Error ? error.message : String(error)
+      });
     }
   });
 
