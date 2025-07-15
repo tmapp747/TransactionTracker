@@ -510,8 +510,8 @@ export default function AuthPage() {
         </div>
         
         {/* Main card */}
-        <Card className="w-full shadow-xl border border-slate-600/30 glass-card">
-          <CardContent>
+        <Card className="w-full shadow-xl border border-slate-600/30 glass-card bg-slate-900/60">
+          <CardContent className="bg-transparent">
             <Tabs defaultValue="login" value={activeTab} onValueChange={setActiveTab} className="w-full">
               <TabsList className="grid w-full grid-cols-2 mb-6">
                 <TabsTrigger value="login" className="text-sm">Login</TabsTrigger>

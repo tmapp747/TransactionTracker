@@ -115,12 +115,13 @@
 
   .glass-card {
     @apply glass rounded-xl p-6 transition-all duration-300;
-    background: rgba(255, 255, 255, 0.08);
+    background: rgba(15, 23, 42, 0.8) !important;
     border: 1px solid rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(20px);
   }
 
   .glass-card:hover {
-    background: rgba(255, 255, 255, 0.12);
+    background: rgba(15, 23, 42, 0.9) !important;
     transform: translateY(-2px);
     box-shadow: 0 12px 40px 0 rgba(31, 38, 135, 0.5);
   }
