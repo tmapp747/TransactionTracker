@@ -214,7 +214,7 @@ export default function AuthPage() {
                   <FormItem>
                     <FormLabel>Full Name</FormLabel>
                     <FormControl>
-                      <Input placeholder="Enter your full name" {...field} className="h-11" />
+                      <Input placeholder="Enter your full name" {...field} className="h-11 bg-slate-900/80 border-slate-600/50 text-white placeholder:text-slate-400 focus:border-blue-500/50 focus:bg-slate-900/90" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -227,7 +227,7 @@ export default function AuthPage() {
                   <FormItem>
                     <FormLabel>Username <span className="text-destructive">*</span></FormLabel>
                     <FormControl>
-                      <Input placeholder="Casino username (required)" {...field} className="h-11" />
+                      <Input placeholder="Casino username (required)" {...field} className="h-11 bg-slate-900/80 border-slate-600/50 text-white placeholder:text-slate-400 focus:border-blue-500/50 focus:bg-slate-900/90" />
                     </FormControl>
                     <FormDescription>
                       Your casino system username
@@ -248,7 +248,7 @@ export default function AuthPage() {
                         type="email" 
                         placeholder="Enter your email" 
                         {...field} 
-                        className="h-11"
+                        className="h-11 bg-slate-900/80 border-slate-600/50 text-white placeholder:text-slate-400 focus:border-blue-500/50 focus:bg-slate-900/90"
                       />
                     </FormControl>
                     <FormMessage />
@@ -265,7 +265,7 @@ export default function AuthPage() {
                       <Input 
                         placeholder="Enter your contact number" 
                         {...field} 
-                        className="h-11"
+                        className="h-11 bg-slate-900/80 border-slate-600/50 text-white placeholder:text-slate-400 focus:border-blue-500/50 focus:bg-slate-900/90"
                       />
                     </FormControl>
                     <FormMessage />
@@ -286,7 +286,7 @@ export default function AuthPage() {
                         placeholder="Optional: Enter your team name" 
                         {...field} 
                         value={field.value || ""}
-                        className="h-11"
+                        className="h-11 bg-slate-900/80 border-slate-600/50 text-white placeholder:text-slate-400 focus:border-blue-500/50 focus:bg-slate-900/90"
                       />
                     </FormControl>
                     <FormMessage />
@@ -304,7 +304,7 @@ export default function AuthPage() {
                       defaultValue={field.value}
                     >
                       <FormControl>
-                        <SelectTrigger className="h-11">
+                        <SelectTrigger className="h-11 bg-slate-900/80 border-slate-600/50 text-white focus:border-blue-500/50 focus:bg-slate-900/90">
                           <SelectValue placeholder="Select your role" />
                         </SelectTrigger>
                       </FormControl>
@@ -338,7 +338,7 @@ export default function AuthPage() {
                         type="password"
                         placeholder="Create a password"
                         {...field}
-                        className="h-11"
+                        className="h-11 bg-slate-900/80 border-slate-600/50 text-white placeholder:text-slate-400 focus:border-blue-500/50 focus:bg-slate-900/90"
                       />
                     </FormControl>
                     <FormMessage />
@@ -356,7 +356,7 @@ export default function AuthPage() {
                         type="password"
                         placeholder="Confirm your password"
                         {...field}
-                        className="h-11"
+                        className="h-11 bg-slate-900/80 border-slate-600/50 text-white placeholder:text-slate-400 focus:border-blue-500/50 focus:bg-slate-900/90"
                       />
                     </FormControl>
                     <FormMessage />
@@ -513,9 +513,9 @@ export default function AuthPage() {
         <Card className="w-full shadow-xl border border-slate-600/30 glass-card bg-slate-900/60">
           <CardContent className="bg-transparent">
             <Tabs defaultValue="login" value={activeTab} onValueChange={setActiveTab} className="w-full">
-              <TabsList className="grid w-full grid-cols-2 mb-6">
-                <TabsTrigger value="login" className="text-sm">Login</TabsTrigger>
-                <TabsTrigger value="register" className="text-sm">Register</TabsTrigger>
+              <TabsList className="grid w-full grid-cols-2 mb-6 bg-slate-900/60 border-slate-600/50">
+                <TabsTrigger value="login" className="text-sm data-[state=active]:bg-blue-600 data-[state=active]:text-white data-[state=inactive]:text-slate-300">Login</TabsTrigger>
+                <TabsTrigger value="register" className="text-sm data-[state=active]:bg-blue-600 data-[state=active]:text-white data-[state=inactive]:text-slate-300">Register</TabsTrigger>
               </TabsList>
             
               <TabsContent value="login" className="mt-0">
@@ -534,7 +534,7 @@ export default function AuthPage() {
                             <Input 
                               placeholder="Enter your username" 
                               {...field} 
-                              className="h-11"
+                              className="h-11 bg-slate-900/80 border-slate-600/50 text-white placeholder:text-slate-400 focus:border-blue-500/50 focus:bg-slate-900/90"
                             />
                           </FormControl>
                           <FormMessage />
@@ -552,7 +552,7 @@ export default function AuthPage() {
                               type="password"
                               placeholder="Enter your password"
                               {...field}
-                              className="h-11"
+                              className="h-11 bg-slate-900/80 border-slate-600/50 text-white placeholder:text-slate-400 focus:border-blue-500/50 focus:bg-slate-900/90"
                             />
                           </FormControl>
                           <FormMessage />
@@ -580,7 +580,7 @@ export default function AuthPage() {
                           <Button
                             type="button"
                             variant="outline"
-                            className="h-11 px-3"
+                            className="h-11 px-3 bg-slate-900/80 border-slate-600/50 text-white hover:bg-slate-900/90"
                             disabled={loginMutation.isPending}
                           >
                             <Key className="h-4 w-4" />
