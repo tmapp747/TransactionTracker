@@ -109,7 +109,7 @@ export function Sidebar() {
       >
         <div className="p-4 flex justify-between items-center border-b border-white/20">
           <div className="flex items-center space-x-3">
-            <Logo height={40} width={120} />
+            <Logo height={32} width={96} />
           </div>
           {isMobile && (
             <Button variant="ghost" size="icon" onClick={toggleSidebar} className="glass-card hover:shadow-neon-red">

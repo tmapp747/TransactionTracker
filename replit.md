@@ -16,10 +16,11 @@ TMPay Transaction Manager is a comprehensive financial management system for a m
 ### July 15, 2025 - Premium Preloader & Complete Dark Theme Implementation
 **Latest Update: Optimized Auth Page & Darker Color Scheme**
 
-✅ **Auth Page Optimization**
-- Reduced padding between logo and form for better visual balance
-- Decreased margin between logo and subtitle for tighter layout
-- Made logo smaller (60x180) to reduce visual gap with form
+✅ **Logo Size Optimization**
+- Made auth page logo smaller (60x180) to reduce visual gap with form
+- Updated player dashboard logo to 40x120 for compact header
+- Reduced sidebar logo to 32x96 for better sidebar proportion
+- Standardized header logo across all dashboards to 40x120
 - Applied darker gradient colors for more premium appearance
 
 ✅ **Enhanced Dark Color Scheme**

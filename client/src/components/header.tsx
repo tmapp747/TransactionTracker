@@ -60,7 +60,7 @@ export function Header({ title }: HeaderProps) {
     <header className="glass-header sticky top-0 z-50">
       <div className="flex items-center justify-between p-4">
         <div className="flex items-center space-x-3">
-          <Logo height={60} width={180} />
+          <Logo height={40} width={120} />
           <div className="flex flex-col">
             <p className="text-sm text-yellow-300">{title}</p>
           </div>

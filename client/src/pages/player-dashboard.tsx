@@ -266,7 +266,7 @@ export default function PlayerDashboard() {
         <div className="container py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <Logo height={50} width={150} />
+              <Logo height={40} width={120} />
             </div>
             <div className="flex items-center gap-3">
               <DropdownMenu>
