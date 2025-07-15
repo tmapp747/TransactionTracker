@@ -502,7 +502,7 @@ export default function AuthPage() {
         {/* Logo and header - centered at the top */}
         <div className="flex flex-col items-center justify-center mb-4">
           <div className="mb-2">
-            <Logo height={80} width={240} />
+            <Logo height={60} width={180} />
           </div>
           <p className="text-white mt-1 text-center max-w-xs text-lg font-medium neon-text">
             Transaction Management System

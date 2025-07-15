@@ -19,6 +19,7 @@ TMPay Transaction Manager is a comprehensive financial management system for a m
 ✅ **Auth Page Optimization**
 - Reduced padding between logo and form for better visual balance
 - Decreased margin between logo and subtitle for tighter layout
+- Made logo smaller (60x180) to reduce visual gap with form
 - Applied darker gradient colors for more premium appearance
 
 ✅ **Enhanced Dark Color Scheme**
