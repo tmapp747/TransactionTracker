@@ -497,20 +497,20 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-background p-4">
+    <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 p-4">
       <div className="w-full max-w-md">
         {/* Logo and header - centered at the top */}
         <div className="flex flex-col items-center justify-center mb-8">
           <div className="mb-4">
             <Logo height={80} width={240} />
           </div>
-          <p className="text-white mt-2 text-center max-w-xs text-lg font-medium">
+          <p className="text-white mt-2 text-center max-w-xs text-lg font-medium neon-text">
             Transaction Management System
           </p>
         </div>
         
         {/* Main card */}
-        <Card className="w-full shadow-xl border-0">
+        <Card className="w-full shadow-xl border border-slate-600/30 glass-card">
           <CardContent>
             <Tabs defaultValue="login" value={activeTab} onValueChange={setActiveTab} className="w-full">
               <TabsList className="grid w-full grid-cols-2 mb-6">
